@@ -1,0 +1,216 @@
+method,path,page,module,function,request,response,error,auth,csrf,sse,side_effect,old_test,go_test,status
+GET,/api/v1/telegram/session,Channels.vue,channels_api.py,telegram_session,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/telegram/session/code,Channels.vue,channels_api.py,telegram_session_code,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/telegram/session/verify,Channels.vue,channels_api.py,telegram_session_verify,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/telegram/session/password,Channels.vue,channels_api.py,telegram_session_password,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/telegram/session/logout,Channels.vue,channels_api.py,telegram_session_logout,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/telegram/session/dialogs,Channels.vue,channels_api.py,telegram_session_dialogs,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/channels,Channels.vue,channels_api.py,channels_get,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/channels,Channels.vue,channels_api.py,channels_put,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/channels/check,Channels.vue,channels_api.py,channels_check,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/channels/check,Channels.vue,channels_api.py,channels_check_status,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/channels/rename,Channels.vue,channels_api.py,channels_rename,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+DELETE,/api/v1/channels/{name},Channels.vue,channels_api.py,channels_forget,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/console/config,Settings.vue,console_api.py,config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/console/config,Settings.vue,console_api.py,save,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PATCH,/api/v1/console/config,Settings.vue,console_api.py,patch_console,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/network/config,Settings.vue,console_api.py,network,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/network/config,Settings.vue,console_api.py,save_network,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/logs,Logs.vue,console_api.py,logs,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/logs/export,Logs.vue,console_api.py,export_logs,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/logs/events,Logs.vue,console_api.py,live,,,,TODO,TODO,yes,TODO,,,NOT_AUDITED
+GET,/api/v1/dashboard/activity,Overview.vue,console_api.py,dashboard_activity,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/dashboard,Overview.vue,console_api.py,dashboard,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/cloud/account,Account.vue,console_api.py,cloud_account,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/bot/commands,Settings.vue,console_api.py,bot_commands_get,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/bot/commands,Settings.vue,console_api.py,bot_commands_put,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/cloud/maintenance,Account.vue,console_api.py,cloud_maintenance,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/cloud/maintenance,Account.vue,console_api.py,save_cloud_maintenance,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/cloud/sign,Account.vue,console_api.py,cloud_sign,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/cloud/recycle,Account.vue,console_api.py,cloud_recycle,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/cloud/recycle/clear,Account.vue,console_api.py,cloud_recycle_clear,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/dashboard/tmdb-poster/{kind}/{tmdb_id},Overview.vue,console_api.py,dashboard_tmdb_poster,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/dashboard/image/{item_id},Overview.vue,console_api.py,image,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/explore/genres,Explore.vue,explore_api.py,genres,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/explore/list,Explore.vue,explore_api.py,explore_list,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/system/health,SystemHealth.vue,health_api.py,system_health,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/system/backup/verify,SystemHealth.vue,health_api.py,verify_latest_backup,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/system/events/stats,Settings.vue / SystemHealth.vue,housekeeping.py,events_stats,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/system/events/prune,Settings.vue / SystemHealth.vue,housekeeping.py,events_prune,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/orphans/scan,Inventory.vue,inventory_api.py,scan_orphans,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/orphans/clean,Inventory.vue,inventory_api.py,clean_orphans,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/cloud-orphans/scan,Inventory.vue,inventory_api.py,scan_cloud_orphans,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/cloud-orphans/clean,Inventory.vue,inventory_api.py,clean_cloud_orphans,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/orphans/jobs,Inventory.vue,inventory_api.py,start_orphan_job,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/orphans/jobs,Inventory.vue,inventory_api.py,list_orphan_jobs,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/orphans/jobs/{job_id},Inventory.vue,inventory_api.py,get_orphan_job,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory,Inventory.vue,inventory_api.py,inventory,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/emby-libraries,Inventory.vue,inventory_api.py,inventory_emby_libraries,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/mapping/preview,Inventory.vue,inventory_api.py,inventory_mapping_preview,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/mapping/page,Inventory.vue,inventory_api.py,inventory_mapping_page,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/mapping/unidentified-poster/{item_id},Inventory.vue,inventory_api.py,inventory_unidentified_poster,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/mapping/item,Inventory.vue,inventory_api.py,inventory_mapping_item,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/audit,Inventory.vue,inventory_api.py,inventory_audit,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/stale-records,Inventory.vue,inventory_api.py,stale_records,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/stale-records/clear,Inventory.vue,inventory_api.py,clear_stale_records,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/config,Inventory.vue,inventory_api.py,inventory_config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/inventory/config,Inventory.vue,inventory_api.py,inventory_config_save,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/preview,Inventory.vue,inventory_api.py,inventory_preview,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/last-scan,Inventory.vue,inventory_api.py,inventory_last_scan,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/inventory/tv/{tmdb_id}/manual-complete,Inventory.vue,inventory_api.py,inventory_manual_complete,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/tv/{tmdb_id}/missing,Inventory.vue,inventory_api.py,inventory_missing,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/tv/missing/batch,Inventory.vue,inventory_api.py,inventory_missing_batch,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/compare,Inventory.vue,inventory_api.py,inventory_compare_status,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/compare,Inventory.vue,inventory_api.py,inventory_compare_start,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/{kind}/{tmdb_id}/emby,Inventory.vue,inventory_api.py,inventory_emby,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/tv/{tmdb_id}/season/{season},Inventory.vue,inventory_api.py,inventory_season,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/delete/plan,Inventory.vue,inventory_operations_api.py,plan_delete,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/inventory/delete/{plan_id}/execute,Inventory.vue,inventory_operations_api.py,start_delete,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/delete/{plan_id},Inventory.vue,inventory_operations_api.py,delete_status,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory/plans/{plan_id}/detail,Inventory.vue,inventory_operations_api.py,plan_detail,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/inventory-plans,Inventory.vue,inventory_operations_api.py,plan_history,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/health/live,UNMAPPED,main.py,live,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/health/ready,UNMAPPED,main.py,ready,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/auth/login,App.vue,main.py,login,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/auth/me,App.vue,main.py,me,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/auth/logout,App.vue,main.py,logout,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/status,UNMAPPED,main.py,status,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/settings,Settings.vue,main.py,settings_get,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/settings,Settings.vue,main.py,settings_put,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/connections/115/test,Account.vue,main.py,test_cloud,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/connections/115/clients,Account.vue,main.py,qr_clients,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/connections/115/qr,Account.vue,main.py,qr_start,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+DELETE,/api/v1/connections/115/qr/{key},Account.vue,main.py,qr_cancel,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/connections/115/qr/{key}/poll,Account.vue,main.py,qr_poll,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/organize/config,Organize.vue,main.py,organize_config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/upgrade/config,UNMAPPED,main.py,upgrade_config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/upgrade/config,UNMAPPED,main.py,upgrade_config_save,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/upgrade/recycle/check,UNMAPPED,main.py,recycle_check,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/organize/config,Organize.vue,main.py,save_organize_config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/archive/index,UNMAPPED,main.py,archive_summary,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/archive/entries,UNMAPPED,main.py,archive_entries,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/archive/jobs,UNMAPPED,main.py,start_archive_index,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/organize/jobs,Organize.vue,main.py,organize_jobs,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/organize/jobs,Organize.vue,main.py,start_organize,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/organize/jobs/{job_id},Organize.vue,main.py,organize_job,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/organize/recognition-aliases,Organize.vue,main.py,list_recognition_aliases,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+DELETE,/api/v1/organize/recognition-aliases/{rule_id},Organize.vue,main.py,remove_recognition_alias,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/organize/jobs/{job_id}/items/{item_id}/manual-match,Organize.vue,main.py,manual_match,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/organize/jobs/{job_id}/dismiss-unrecognized,Organize.vue,main.py,dismiss_unrecognized,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/organize/jobs/{job_id}/{action},Organize.vue,main.py,organize_control,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/cloud/files,UNMAPPED,main.py,files,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/connections/tmdb/test,Account.vue,main.py,test_tmdb,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/tmdb/search,UNMAPPED,main.py,search,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/connections/emby/test,Account.vue,main.py,test_emby,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/emby/scan,EmbyProxy.vue,main.py,scan_emby,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/probe,UNMAPPED,main.py,probe_source,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/strm/rebuild,UNMAPPED,main.py,rebuild_outputs,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/strm/rebuild/status,UNMAPPED,main.py,rebuild_status,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/strm/rebuild/rollback,UNMAPPED,main.py,rebuild_rollback,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/organize/preview,Organize.vue,main.py,preview_organize,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/organize/preview/batch,Organize.vue,main.py,preview_batch,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/playbacks,UNMAPPED,main.py,create_playback,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/playbacks,UNMAPPED,main.py,playbacks,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/playbacks/{item_id}/strm,UNMAPPED,main.py,download_sample,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/playbacks/cleanup,UNMAPPED,main.py,cleanup_playbacks,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/playbacks/{item_id}/revoke,UNMAPPED,main.py,revoke,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/playbacks/{item_id}/regenerate,UNMAPPED,main.py,regenerate,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/emby/webhook,EmbyProxy.vue,main.py,emby_webhook,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/emby/deep-delete/last,EmbyProxy.vue,main.py,deep_delete_last,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/emby/deep-delete/history,EmbyProxy.vue,main.py,deep_delete_history,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/emby/webhook/selftest,EmbyProxy.vue,main.py,webhook_selftest,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/events,UNMAPPED,main.py,events,,,,TODO,TODO,yes,TODO,,,NOT_AUDITED
+GET,/api/v1/emby/media-info/failures,EmbyProxy.vue,media_info_log.py,failures,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/emby/media-info/failures/clear,EmbyProxy.vue,media_info_log.py,failures_clear,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/metrics,SystemHealth.vue,metrics.py,metrics_endpoint,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/offline/submissions/expire,Intake.vue,offline_api.py,expire_submissions,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/intake,Intake.vue,offline_api.py,intake,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/offline/config,Intake.vue,offline_api.py,config_get,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/offline/config,Intake.vue,offline_api.py,config_put,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/offline/jobs,Intake.vue,offline_api.py,submit,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/offline/submissions,Intake.vue,offline_api.py,submissions,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/offline/submissions/attention,Intake.vue,offline_api.py,submissions_attention,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/offline/tasks,Intake.vue,offline_api.py,tasks,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/sync/config,Sync.vue / Tasks.vue,phase5_api.py,sync_config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/strm/audit,Sync.vue / Tasks.vue,phase5_api.py,strm_audit,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/strm/audit/cleanup,Sync.vue / Tasks.vue,phase5_api.py,strm_audit_cleanup,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/strm/unidentified,Sync.vue / Tasks.vue,phase5_api.py,list_unidentified,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/strm/unidentified/cleanup,Sync.vue / Tasks.vue,phase5_api.py,cleanup_unidentified,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/strm/stale/cleanup,Sync.vue / Tasks.vue,phase5_api.py,stale_cleanup,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/sync/config,Sync.vue / Tasks.vue,phase5_api.py,save_sync,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PATCH,/api/v1/sync/config,Sync.vue / Tasks.vue,phase5_api.py,patch_sync,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/sync/jobs,Sync.vue / Tasks.vue,phase5_api.py,start_sync,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/sync/profiles,Sync.vue / Tasks.vue,phase5_api.py,sync_profiles,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/sync/profiles/preview-path,Sync.vue / Tasks.vue,phase5_api.py,preview_sync_path,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/sync/profiles,Sync.vue / Tasks.vue,phase5_api.py,create_sync_profile,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/sync/profiles/{profile_id},Sync.vue / Tasks.vue,phase5_api.py,update_sync_profile,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+DELETE,/api/v1/sync/profiles/{profile_id},Sync.vue / Tasks.vue,phase5_api.py,delete_sync_profile,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/sync/profiles/{profile_id}/run,Sync.vue / Tasks.vue,phase5_api.py,run_sync_profile,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/sync/profiles/{profile_id}/run-directory,Sync.vue / Tasks.vue,phase5_api.py,run_profile_directory,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/sync/full,Sync.vue / Tasks.vue,phase5_api.py,start_full_sync,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/sync/incremental,Sync.vue / Tasks.vue,phase5_api.py,start_incremental_sync,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/sync/changes,Sync.vue / Tasks.vue,phase5_api.py,sync_changes,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/sync/state,Sync.vue / Tasks.vue,phase5_api.py,sync_state,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/sync/webhook-token,Sync.vue / Tasks.vue,phase5_api.py,rotate_webhook_token,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/system/schedules,Sync.vue / Tasks.vue,phase5_api.py,schedules,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/system/schedules,Sync.vue / Tasks.vue,phase5_api.py,save_schedules,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/notifications/config,Sync.vue / Tasks.vue,phase5_api.py,notification_config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/notifications/config,Sync.vue / Tasks.vue,phase5_api.py,save_notifications,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/notifications/test,Sync.vue / Tasks.vue,phase5_api.py,test_notifications,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/notifications/webhook/test,Sync.vue / Tasks.vue,phase5_api.py,test_webhook_notifications,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/notifications,Sync.vue / Tasks.vue,phase5_api.py,notifications,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/notifications/read,Sync.vue / Tasks.vue,phase5_api.py,read_notifications,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/tasks,Sync.vue / Tasks.vue,phase5_api.py,tasks,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/system/backup,Sync.vue / Tasks.vue,phase5_api.py,download_backup,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/system/backups,Sync.vue / Tasks.vue,phase5_api.py,list_auto_backups,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/system/backups/{name},Sync.vue / Tasks.vue,phase5_api.py,download_auto_backup,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/system/api-token,Sync.vue / Tasks.vue,phase5_api.py,get_api_token,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/openapi/summary,Sync.vue / Tasks.vue,phase5_api.py,openapi_summary,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/system/api-token,Sync.vue / Tasks.vue,phase5_api.py,save_api_token,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/system/api-token/rotate,Sync.vue / Tasks.vue,phase5_api.py,rotate_api_token,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/tasks/events,Sync.vue / Tasks.vue,phase5_api.py,task_events,,,,TODO,TODO,yes,TODO,,,NOT_AUDITED
+GET,/api/v1/explore/resource-config,Explore.vue / Intake.vue,resource_discovery.py,config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/explore/resource-config,Explore.vue / Intake.vue,resource_discovery.py,save,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/explore/resources/events,Explore.vue / Intake.vue,resource_discovery.py,search_events,,,,TODO,TODO,yes,TODO,,,NOT_AUDITED
+POST,/api/v1/explore/resources,Explore.vue / Intake.vue,resource_discovery.py,search,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/resources/config,Explore.vue / Intake.vue,resource_inbox.py,config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/resources/config,Explore.vue / Intake.vue,resource_inbox.py,save_config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/resources/webhook-token,Explore.vue / Intake.vue,resource_inbox.py,rotate_webhook_token,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/resources/inbox,Explore.vue / Intake.vue,resource_inbox.py,inbox,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/resources/inbox,Explore.vue / Intake.vue,resource_inbox.py,add,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/resources/inbox/{row_id}/retry,Explore.vue / Intake.vue,resource_inbox.py,retry,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/resources/inbox/{row_id}/skip,Explore.vue / Intake.vue,resource_inbox.py,skip,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+DELETE,/api/v1/resources/inbox/{row_id},Explore.vue / Intake.vue,resource_inbox.py,remove,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/resources/sources,Explore.vue / Intake.vue,resource_inbox.py,sources,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/resources/feeds/import,Explore.vue / Intake.vue,resource_inbox.py,import_feed,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/resources/feeds,Explore.vue / Intake.vue,resource_inbox.py,feeds,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/resources/feeds,Explore.vue / Intake.vue,resource_inbox.py,add_feed,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/resources/feeds/{feed_id},Explore.vue / Intake.vue,resource_inbox.py,save_feed,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+DELETE,/api/v1/resources/feeds/{feed_id},Explore.vue / Intake.vue,resource_inbox.py,remove_feed,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/resources/feeds/{feed_id}/run,Explore.vue / Intake.vue,resource_inbox.py,run_feed,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/resources/webhook/{token},Explore.vue / Intake.vue,resource_inbox.py,webhook,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/share/profile,ShareStrm.vue,share_api.py,get_profile,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/share/profile/follow,ShareStrm.vue,share_api.py,set_follow,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/share/profile,ShareStrm.vue,share_api.py,set_profile,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/share/quality,ShareStrm.vue,share_api.py,get_quality,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/share/quality,ShareStrm.vue,share_api.py,set_quality,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/share/settings,ShareStrm.vue,share_api.py,get_settings,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/share/settings,ShareStrm.vue,share_api.py,set_settings,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/share/strms,ShareStrm.vue,share_api.py,list_strms,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/share/parse,ShareStrm.vue,share_api.py,parse_share,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/share/generate,ShareStrm.vue,share_api.py,generate_strm,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/share/ingest,ShareStrm.vue,share_api.py,ingest_share,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/share/organize,ShareStrm.vue,share_api.py,organize_share_strm,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+DELETE,/api/v1/share/strm/{sid},ShareStrm.vue,share_api.py,revoke,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/share/strms/prune,ShareStrm.vue,share_api.py,prune_orphans,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/share/watchlist,ShareStrm.vue,share_api.py,get_watchlist,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+DELETE,/api/v1/share/watchlist/{code},ShareStrm.vue,share_api.py,remove_watch,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/share/scan,ShareStrm.vue,share_api.py,manual_scan,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/share/check,ShareStrm.vue,share_api.py,share_check_status,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/share/check,ShareStrm.vue,share_api.py,check_alive,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/transfer/config,Intake.vue,transfer_api.py,config,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/transfer/config,Intake.vue,transfer_api.py,save,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/transfer/destinations,Intake.vue,transfer_api.py,destinations,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+PUT,/api/v1/transfer/destinations,Intake.vue,transfer_api.py,save_destinations,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+POST,/api/v1/transfer/jobs,Intake.vue,transfer_api.py,start,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
+GET,/api/v1/transfer/jobs,Intake.vue,transfer_api.py,jobs,,,,TODO,TODO,no,TODO,,,NOT_AUDITED
