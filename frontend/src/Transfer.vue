@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {saveTransferChanges} from './transferConfig'
 import {useVisiblePolling} from './pageActivity'
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
@@ -14,7 +15,7 @@ const states:Record<string,string>={queued:'排队中',running:'正在转存',co
 async function run(fn:()=>Promise<void>){if(busy.value)return;busy.value=true;error.value='';try{await fn()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
 async function refresh(){jobs.value=(await props.api('/transfer/jobs')).items;bot.value=(await props.api('/transfer/config')).bot}
 async function destinationsSaved(){if(dirty.value){ElMessage.warning('下方转存设置有未保存改动，请先保存或刷新后再修改目录');return}const r=await props.api('/transfer/config');config.value=r.config;baseline.value=JSON.stringify(config.value)}
-async function save(){await run(async()=>{const r=await props.api('/transfer/config','PUT',config.value);config.value=r.config;baseline.value=JSON.stringify(config.value);ElMessage.success('转存设置已保存')})}
+async function save(){await run(async()=>{const r=await saveTransferChanges(props.api,JSON.parse(baseline.value),config.value);config.value=r.config;baseline.value=JSON.stringify(config.value);ElMessage.success('转存设置已保存')})}
 async function start(){await run(async()=>{const r=await props.api('/transfer/jobs','POST',{text:text.value});text.value='';ElMessage.success(`${r.items.length} 个转存任务已排队`);await refresh()})}
 async function canLeave(){if(directoryEditor.value&&!await directoryEditor.value.canLeave())return false;if(!dirty.value&&!text.value.trim())return true;try{await ElMessageBox.confirm('设置或分享链接还没有保存。','离开转存页面？',{confirmButtonText:'离开',cancelButtonText:'继续编辑'});return true}catch{return false}}
 defineExpose({canLeave})

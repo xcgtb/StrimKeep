@@ -128,6 +128,7 @@ usePageActivity(()=>{visible=true;connect();void run(()=>load());timer=setInterv
 <el-alert v-if="error" :title="error" type="error" show-icon class="global-error"/>
 <section class="panel tasks-panel">
   <div v-if="embedded" class="section-title"><h2>任务</h2><el-button v-if="tab!=='deep-delete'" :disabled="busy" @click="run(()=>load())">刷新</el-button></div>
+  <p v-if="more" class="hint">任务分类数量按已加载记录统计，载入更早的任务后会更新。</p>
   <WorkspaceSections v-model="tab" label="任务状态与记录" :items="taskSections" class="task-sections"/>
   <DeepDeleteHistory v-if="tab==='deep-delete'" :api="api"/>
   <template v-else>

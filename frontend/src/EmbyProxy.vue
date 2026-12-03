@@ -96,17 +96,27 @@ async function injectMedia() {
   finally { mediaBusy.value = '' }
 }
 
-async function loadMediaStatus() {
+const failedDiagnostics = ref<string[]>([])
+async function loadMediaStatus(retry=false) {
+  if (diagnosticsBusy.value) return
   diagnosticsBusy.value = true
+  const parts = retry ? failedDiagnostics.value : ['状态','失败记录']
+  failedDiagnostics.value = []
   diagnosticsError.value = ''
   try {
-    const [status, failures] = await Promise.all([
-      props.api('/emby/media-info/status'), props.api('/emby/media-info/failures?limit=200'),
-    ])
-    mediaStatus.value = status
-    mediaFailures.value = failures
-  } catch (e) { diagnosticsError.value = (e as Error).message }
-  finally { diagnosticsBusy.value = false }
+    const results = await Promise.allSettled(parts.map(part => part==='状态'
+      ? props.api('/emby/media-info/status') : props.api('/emby/media-info/failures?limit=200')))
+    results.forEach((result,i) => {
+      const part = parts[i]
+      if (result.status==='fulfilled') {
+        if (part==='状态') mediaStatus.value=result.value
+        else mediaFailures.value=result.value
+      } else {
+        failedDiagnostics.value.push(part)
+        diagnosticsError.value += part+'读取失败。'+String(result.reason)+' '
+      }
+    })
+  } finally { diagnosticsBusy.value=false }
 }
 
 async function revealMedia() {
@@ -176,16 +186,18 @@ watch(section, value => { if (value === 'covers') coversVisited.value = true })
       </details>
       <details class="emby-details">
         <summary>写入状态与失败记录</summary>
-        <el-button :loading="diagnosticsBusy" @click="loadMediaStatus">读取状态</el-button>
+        <el-button :loading="diagnosticsBusy" @click="loadMediaStatus()">读取状态</el-button>
         <el-alert v-if="diagnosticsError" :title="diagnosticsError" type="error" :closable="false" />
+        <el-button v-if="diagnosticsError" :loading="diagnosticsBusy" @click="loadMediaStatus(true)">重试失败项</el-button>
         <template v-if="mediaStatus">
-          <p>数据库 {{ !mediaStatus.configured ? '未配置' : mediaStatus.exists ? '已找到' : '未找到' }} · 待写入 {{ mediaStatus.pending ?? '暂不可用' }} · 未修复 {{ mediaFailures?.count ?? 0 }}</p>
+          <p>数据库 {{ !mediaStatus.configured ? '未配置' : mediaStatus.exists ? '已找到' : '未找到' }} · 待写入 {{ mediaStatus.pending ?? '暂不可用' }}</p>
           <p v-if="mediaStatus.hint">{{ mediaStatus.hint }}</p>
+        </template>
+        <p v-if="mediaFailures">未修复 {{mediaFailures.count}}</p>
           <details v-for="row in mediaFailures?.items || []" :key="row.item_id">
             <summary>{{ row.name || row.item_id }} · {{ row.reason_text }}</summary>
             <p>{{ row.path }}</p>
           </details>
-        </template>
       </details>
     </SettingCard>
   </div>

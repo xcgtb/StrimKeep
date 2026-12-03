@@ -363,7 +363,12 @@ async function compareItems(list:any[]) {
   }
   if (generation === statusGeneration && request === pageRequest && statusFilter.value !== 'all') await loadPage()
 }
-watch([search, kindFilter, scopeFilter, statusFilter, categoryFilter], () => { clearCompareNotice(); page.value = 1; chosen.value = []; void loadPage() })
+const searchDraft = ref(search.value)
+watch(searchDraft, (value, _, onCleanup) => {
+  const timer = setTimeout(() => { search.value = value }, 220)
+  onCleanup(() => clearTimeout(timer))
+})
+watch([search, kindFilter, scopeFilter, statusFilter, categoryFilter], () => { clearCompareNotice(); chosen.value = []; if (page.value === 1) void loadPage(); else page.value = 1 })
 watch([page, pageSize], () => { clearCompareNotice(); void loadPage() })
 watch(visibleItems, list => { void compareItems(list) })
 
@@ -709,7 +714,7 @@ onUnmounted(() => { window.removeEventListener('resize', updatePageSize); clearC
   </details>
    <section class="mapping-filters" aria-label="片库筛选">
     <div class="mapping-search-row">
-     <el-input v-model="search" class="mapping-search" placeholder="搜索片名或 TMDB ID" clearable />
+     <el-input v-model="searchDraft" class="mapping-search" placeholder="搜索片名或 TMDB ID" clearable />
      <el-button :loading="statusBusy" :disabled="pageBusy || statusBusy || !inventoryTotal" title="重新扫描本地 STRM 并对照全部剧集和电影" @click="compareAll">对照全库</el-button>
     </div>
     <div class="mapping-filter-row"><span class="mapping-filter-label">类型</span><el-radio-group v-model="kindFilter"><el-radio-button value="all">全部</el-radio-button><el-radio-button value="tv">剧集</el-radio-button><el-radio-button value="movie">电影</el-radio-button></el-radio-group></div><div class="mapping-filter-row"><span class="mapping-filter-label">片库</span><el-radio-group v-model="scopeFilter"><el-radio-button value="all">全部</el-radio-button><el-radio-button value="cloud">网盘库</el-radio-button><el-radio-button value="share">分享库</el-radio-button><el-radio-button value="both">双库</el-radio-button></el-radio-group></div>

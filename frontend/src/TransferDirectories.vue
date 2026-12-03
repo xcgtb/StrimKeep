@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {saveTransferChanges} from './transferConfig'
 import {computed,onMounted,ref} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {FolderOpened,Setting} from '@element-plus/icons-vue'
@@ -30,8 +31,7 @@ async function loadExplore(){
 async function saveExplore(cid:string,label:string){
  if(exploreBusy.value)return;exploreBusy.value=true;error.value=''
  try{
-  const r=await props.api('/transfer/config')
-  const saved=await props.api('/transfer/config','PUT',{...r.config,explore_cid:cid,explore_label:label})
+  const saved=await saveTransferChanges(props.api,{explore_cid:exploreCid.value,explore_label:exploreLabel.value},{explore_cid:cid,explore_label:label})
   exploreCid.value=saved.config?.explore_cid||'';exploreLabel.value=saved.config?.explore_label||''
   ElMessage.success(exploreCid.value?'影视探索转存目录已更新':'影视探索已改为跟随 Web 目录')
  }catch(e){error.value=(e as Error).message}finally{exploreBusy.value=false}

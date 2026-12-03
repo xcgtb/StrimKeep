@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PageHeader from './PageHeader.vue'
 import {computed,onMounted,ref} from 'vue'
+import {useRouter} from 'vue-router'
 import {useVisiblePolling} from './pageActivity'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {Refresh} from '@element-plus/icons-vue'
@@ -29,15 +30,29 @@ const countFor=(id:string)=>Number((counts.value as Record<string,number>)[id]||
 function setFilter(id:string){filter.value=id as typeof filter.value}
 const fmt=(ts:number)=>ts?new Date(ts*1000).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'
 const episodes=(values?:number[])=>values?.length?values.slice(0,12).map(n=>'E'+String(n).padStart(2,'0')).join('、')+(values.length>12?` 等 ${values.length} 集`:''):''
-async function fetchRows(){rows.value=(await props.api('/explore/subscriptions')).items||[]}
+const router = useRouter()
+const pending = ref(new Set<string>())
+let request = 0
+async function fetchRows(){
+  const sequence = ++request
+  const data = await props.api('/explore/subscriptions')
+  if (sequence === request) rows.value = data.items || []
+}
 async function load(){if(busy.value)return;busy.value=true;error.value='';try{await fetchRows()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
-async function run(fn:()=>Promise<void>){if(busy.value)return;busy.value=true;error.value='';try{await fn()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
-function retry(row:Row){void run(async()=>{await props.api(endpoint(row)+'/retry','POST');ElMessage.success('已安排重新检查');await fetchRows()})}
-function toggle(row:Row){void run(async()=>{await props.api(endpoint(row),'PUT',{share_action:row.share_action,backfill:!!row.backfill,
+async function run(row:Row, fn:()=>Promise<void>){
+  const key = endpoint(row)
+  if (pending.value.has(key)) return
+  pending.value.add(key)
+  error.value = ''
+  try { await fn() } catch(e) { error.value=(e as Error).message }
+  finally { pending.value.delete(key) }
+}
+function retry(row:Row){void run(row, async()=>{await props.api(endpoint(row)+'/retry','POST');ElMessage.success('已安排重新检查');await fetchRows()})}
+function toggle(row:Row){void run(row, async()=>{await props.api(endpoint(row),'PUT',{share_action:row.share_action,backfill:!!row.backfill,
   auto_switch:!!row.auto_switch,minimum_resolution:row.minimum_resolution,preferred_sources:row.preferred_sources||[],enabled:!row.enabled});await fetchRows()})}
 async function remove(row:Row){
   try{await ElMessageBox.confirm(`取消《${row.title}》${season(row)}的订阅？`,'取消订阅',{type:'warning',confirmButtonText:'取消订阅',cancelButtonText:'保留'})}catch{return}
-  void run(async()=>{await props.api(endpoint(row),'DELETE');await fetchRows()})
+  void run(row, async()=>{await props.api(endpoint(row),'DELETE');await fetchRows()})
 }
 onMounted(load)
 useVisiblePolling(load,15000)
@@ -64,10 +79,10 @@ useVisiblePolling(load,15000)
     <p v-if="row.details.needs_review?.length" class="hint">待核查 {{episodes(row.details.needs_review)}}</p>
     <p v-if="row.details.sources?.some(s=>s.error)" class="hint">搜索失败 {{row.details.sources.filter(s=>s.error).map(s=>s.name).join('、')}}</p>
     <div class="subscription-actions">
-      <el-button v-if="['review','error'].includes(row.state)" size="small" type="warning" plain @click="retry(row)">重试</el-button>
-      <el-button size="small" :disabled="row.state==='completed'" @click="toggle(row)">{{row.enabled?'暂停':'恢复'}}</el-button>
-      <el-button size="small" @click="emit('navigate','explore')">编辑</el-button>
-      <el-button size="small" text type="danger" @click="remove(row)">取消订阅</el-button>
+      <el-button v-if="['review','error'].includes(row.state)" size="small" type="warning" plain :disabled="pending.has(endpoint(row))" @click="retry(row)">重试</el-button>
+      <el-button size="small" :disabled="pending.has(endpoint(row)) || row.state==='completed'" @click="toggle(row)">{{row.enabled?'暂停':'恢复'}}</el-button>
+      <el-button size="small" :disabled="pending.has(endpoint(row)) || row.state==='completed'" @click="router.push({name:'explore',query:{edit_subscription:[row.media_type,row.tmdb_id,row.season].join('/')}})">编辑</el-button>
+      <el-button size="small" text type="danger" :disabled="pending.has(endpoint(row))" @click="remove(row)">取消订阅</el-button>
     </div>
   </article>
 </div>

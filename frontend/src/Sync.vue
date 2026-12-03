@@ -108,13 +108,26 @@ async function save(){await run(async()=>{
 async function canLeave(){if(profileEditor.value&&!await profileEditor.value.canLeave())return false;if(!dirty.value)return true;try{await ElMessageBox.confirm('当前修改尚未保存，修改会暂存到当前页面，刷新网页前请记得保存。确定切换？','离开同步设置',{confirmButtonText:'暂存并切换',cancelButtonText:'继续编辑'});return true}catch{return false}}
 function beforeUnload(e:BeforeUnloadEvent){if(route.name==='sync'&&(dirty.value||profileEditor.value?.hasDraft())){e.preventDefault();e.returnValue=''}}
 defineExpose({canLeave})
-onMounted(()=>{window.addEventListener('beforeunload',beforeUnload);run(async()=>{const [data,settings]=await Promise.all([props.api('/sync/config'),props.api('/settings')]);config.value=data.config;revision.value=data.revision;outputRoot.value=data.output_root;base.value=settings.playback_base;savedBase.value=base.value;baseline.value=snapshot();ready.value=true})})
+function initialize(){
+  return run(async()=>{
+    const [data,settings]=await Promise.all([props.api('/sync/config'),props.api('/settings')])
+    config.value=data.config
+    revision.value=data.revision
+    outputRoot.value=data.output_root
+    base.value=settings.playback_base
+    savedBase.value=base.value
+    baseline.value=snapshot()
+    ready.value=true
+  })
+}
+onMounted(()=>{window.addEventListener('beforeunload',beforeUnload);void initialize()})
 onUnmounted(()=>{window.removeEventListener('beforeunload',beforeUnload)})
 useVisiblePolling(async()=>{if(!ready.value||busy.value||dirty.value)return;const before=baseline.value,previousBase=savedBase.value;const [data,settings]=await Promise.all([props.api('/sync/config'),props.api('/settings')]);if(busy.value||dirty.value||baseline.value!==before||savedBase.value!==previousBase)return;config.value=data.config;revision.value=data.revision;base.value=settings.playback_base;savedBase.value=base.value;baseline.value=snapshot()},5000)
 </script>
 <template><div class="workflow-page">
 <WorkflowToolbar v-model:query="query" title="STRM 管理" save-label="保存全局设置" :dirty="dirty" :busy="busy" :ready="ready" @save="save"/>
 <el-alert v-if="error" :title="error" type="error" show-icon class="global-error"/>
+<el-button v-if="error && !ready" :loading="busy" @click="initialize">重新加载</el-button>
 <WorkspaceSections v-if="!query.trim()" v-model="section" label="STRM 管理分区" :items="[
   {id:'tasks', label:'网盘同步'}, {id:'output', label:'输出设置'}, {id:'maintenance', label:'维护工具'},
 ]"/>

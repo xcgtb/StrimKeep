@@ -15,11 +15,14 @@ const pct=(used?:number,total?:number)=>{const t=Number(total||0);return t>0?Mat
 async function saved(){qr.value=false;const wasConfigured=configured.value;resetBrowser();await check();if(wasConfigured&&configured.value)await refreshBranch()}
 async function saveCookie(){await run(async()=>{await props.api('/settings','PUT',{cookie:cookie.value});cookie.value='';const wasConfigured=configured.value;resetBrowser();configured.value=true;status.value='已保存';ElMessage.success('Cookie 已保存');if(wasConfigured)await refreshBranch();await loadAccount(true)})}
 const listLoading=ref(false);let browseSequence=0
+function readFiles(id:string, offset:number) {
+  return props.api(`/cloud/files?cid=${encodeURIComponent(id)}&offset=${offset}&limit=100`)
+}
 async function browse(id=cid.value,name?:string,index?:number,page=0,trail?:{id:string;name:string}[]){
  const sequence=++browseSequence
  const targetPath=trail?[...trail]:index!==undefined?path.value.slice(0,index+1):name?[...path.value,{id,name}]:[...path.value]
  listLoading.value=true;error.value=''
- try{const d=await props.api(`/cloud/files?cid=${encodeURIComponent(id)}&offset=${page}&limit=100`);if(sequence!==browseSequence)return;files.value=d.items;cid.value=id;offset.value=page;more.value=d.has_more;next.value=d.next_offset??page+d.items.length;path.value=targetPath;await revealTree(sequence)}catch(e){if(sequence===browseSequence){error.value=(e as Error).message;tree.value?.setCurrentKey(cid.value)}}finally{if(sequence===browseSequence)listLoading.value=false}
+ try{const d=await readFiles(id,page);if(sequence!==browseSequence)return;files.value=d.items;cid.value=id;offset.value=page;more.value=d.has_more;next.value=d.next_offset??page+d.items.length;path.value=targetPath;await revealTree(sequence)}catch(e){if(sequence===browseSequence){error.value=(e as Error).message;tree.value?.setCurrentKey(cid.value)}}finally{if(sequence===browseSequence)listLoading.value=false}
 }
 type FolderNode={id:string;name:string;children?:FolderNode[];loaded?:boolean;more?:boolean;parent?:string;offset?:number;trail?:{id:string;name:string}[];disabled?:boolean}
 const rootNode=():FolderNode=>({id:'0',name:'115 网盘',children:[{id:'placeholder:0',name:'展开读取目录',disabled:true}],trail:[{id:'0',name:'115 网盘'}]})
@@ -43,7 +46,7 @@ async function expandFolder(node:FolderNode,offset=0,force=false) {
   const generation=treeGeneration
   treeBusy.add(node.id);expanded.add(node.id)
   try {
-    const d=await props.api(`/cloud/files?cid=${node.id}&offset=${offset}&limit=100`)
+    const d=await readFiles(node.id,offset)
     if(generation!==treeGeneration)return
     const previous=new Map((node.children||[]).map(child=>[child.id,child]))
     const children:FolderNode[]=d.items.filter((e:any)=>e.is_dir).map((e:any)=>({
@@ -60,7 +63,7 @@ async function expandFolder(node:FolderNode,offset=0,force=false) {
 }
 async function treeSelect(node:FolderNode){if(node.disabled)return;if(node.more){tree.value?.setCurrentKey(cid.value);const parent=findNode(node.parent!);if(parent)await expandFolder(parent,node.offset);return}await Promise.all([browse(node.id,undefined,undefined,0,node.trail||[{id:'0',name:'115 网盘'},{id:node.id,name:node.name}]),expandFolder(node)])}
 async function revealTree(sequence=browseSequence){if(window.innerWidth<=760)return;for(const folder of path.value.slice(0,-1)){if(sequence!==browseSequence)return;const node=findNode(folder.id);if(node){expanded.add(node.id);await expandFolder(node)}}await nextTick();if(sequence===browseSequence){tree.value?.setExpandedKeys([...expanded]);tree.value?.setCurrentKey(cid.value)}}
-watch(configured,async value=>{if(value){await nextTick();await browse('0',undefined,0);if(window.innerWidth>760)await expandFolder(treeData.value[0])}})
+watch(configured,async value=>{if(value){await nextTick();await Promise.all([browse('0',undefined,0),window.innerWidth>760 && expandFolder(treeData.value[0])])}})
 function resizeTree(){treeHeight.value=420;if(window.innerWidth>760&&configured.value){void expandFolder(treeData.value[0]).then(()=>revealTree())}}
 onMounted(()=>window.addEventListener('resize',resizeTree));onUnmounted(()=>{browseSequence++;window.removeEventListener('resize',resizeTree)})
 const maint=ref<any>({sign_enabled:false,sign_cron:'0 9 * * *',recycle_enabled:false,recycle_cron:'0 4 * * 0',recycle_password:'000000'})

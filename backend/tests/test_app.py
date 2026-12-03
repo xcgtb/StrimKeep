@@ -52,6 +52,19 @@ def client(app):
         yield c
 
 
+def test_transfer_patch_preserves_other_fields_and_rejects_stale_edit(client):
+    path = '/api/v1/transfer/config'
+    initial = client.get(path).json()['config']
+    def patch(key, old, new):
+        return client.patch(path, json={'expected': {key: old}, 'changes': {key: new}})
+    assert patch('auto_organize', initial['auto_organize'], True).status_code == 200
+    response = patch('allowed_user_id', initial['allowed_user_id'], '123')
+    assert response.status_code == 200
+    assert response.json()['config']['auto_organize'] is True
+    assert patch('allowed_user_id', initial['allowed_user_id'], '456').status_code == 409
+    assert client.get(path).json()['config']['allowed_user_id'] == '123'
+
+
 def sample(client):
     assert client.put('/api/v1/settings', json={'playback_base': 'https://media.example:9443'}).status_code == 200
     response = client.post('/api/v1/playbacks', json={'file_id': '123'})

@@ -20,6 +20,12 @@ class TransferConfig(BaseModel):
     allowed_user_id:str=Field(default='',max_length=24)
 
 
+class TransferConfigPatch(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    expected: TransferConfig
+    changes: TransferConfig
+
+
 class TransferInput(BaseModel):
     model_config=ConfigDict(extra='forbid')
     text:str=Field(min_length=1,max_length=16000)
@@ -42,8 +48,7 @@ class DestinationRow(BaseModel):
 def install_transfer(app,store,admin,job_public):
     def engine():return app.state.organizer
 
-    @app.get('/api/v1/transfer/config',dependencies=[Depends(admin)])
-    async def config():
+    def public_config():
         value={**TransferConfig().model_dump(),**store.get('transfer_config',{})}
         if value.get('bot_target_cid') is None:
             value['bot_target_cid']=value['target_cid']
@@ -52,8 +57,11 @@ def install_transfer(app,store,admin,job_public):
         if not value.get('allowed_user_id') and chat.isascii() and chat.isdigit() and int(chat)>0:value['allowed_user_id']=chat
         return {'config':value,'bot':store.get('bot_runtime',{'state':'disabled'})}
 
-    @app.put('/api/v1/transfer/config',dependencies=[Depends(admin)])
-    async def save(body:TransferConfig):
+    @app.get('/api/v1/transfer/config',dependencies=[Depends(admin)])
+    async def config():
+        return public_config()
+
+    async def validate(body: TransferConfig):
         if body.bot_target_cid is None:
             previous=store.get('transfer_config',{}) or {}
             body.bot_target_cid=previous.get('bot_target_cid') if previous.get('bot_target_cid') is not None else previous.get('target_cid','')
@@ -71,11 +79,36 @@ def install_transfer(app,store,admin,job_public):
             n=store.get('notification_config',{})
             if not n.get('telegram_enabled') or not n.get('bot_token'):raise HTTPException(409,'请先在通知页启用 Telegram 并保存 Bot Token。')
             if not body.allowed_user_id.isdigit() or int(body.allowed_user_id)<=0:raise HTTPException(422,'请填写允许发送转存命令的 TG 用户数字 ID。')
+
+    def persist(body: TransferConfig):
         values={'transfer_config':body.model_dump()}
         if body.bot_enabled!=store.get('transfer_config',{}).get('bot_enabled',False):
             values.update(bot_epoch=str(time.time_ns()),bot_runtime={'state':'connecting' if body.bot_enabled else 'disabled'})
         store.set_many(values)
-        return await config()
+
+    @app.put('/api/v1/transfer/config',dependencies=[Depends(admin)])
+    async def save(body: TransferConfig):
+        await validate(body)
+        persist(body)
+        return public_config()
+
+    @app.patch('/api/v1/transfer/config',dependencies=[Depends(admin)])
+    async def patch(body: TransferConfigPatch):
+        expected = body.expected.model_dump(exclude_unset=True)
+        changes = body.changes.model_dump(exclude_unset=True)
+        if changes.keys() != expected.keys():
+            raise HTTPException(422, '请提供每个修改字段的原值。')
+        while True:
+            original = public_config()['config']
+            if any(original[key] != value for key, value in expected.items()):
+                raise HTTPException(409, '这些设置已被修改，请重新读取后再保存。')
+            candidate = TransferConfig(**{**original, **changes})
+            await validate(candidate)
+            with store.transaction(immediate=True):
+                if public_config()['config'] != original:
+                    continue
+                persist(candidate)
+                return public_config()
 
     @app.get('/api/v1/transfer/destinations',dependencies=[Depends(admin)])
     async def destinations():

@@ -1,4 +1,5 @@
 ﻿<script setup lang="ts">
+import {saveTransferChanges} from './transferConfig'
 import PageHeader from './PageHeader.vue'
 import {useVisiblePolling} from './pageActivity'
 import {ref,onMounted,onUnmounted,computed} from 'vue'
@@ -71,8 +72,16 @@ async function refresh(){
 async function destinationsSaved(){if(dirty.value){ElMessage.warning('下方设置有未保存改动，请先保存或刷新后再修改目录');return}ready.value=false;try{const [t,o]=await Promise.all([props.api('/transfer/config'),props.api('/offline/config')]);transfer.value=t.config;transferBase.value=JSON.stringify(transfer.value);absorbOffline(o.config);offlineBase.value=JSON.stringify(offline.value);ready.value=true}catch(e){error.value='目录已保存，但设置刷新失败；请刷新页面后再修改：'+(e as Error).message}}
 async function save(){
   await run(async()=>{
-    const t=await props.api('/transfer/config','PUT',transfer.value);transfer.value=t.config;transferBase.value=JSON.stringify(transfer.value)
-    const o=await props.api('/offline/config','PUT',offline.value);absorbOffline(o.config);offlineBase.value=JSON.stringify(offline.value)
+    if (JSON.stringify(transfer.value)!==transferBase.value) {
+      const saved=await saveTransferChanges(props.api,JSON.parse(transferBase.value),transfer.value)
+      transfer.value=saved.config
+      transferBase.value=JSON.stringify(saved.config)
+    }
+    if (JSON.stringify(offline.value)!==offlineBase.value) {
+      const saved=await props.api('/offline/config','PUT',offline.value)
+      absorbOffline(saved.config)
+      offlineBase.value=JSON.stringify(offline.value)
+    }
     ElMessage.success('入库设置已保存')
   })
 }

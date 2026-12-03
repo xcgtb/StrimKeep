@@ -87,7 +87,7 @@ async function load(before=false) {
 async function download(){
   const params=new URLSearchParams({limit:'5000'})
   if(kind.value)params.set('kind',kind.value)
-  if(term.value)params.set('q',term.value)
+  if(search.value)params.set('q',search.value.toLowerCase())
   if(level.value!=='all')params.set('level',level.value)
   if(!showProgress.value)params.set('progress','false')
   try{
@@ -102,7 +102,7 @@ async function download(){
 watch(search,value=>{if(queryTimer)clearTimeout(queryTimer);queryTimer=setTimeout(()=>term.value=value.toLowerCase(),180)})
 watch([term,kind,level,showProgress],async()=>{scrollTop.value=0;await nextTick();if(viewport.value)viewport.value.scrollTop=0})
 watch(paused,value=>{if(value){buffered.value=pending.length;return}void load()})
-usePageActivity(()=>{visible=true;void load()},()=>{visible=false;disconnect();if(queryTimer)clearTimeout(queryTimer)})
+usePageActivity(()=>{visible=true;term.value=search.value.toLowerCase();void load()},()=>{visible=false;disconnect();if(queryTimer)clearTimeout(queryTimer)})
 </script>
 <template>
 <PageHeader title="实时日志"><template #actions><div class="button-row"><el-tag :type="live?'success':'info'">{{live?'实时连接':'连接待恢复'}}</el-tag><el-button text @click="emit('navigate','tasks')">任务中心 →</el-button></div></template></PageHeader>

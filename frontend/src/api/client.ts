@@ -61,6 +61,8 @@ export function createApi(options: ApiClientOptions): Api {
           throw new ApiError(data?.error?.message || '操作未完成', response.status,
                              String(data?.error?.code || ''))
         }
+        // A read started before this write may still resolve with the old state.
+        if (method !== 'GET') pendingReads.clear()
         return data as T
       } catch (error) {
         if (error instanceof ApiError) throw error

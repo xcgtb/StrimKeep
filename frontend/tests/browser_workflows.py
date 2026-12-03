@@ -149,6 +149,61 @@ def exercise(browser, address):
     assert inventory_retries == ['/inventory/tv/1006/missing']
     held_batches[0].fulfill(json={'items': {str(id): compared(id) for id in range(1001, 1005)}, 'errors': {}})
     expect(slow.get_by_text('✓ 完整')).to_be_visible()
+    # A delayed refresh must not discard a pause action or overwrite its result.
+    row = {'media_type':'tv','tmdb_id':111,'season':2,'title':'回归剧','state':'waiting',
+           'enabled':True,'share_action':'share','backfill':False,'auto_switch':True,
+           'minimum_resolution':0,'preferred_sources':[],'details':{},'attempts':[]}
+    held_refresh = []
+    pause_requests = []
+    def subscription_list(route):
+        if state.pop('hold_refresh', False):
+            held_refresh.append(route)
+        else:
+            route.fulfill(json={'items':[row]})
+    def pause(route):
+        pause_requests.append(route.request.post_data_json)
+        row['enabled'] = False
+        route.fulfill(json={})
+    page.route('**/api/v1/explore/subscriptions', subscription_list)
+    page.route('**/api/v1/explore/subscriptions/111/2', pause)
+    page.goto(address + 'subscriptions')
+    expect(page.get_by_role('button', name='暂停', exact=True)).to_be_visible()
+    state['hold_refresh'] = True
+    with page.expect_request(lambda r: r.url.endswith('/explore/subscriptions')):
+        page.get_by_role('button', name='刷新', exact=True).click()
+    page.get_by_role('button', name='暂停', exact=True).click()
+    expect(page.get_by_role('button', name='恢复', exact=True)).to_be_visible()
+    held_refresh.pop().fulfill(json={'items':[{**row,'enabled':True}]})
+    assert len(pause_requests) == 1
+    page.get_by_role('button', name='编辑', exact=True).click()
+    expect(page.locator('.subscription-editor')).to_be_visible()
+    expect(page.locator('.el-dialog:visible')).to_contain_text('回归剧')
+    expect(page.locator('.subscription-editor')).to_contain_text('2')
+
+    page.goto(address + 'explore')
+    with page.expect_request(lambda r: '/explore/resources/events?' in r.url) as event:
+        page.get_by_role('button', name='查找资源').first.click()
+    assert parse_qs(urlparse(event.value.url).query)['year'] == ['2026']
+    page.keyboard.press('Escape')
+    expect(page.locator('.discovery-dialog:visible')).to_have_count(0)
+
+    records = [{'id':str(i),'name':f'分享 {i}','strm_path':f'{i}.strm'} for i in range(51)]
+    def share_list(route):
+        offset = int(parse_qs(urlparse(route.request.url).query)['offset'][0])
+        route.fulfill(json={'items':records[offset:offset+50], 'total':len(records)})
+    def delete_last(route):
+        assert route.request.method == 'DELETE'
+        records.pop()
+        route.fulfill(json={})
+    page.route('**/api/v1/share/strms?*', share_list)
+    page.route('**/api/v1/share/strm/50', delete_last)
+    page.goto(address + 'sharestrm')
+    page.locator('.el-pagination .btn-next').click()
+    expect(page.locator('.library-list .share-name')).to_have_text('分享 50')
+    page.get_by_role('button', name='删除', exact=True).click()
+    page.locator('.el-message-box').get_by_role('button', name='删除', exact=True).click()
+    expect(page.locator('.library-list .share-name')).to_have_count(50)
+    expect(page.locator('.library-list .share-name').first).to_have_text('分享 0')
     assert not errors, errors
     page.close()
 

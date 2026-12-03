@@ -115,7 +115,12 @@ const tg=ref<any>({logged_in:false,phone:'',api_id:''}),tgOpen=ref(false),tgStep
 const tgForm=ref({api_id:'',api_hash:'',phone:'',code:'',password:''}),tgChannels=ref<any[]>([])
 // 会话列表很长：读出来后可以一键收起，不用一直占着整屏。
 const tgCollapsed=ref(false)
-async function loadTelegram(){try{const r=await props.api('/telegram/session');tg.value=r.session}catch{}}
+const sessionState = ref<'loading'|'ready'|'error'>('loading')
+async function loadTelegram(){
+  sessionState.value='loading'
+  try { tg.value=(await props.api('/telegram/session')).session; sessionState.value='ready' }
+  catch { sessionState.value='error' }
+}
 async function loadTelegramChannels(){
   tgBusy.value=true
   try{
@@ -160,9 +165,10 @@ useVisiblePolling(async()=>{if(channelChecking.value)await loadChannelCheck()},3
   {id:'channels', label:'频道规则'}, {id:'session', label:'Telegram 会话'}, {id:'schedule', label:'轮询与通知'},
 ]"/>
 <section v-show="section==='session'" class="panel agent-session"><div class="section-title"><h2>Telegram 用户会话</h2>
-<el-tag size="small" :type="tg.logged_in?'success':'info'">{{tg.logged_in?('已登录 '+tg.phone):'未登录'}}</el-tag>
-<el-button v-if="!tg.logged_in" size="small" :disabled="busy" @click="tgOpen=true">登录</el-button>
-<el-button v-else size="small" :disabled="busy" @click="tgLogout">退出</el-button></div>
+<el-tag size="small" :type="tg.logged_in?'success':'info'">{{sessionState==='loading'?'读取中':sessionState==='error'?'会话读取失败':tg.logged_in?('已登录 '+tg.phone):'未登录'}}</el-tag>
+<el-button v-if="sessionState==='error'" size="small" @click="loadTelegram">重试</el-button>
+<el-button v-if="sessionState==='ready' && !tg.logged_in" size="small" :disabled="busy" @click="tgOpen=true">登录</el-button>
+<el-button v-if="sessionState==='ready' && tg.logged_in" size="small" :disabled="busy" @click="tgLogout">退出</el-button></div>
 <p class="hint">私密频道需要用户会话读取；只读你已加入频道的消息，不发送、不删除。</p>
 <div v-if="tg.logged_in" class="button-row"><el-button :loading="tgBusy" @click="loadTelegramChannels">读取频道 / 群组 / 机器人</el-button></div>
 <div v-if="tgChannels.length" class="tg-tools">

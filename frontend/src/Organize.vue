@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import WorkspaceSections from './WorkspaceSections.vue'
 import {useVisiblePolling} from './pageActivity'
-import {ref,onMounted,computed,onUnmounted} from 'vue'
+import {inject,ref,onMounted,computed,onUnmounted,type ShallowRef} from 'vue'
 import {useRoute} from 'vue-router'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {FolderOpened,VideoPlay,Timer,Refresh,Bell,Setting} from '@element-plus/icons-vue'
@@ -20,6 +20,15 @@ const props=defineProps<{api:(path:string,method?:string,body?:unknown)=>Promise
 const emit=defineEmits<{navigate:[page:string]}>()
 const config=ref<any>({video_extensions:['.avi','.m2ts','.m4v','.mkv','.mov','.mp4','.ts','.webm'],subtitle_extensions:['.ass','.idx','.srt','.ssa','.sub','.sup','.vtt'],min_video_size_mb:0,recycle_small_videos:false,ignore_keywords:[],rename_enabled:true,folder_language:'zh',filename_language:'zh',ffprobe_enabled:true,probe_prefetch:true,probe_concurrency:2,identify_prefetch:true,classify_enabled:true,wash_enabled:true,children_enabled:true,concert_enabled:true,region_enabled:true,year_enabled:false,cleanup_empty_enabled:true,source_cids:[] as string[],archive_cid:'',pending_cid:'',directory_labels:{} as Record<string,string>,retries:1,retry_interval:2,strm_delay:1.5,notify_emby:true})
 const schedule=ref<ScheduleDraft>(scheduleDraft({},'scan')),baseline=ref(''),scheduleBaseline=ref(''),ready=ref(false),configured=ref(false)
+type OrganizeDraft = {changes:Record<string,unknown>; schedule?:ScheduleDraft}
+const sessionDraft = inject<ShallowRef<OrganizeDraft|null>>('organizeDraft')!
+function rememberDraft(){
+  const original = JSON.parse(baseline.value)
+  const changes = Object.fromEntries(Object.entries(config.value).filter(([key,value]) =>
+    JSON.stringify(value) !== JSON.stringify(original[key])))
+  const scheduleChanged = scheduleIdentity(schedule.value,'scan') !== scheduleBaseline.value
+  sessionDraft.value = JSON.parse(JSON.stringify({changes,schedule:scheduleChanged ? schedule.value : undefined}))
+}
 const picker=ref(''),busy=ref(false),error=ref(''),query=ref(''),nextDue=ref<number>(),latest=ref<any>(null),policySummary=ref('正在读取洗版规则'),ruleEditor=ref<any>(null)
 const section=ref<'start'|'rules'|'advanced'>('start')
 
@@ -48,14 +57,32 @@ async function save() {
         throw new Error('目录与整理设置已保存；定时设置未保存：'+(e as Error).message)
       }
     }
+    sessionDraft.value=null
     ElMessage.success('整理设置已保存')
   })
 }
 async function start(){if(dirty.value)return;await run(async()=>{const job=await props.api('/organize/jobs','POST');latest.value=job;ElMessage.success(job.merged?`相同任务已在等待，已合并到 #${job.id}`:`整理任务 #${job.id} 已加入队列`)})}
-async function canLeave(){if(ruleEditor.value&&!await ruleEditor.value.canLeave())return false;if(!dirty.value)return true;try{await ElMessageBox.confirm('当前修改尚未保存，修改会暂存到当前页面，刷新网页前请记得保存。确定切换？','离开整理设置',{confirmButtonText:'暂存并切换',cancelButtonText:'继续编辑'});return true}catch{return false}}
+async function canLeave(){if(ruleEditor.value&&!await ruleEditor.value.canLeave())return false;if(!dirty.value){sessionDraft.value=null;return true}try{await ElMessageBox.confirm('当前修改尚未保存，修改会暂存到当前页面，刷新网页前请记得保存。确定切换？','离开整理设置',{confirmButtonText:'暂存并切换',cancelButtonText:'继续编辑'});rememberDraft();return true}catch{return false}}
 function beforeUnload(e:BeforeUnloadEvent){if(dirty.value&&route.name==='organize'){e.preventDefault();e.returnValue=''}}
 defineExpose({canLeave})
-onMounted(()=>{window.addEventListener('beforeunload',beforeUnload);run(async()=>{const [data,timers]=await Promise.all([props.api('/organize/config'),props.api('/system/schedules')]);config.value=data.config;schedule.value=scheduleDraft(timers.config,'scan');nextDue.value=timers.states.find((s:any)=>s.kind==='organize')?.next_due;baseline.value=JSON.stringify(config.value);scheduleBaseline.value=scheduleIdentity(schedule.value,'scan');configured.value=!!config.value.source_cids.length&&!!config.value.archive_cid;ready.value=true;await Promise.all([refreshJob(),refreshRules()])})})
+onMounted(()=>{
+  window.addEventListener('beforeunload',beforeUnload)
+  void run(async()=>{
+    const [data,timers]=await Promise.all([props.api('/organize/config'),props.api('/system/schedules')])
+    config.value=data.config
+    schedule.value=scheduleDraft(timers.config,'scan')
+    nextDue.value=timers.states.find((s:any)=>s.kind==='organize')?.next_due
+    baseline.value=JSON.stringify(config.value)
+    scheduleBaseline.value=scheduleIdentity(schedule.value,'scan')
+    configured.value=!!config.value.source_cids.length && !!config.value.archive_cid
+    if(sessionDraft.value){
+      Object.assign(config.value,sessionDraft.value.changes)
+      if(sessionDraft.value.schedule)schedule.value=sessionDraft.value.schedule
+    }
+    ready.value=true
+    await Promise.all([refreshJob(),refreshRules()])
+  })
+})
 onUnmounted(()=>{window.removeEventListener('beforeunload',beforeUnload)})
 useVisiblePolling(async()=>{if(!busy.value)await refreshJob()},5000)
 </script>

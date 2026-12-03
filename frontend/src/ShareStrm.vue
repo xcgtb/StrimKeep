@@ -92,10 +92,13 @@ async function deleteStrm(id:string){
   try{await ElMessageBox.confirm('删除后本地 STRM 文件与分享登记会一起清除，原分享链接不受影响。','确认删除',{confirmButtonText:'删除',cancelButtonText:'取消'})}catch{return}
   await run(async()=>{await props.api('/share/strm/'+id,'DELETE');ElMessage.success('已删除');await doRefresh()})
 }
-async function doRefresh(at?:number){
+async function doRefresh(at?:number):Promise<void>{
   const sequence=++refreshSequence,target=at??offset.value
   const r=await props.api(`/share/strms?state=${tab.value}&offset=${target}&limit=${limit.value}&q=${encodeURIComponent(query.value)}`)
   if(sequence!==refreshSequence)return
+  if (target > 0 && target >= r.total) {
+    return doRefresh(Math.max(0, Math.floor((r.total - 1) / limit.value) * limit.value))
+  }
   offset.value=target;rows.value=r.items||[];total.value=r.total||0
 }
 async function refresh(){await run(()=>doRefresh())}

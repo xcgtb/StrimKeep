@@ -32,7 +32,13 @@ async function loadAux(){
   })
 }
 const syncScheduleStatus=computed(()=>syncProfiles.value?`${(syncProfiles.value.items||[]).filter((p:any)=>p.enabled).length} 个定时任务开启`:'状态不可用')
-async function refreshAll(){await Promise.all([load(),loadActivity(),loadAux(),loadCloud()])}
+const refreshing = ref(false)
+async function refreshAll(){
+  if (refreshing.value) return
+  refreshing.value = true
+  try { await Promise.all([load(),loadActivity(),loadAux(),loadCloud()]) }
+  finally { refreshing.value = false }
+}
 async function loadCloud(){try{cloud.value=await props.api('/cloud/account')}catch{cloud.value=null}}
 const bytes=(n:any)=>{if(typeof n!=='number'||!Number.isFinite(n))return '—';if(n>=1024**4)return (n/1024**4).toFixed(2)+' TB';return (n/1024**3).toFixed(1)+' GB'}
 const cloudPercent=computed(()=>cloud.value?.space_total>0?Math.min(100,Math.round(cloud.value.space_used/cloud.value.space_total*100)):null)
@@ -57,7 +63,7 @@ const hero=computed(()=>[
 ])
 onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()});useVisiblePolling(load,20000);useVisiblePolling(loadActivity,60000);useVisiblePolling(loadAux,60000);useVisiblePolling(loadCloud,600000)
 </script>
-<template><PageHeader title="媒体总览"><template #actions><el-button :icon="Refresh" :loading="busy" @click="refreshAll">刷新</el-button></template></PageHeader>
+<template><PageHeader title="媒体总览"><template #actions><el-button :icon="Refresh" :loading="busy || refreshing" @click="refreshAll">刷新</el-button></template></PageHeader>
 <el-alert v-if="error" :title="error" type="warning"/>
 <p v-if="staleSections.length" class="hint stale-hint">{{staleSections.join('、')}}暂时无法更新，保留上次读取结果。</p>
 <el-skeleton v-if="!data&&busy" :rows="8" animated/>

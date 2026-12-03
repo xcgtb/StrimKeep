@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import {computed,nextTick,onMounted,onUnmounted,ref,watch,shallowRef} from 'vue'
+import {provide,computed,nextTick,onMounted,onUnmounted,ref,watch,shallowRef} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
+import {ElMessage} from 'element-plus'
 import {createApi} from './api/client'
 import {Monitor,FirstAidKit,House,Cloudy,FolderOpened,Refresh,Document,Setting,Menu,Sunny,Moon,SwitchButton,List,Link,Film,Promotion,MagicStick,Search,Share,Bell} from '@element-plus/icons-vue'
 const route=useRoute(),router=useRouter()
 const ready=ref(false),logged=ref(false),csrf=ref(''),username=ref(''),busy=ref(false),error=ref(''),mobile=ref(false),version=ref('—')
+const organizeDraft = shallowRef(null)
+provide('organizeDraft',organizeDraft)
 const closeNavigation=ref<HTMLButtonElement>()
 let menuTrigger:HTMLElement|null=null
 const narrowViewport=window.matchMedia('(max-width: 760px)')
@@ -80,7 +83,7 @@ async function saveTheme(theme:string){try{await api('/console/config','PATCH',{
 function toggleTheme(){const next=dark.value?'light':'dark';applyAppearance({...appearance.value,theme:next});void saveTheme(next)}
 const api=createApi({
   getCsrf:()=>csrf.value,
-  onUnauthorized:()=>{logged.value=false},
+  onUnauthorized:()=>{organizeDraft.value=null;logged.value=false},
 })
 
 watch(title,value=>{document.title=value+' · StrimKeep'},{immediate:true})
@@ -106,7 +109,20 @@ router.beforeEach(async (to,from)=>{
  if(view?.canLeave&&!(await view.canLeave()))return false
  return true
 })
-async function logout(){await api('/auth/logout','POST');logged.value=false;csrf.value='';currentViewRef.value=undefined;void router.replace({name:'overview'})}
+const loggingOut = ref(false)
+async function logout(){
+  if(loggingOut.value)return
+  loggingOut.value=true
+  try {
+    await api('/auth/logout','POST')
+    organizeDraft.value=null
+    logged.value=false
+    csrf.value=''
+    currentViewRef.value=undefined
+    await router.replace({name:'overview'})
+  } catch(e){ElMessage.error('退出失败，请重试。'+(e as Error).message)}
+  finally{loggingOut.value=false}
+}
 async function restoreSession(){ready.value=false;connectionError.value=false;try{const data=await api('/auth/me');csrf.value=data.csrf;username.value=data.username;logged.value=true;await loadAppearance()}catch(e){if((e as {status?:number}).status===401)logged.value=false;else connectionError.value=true}finally{ready.value=true}}
 onMounted(async()=>{matcher.addEventListener('change',systemTheme);try{version.value=(await fetch('/health/ready').then(r=>r.json())).version||'—'}catch{}
 await restoreSession()})
@@ -121,7 +137,7 @@ onUnmounted(()=>{matcher.removeEventListener('change',systemTheme)})
   <nav aria-label="主导航"><template v-for="group in ['media','system']" :key="group"><p class="nav-group-heading">{{group==='media'?'媒体管理':'运行与系统'}}</p><button v-for="m in orderedMenu.filter(m=>m.group===group)" :key="m.id" :class="{active:page===m.id}" :aria-current="page===m.id?'page':undefined" @click="go(m.id)"><el-icon><component :is="m.icon"/></el-icon><span>{{m.title}}</span></button></template></nav>
   <div class="sidebar-info"><small>版本 {{version}}</small></div>
  </aside><div v-if="mobile" class="app-scrim" @click="mobile=false"/>
- <main class="app-main" :inert="mobile"><header class="app-header"><div class="header-leading"><button class="icon-button mobile-menu" aria-label="打开导航" aria-controls="main-navigation" :aria-expanded="mobile" @click="openNavigation"><el-icon><Menu/></el-icon></button><span class="desktop-crumb">工作空间</span><span class="muted desktop-crumb">/</span><strong class="desktop-crumb">{{title}}</strong><div class="mobile-brand"><span class="mini-logo">S</span><span><b>StrimKeep</b><small>私人媒体工作台</small></span></div></div><div class="header-actions"><form v-if="page!=='explore'" class="header-search" @submit.prevent="searchMedia"><el-icon><Search/></el-icon><input v-model="headerSearch" aria-label="搜索电影或剧集" placeholder="搜索电影、剧集或关键词…"/></form><button class="icon-button" :aria-label="dark?'切换浅色':'切换深色'" @click="toggleTheme()"><el-icon><Sunny v-if="dark"/><Moon v-else/></el-icon></button><span class="user-name">{{username}}</span><el-button text :icon="SwitchButton" @click="logout">退出</el-button></div></header>
+ <main class="app-main" :inert="mobile"><header class="app-header"><div class="header-leading"><button class="icon-button mobile-menu" aria-label="打开导航" aria-controls="main-navigation" :aria-expanded="mobile" @click="openNavigation"><el-icon><Menu/></el-icon></button><span class="desktop-crumb">工作空间</span><span class="muted desktop-crumb">/</span><strong class="desktop-crumb">{{title}}</strong><div class="mobile-brand"><span class="mini-logo">S</span><span><b>StrimKeep</b><small>私人媒体工作台</small></span></div></div><div class="header-actions"><form v-if="page!=='explore'" class="header-search" @submit.prevent="searchMedia"><el-icon><Search/></el-icon><input v-model="headerSearch" aria-label="搜索电影或剧集" placeholder="搜索电影、剧集或关键词…"/></form><button class="icon-button" :aria-label="dark?'切换浅色':'切换深色'" @click="toggleTheme()"><el-icon><Sunny v-if="dark"/><Moon v-else/></el-icon></button><span class="user-name">{{username}}</span><el-button text :loading="loggingOut" :icon="SwitchButton" @click="logout">退出</el-button></div></header>
   <div class="app-content"><section class="cached-workspace" :data-page="page"><RouterView v-slot="{Component}"><KeepAlive :max="12"><component :is="Component" :key="route.name" v-bind="pageProps" ref="currentViewRef" :api="api" @navigate="go" @appearance="applyAppearance"/></KeepAlive></RouterView></section></div>
  </main>
  <nav class="mobile-bottom-nav" aria-label="常用导航" :inert="mobile"><button v-for="m in quickMenu" :key="m.id" :class="{active:page===m.id}" :aria-current="page===m.id?'page':undefined" @click="go(m.id)"><el-icon><component :is="m.icon"/></el-icon><span>{{m.title}}</span></button><button aria-label="打开完整导航" aria-controls="main-navigation" :aria-expanded="mobile" @click="openNavigation"><el-icon><Menu/></el-icon><span>导航</span></button></nav>

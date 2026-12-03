@@ -34,6 +34,11 @@ const setupSteps=computed(()=>{
     return [{key:step.key,title:step.title,action:check.action||step.action,message:check.message,detail:check.detail}]
   })
 })
+function focusCheck(key:string){
+  const row=document.getElementById('health-'+key)
+  row?.focus()
+  row?.scrollIntoView({block:'center'})
+}
 </script>
 <template>
 <PageHeader title="系统健康">
@@ -42,7 +47,7 @@ const setupSteps=computed(()=>{
 <el-alert v-if="error" :title="error" type="error" :closable="false" class="global-error"/>
 <section v-if="setupSteps.length" class="panel setup-panel">
   <div class="setup-heading"><div><h2>首次配置检查</h2><p>按顺序处理，完成后这里会自动消失。</p></div><el-tag type="warning">{{setupSteps.length}} 项待处理</el-tag></div>
-  <ol class="setup-list"><li v-for="step in setupSteps" :key="step.key"><div><strong>{{step.title}}</strong><p>{{step.message}}</p><small v-if="step.detail">{{step.detail}}</small></div><el-button v-if="step.action" size="small" @click="emit('navigate',step.action)">去处理</el-button></li></ol>
+  <ol class="setup-list"><li v-for="step in setupSteps" :key="step.key"><button class="text-link" @click="focusCheck(step.key)">{{step.title}}</button></li></ol>
 </section>
 <el-skeleton v-if="!data&&loading" :rows="2" animated/>
 <section v-if="data" class="panel health-panel" :aria-busy="loading">
@@ -53,7 +58,7 @@ const setupSteps=computed(()=>{
     <time v-if="checkedAt" :datetime="checkedAt.toISOString()">上次检查 {{checkedAt.toLocaleTimeString('zh-CN',{hour12:false})}}</time>
   </div>
   <ul v-if="attention.length" class="health-list">
-    <li v-for="check in attention" :key="check.key" class="health-row" :class="'is-'+check.status">
+    <li v-for="check in attention" :key="check.key" :id="'health-'+check.key" tabindex="-1" class="health-row" :class="'is-'+check.status">
       <div class="health-copy">
         <strong>{{check.title}}</strong>
         <p>{{check.message}}</p>

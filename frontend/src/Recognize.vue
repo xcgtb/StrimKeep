@@ -63,25 +63,37 @@ async function removeAlias(rule: RecognitionAlias) {
 
 watch(section, value=>{if(value==='aliases')void loadAliases()})
 
-async function test(){
-  const names=lines.value
-  if(!names.length){error.value='先粘贴至少一个文件名。';return}
-  if(names.length>50){error.value='一次最多测试 50 个文件名。';return}
-  const options = {use_tmdb:useTmdb.value, library:library.value, folder:folder.value.trim() || undefined,
-                   compare_with: compareWith.value.trim()}
-  busy.value=true;error.value='';rows.value=[]
+const progress = ref<{total:number; next:number; batch:number; names:string[]; options:{use_tmdb:boolean; library:Library; folder?:string; compare_with:string}}>()
+const inputKey = computed(()=>JSON.stringify([lines.value,library.value,folder.value,compareWith.value,useTmdb.value]))
+watch(inputKey,()=>{if(!busy.value)progress.value=undefined})
+async function test(resume=false){
+  if (busy.value) return
+  if (!resume) {
+    if(!lines.value.length || lines.value.length>50){error.value='请填写 1 到 50 个文件名。';return}
+    progress.value={total:lines.value.length,next:0,batch:1,names:[...lines.value],options:{
+      use_tmdb:useTmdb.value,library:library.value,folder:folder.value.trim()||undefined,compare_with:compareWith.value.trim()}}
+    rows.value=[]
+  }
+  const job=progress.value
+  if(!job)return
+  busy.value=true
+  error.value=''
   try{
-    let items: ({name:string}&typeof options)[] = []
-    for (const name of names) {
-      const item = {name,...options}
-      if (items.length && new Blob([JSON.stringify({items:[...items,item]})]).size > 60000) {
-        rows.value.push(...(await props.api('/organize/preview/batch','POST',{items})).items)
-        items = []
+    while(job.next<job.total){
+      const items=[]
+      for(const name of job.names.slice(job.next)){
+        const item={name,...job.options}
+        if(items.length && new Blob([JSON.stringify({items:[...items,item]})]).size>60000)break
+        items.push(item)
       }
-      items.push(item)
+      const result=await props.api('/organize/preview/batch','POST',{items})
+      rows.value.push(...result.items)
+      job.next+=items.length
+      job.batch++
     }
-    rows.value.push(...(await props.api('/organize/preview/batch','POST',{items})).items)
-  }catch(e){error.value=(e as Error).message}finally{busy.value=false}
+    progress.value=undefined
+  }catch(e){error.value=`第 ${job.batch} 批失败，已完成 ${job.next}/${job.total}，剩余 ${job.total-job.next} 个文件。`+(e as Error).message}
+  finally{busy.value=false}
 }
 
 function work(row:Recognition){
@@ -129,7 +141,7 @@ function genreLabels(row:Recognition) {
 <section class="panel recognize-input">
   <div class="section-title"><h2>待测文件名</h2><span class="muted">{{lines.length}} 行</span></div>
   <el-input v-model="text" aria-label="待测文件名" type="textarea" :rows="5" placeholder="每行一个文件名，例如 繁花.S01E01.1080p.mp4"/>
-  <el-form label-position="top" class="mt">
+  <el-form label-position="top" class="mt" :disabled="busy">
     <el-form-item label="父目录（可选）">
       <el-input v-model="folder" placeholder="例如 媒体库/剧集/欧美剧集/末日地堡 (2023) {tmdb-125988}/Season 1"/>
     </el-form-item>
@@ -145,7 +157,8 @@ function genreLabels(row:Recognition) {
   </el-form>
   <div class="button-row">
     <el-checkbox v-model="useTmdb" :disabled="busy">查询 TMDB 并预览分类</el-checkbox>
-    <el-button type="primary" :loading="busy" :disabled="!lines.length" @click="test">开始识别</el-button>
+    <el-button type="primary" :loading="busy" :disabled="!lines.length" @click="test()">开始识别</el-button>
+    <el-button v-if="progress && error" :disabled="busy" @click="test(true)">从失败批次继续</el-button>
   </div>
   <el-alert v-if="error" :title="error" type="error" :closable="false" class="mt"/>
 </section>

@@ -308,6 +308,30 @@ function editSubscription(row: Subscription) {
   subscriptionSeason.value = row.season
   subscriptionSettings.value = settingsFor(row)
 }
+watch(() => [route.name, route.query.edit_subscription], async ([name, key], previous, onCleanup) => {
+  if (name !== 'explore' || typeof key !== 'string') {
+    if (previous?.[1]) subscriptionDialog.value=false
+    return
+  }
+  let active = true
+  onCleanup(() => { active = false })
+  subscriptionEditor.value = null
+  subscriptionDialog.value = true
+  subscriptionError.value = ''
+  try {
+    await refreshSubscriptions()
+    if (!active) return
+    const row = subscriptions.value.find(r => [r.media_type,r.tmdb_id,r.season].join('/') === key)
+    if (row && row.state !== 'completed') editSubscription(row)
+    else subscriptionError.value = '这条订阅已结束或已被移除。'
+  } catch (e) { if (active) subscriptionError.value = (e as Error).message }
+}, {immediate:true})
+watch(subscriptionDialog, open => {
+  if (open || route.name!=='explore' || !route.query.edit_subscription) return
+  const query={...route.query}
+  delete query.edit_subscription
+  void router.replace({query})
+})
 function saveSubscription() {
   const editor = subscriptionEditor.value
   const season = subscriptionSeason.value
@@ -399,7 +423,7 @@ async function searchResources() {
   resourceSources.value = []
   resourceTruncated.value = false
   closeResourceStream()
-  const stream = new EventSource('/api/v1/explore/resources/events?' + new URLSearchParams({title: movie.title}))
+  const stream = new EventSource('/api/v1/explore/resources/events?' + new URLSearchParams({title: movie.title, ...(/^\d{4}$/.test(movie.year) ? {year: String(movie.year)} : {})}))
   resourceStream = stream
 
   function finish() {

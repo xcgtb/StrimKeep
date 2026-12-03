@@ -27,6 +27,25 @@ test('GET requests with the same path share one in-flight request', async () => 
   assert.deepEqual(await second, {items: [1]})
 })
 
+test('reads after a successful write do not reuse a pending stale response', async () => {
+  let release!: (response: Response) => void
+  let reads = 0
+  const api = createApi({
+    getCsrf: () => '',
+    fetchImpl: async (_url, init) => {
+      if (init?.method !== 'GET') return reply(200, {})
+      if (++reads === 1) return new Promise<Response>(resolve => { release = resolve })
+      return reply(200, {enabled:false})
+    },
+  })
+  const stale = api('/subscriptions')
+  await api('/subscriptions/1', 'PUT', {enabled:false})
+  const fresh = api('/subscriptions')
+  release(reply(200, {enabled:true}))
+  assert.deepEqual(await stale, {enabled:true})
+  assert.deepEqual(await fresh, {enabled:false})
+})
+
 test('POST sends CSRF token and JSON body', async () => {
   let seen: any = null
   const api = createApi({
