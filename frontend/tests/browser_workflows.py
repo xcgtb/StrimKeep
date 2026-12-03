@@ -199,7 +199,7 @@ def exercise(browser, address):
     page.route('**/api/v1/share/strm/50', delete_last)
     page.goto(address + 'sharestrm')
     page.locator('.el-pagination .btn-next').click()
-    expect(page.locator('.library-list .share-name')).to_have_text('分享 50')
+    expect(page.locator('.library-list .share-name')).to_have_text(['分享 50'])
     page.get_by_role('button', name='删除', exact=True).click()
     page.locator('.el-message-box').get_by_role('button', name='删除', exact=True).click()
     expect(page.locator('.library-list .share-name')).to_have_count(50)
