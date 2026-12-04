@@ -18,6 +18,7 @@ data
 strm
 
 .deploy-*
+.strimkeep-deploy
 docker-compose*.yml
 scripts
 

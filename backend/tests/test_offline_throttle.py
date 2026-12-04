@@ -2,9 +2,19 @@
 import asyncio
 
 import pytest
+from fastapi import HTTPException
 from p115client.client import P115OpenClient
 from strimkeep.cloud115 import CloudError, playback_request
+from strimkeep.offline_api import ensure_link_count
 from test_rate_limits import accepted, make_cloud
+
+
+def test_offline_batch_accepts_100_links_and_rejects_101():
+    urls = [f'https://example.com/{i}' for i in range(100)]
+    ensure_link_count(urls)
+    with pytest.raises(HTTPException) as exc:
+        ensure_link_count([*urls, 'https://example.com/extra'])
+    assert exc.value.status_code == 422
 
 
 def test_offline_submission_shares_write_gate_and_proapi_arguments(tmp_path, monkeypatch):

@@ -41,6 +41,9 @@ jobs:
         working-directory: backend
         run: python -m pytest tests -q --tb=short
 
+      - name: Validate NAS gate file list
+        run: sh scripts/verify.sh --check-list
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -95,6 +98,12 @@ jobs:
           cache-from: type=gha,scope=smoke-${{ matrix.arch }}
           cache-to: type=gha,scope=smoke-${{ matrix.arch }},mode=max
 
+      - name: Verify packaged backend with the NAS test runner
+        run: |
+          docker run --rm -v sk_pylibs:/deps --entrypoint python strimkeep:smoke \
+            -m pip install --disable-pip-version-check -t /deps pytest==9.1.1
+          sh scripts/test_in_container.sh strimkeep:smoke tests/test_backup_restore.py tests/test_media_inject.py
+
       - name: Start container
         run: |
           mkdir -p smoke/data smoke/strm
@@ -105,24 +114,13 @@ jobs:
 
       - name: Verify ready and worker heartbeat
         run: |
-          ok=0
-          for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:19000/health/ready; then ok=1; break; fi
-            sleep 2
-          done
-          if [ "$ok" != "1" ]; then
-            echo "container did not become ready"
+          version=$(docker run --rm --entrypoint python strimkeep:smoke -c 'import strimkeep; print(strimkeep.__version__)')
+          started=$(docker inspect --format '{{.State.StartedAt}}' sk-smoke)
+          if ! docker exec -i sk-smoke python - "$version" "$started" < scripts/deployment_ready.py; then
             docker logs sk-smoke
             exit 1
           fi
-          docker exec -i sk-smoke python - <<'PY'
-          import sqlite3
-          connection = sqlite3.connect('file:/data/data/state.db?mode=ro', uri=True)
-          row = connection.execute(
-              "SELECT value FROM meta WHERE key='worker_heartbeat'").fetchone()
-          assert row, 'worker heartbeat missing'
-          print('heartbeat', row[0])
-          PY
+          curl -fsS http://127.0.0.1:19000/health/ready
           docker exec sk-smoke ffprobe -version
           if docker logs sk-smoke 2>&1 | grep -Ei 'Traceback|database is locked|UNIQUE constraint'; then
             echo "startup log contains a fatal error"

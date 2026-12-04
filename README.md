@@ -105,11 +105,10 @@ docker compose up -d
 ### 升级 / 备份
 
 ```bash
-docker compose pull && docker compose up -d                 # 升级（回滚就把版本号改回去）
-tar -czf strimkeep-backup-$(date +%Y%m%d).tar.gz data strm  # 备份，两者必须成对
+docker compose pull && docker compose up -d                 # 普通 Compose 升级
 ```
 
-`data` 里有 `state.db`、`master.key` 与日志，丢了无法恢复；`strm` 可以重新生成，但 Emby 要重扫。
+有源码工作区的飞牛实例可以在替换容器前验证候选镜像、备份正在使用的数据库与密钥，并记录可回退的镜像 ID。操作见[飞牛部署与回退](docs/operations/NAS_DEPLOY.md)。备份需要包含同一实例的数据库与主密钥，STRM 文件可另行备份，详见[备份与恢复](docs/operations/BACKUP_RESTORE.md)。
 
 ---
 
