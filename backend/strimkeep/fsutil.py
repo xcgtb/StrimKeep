@@ -11,6 +11,16 @@ from pathlib import Path
 CHUNK = 1024 * 1024
 
 
+def sync_directory(path):
+    """Persist directory entry changes on the Linux deployment filesystem."""
+    if os.name == 'posix':
+        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
 class UnsafePath(ValueError):
     """目标路径越界或经过符号链接：拒绝写入。"""
 

@@ -3,6 +3,8 @@ import json
 import sqlite3
 from pathlib import Path
 
+import pytest
+
 from strimkeep.emby_media_inject import (COLUMNS, Injector, inject_sidecar, sidecar_path,
                                          stream_row)
 
@@ -33,6 +35,48 @@ def test_sidecar_path_maps_emby_path_to_our_disk():
         == '/strm/电影/片名 (2026)/片名-media-info.json'
     assert sidecar_path('/media/剧集/S01E01.strm', emby_root='/media', strm_root='/mnt/strm') \
         == '/mnt/strm/剧集/S01E01-media-info.json'
+
+
+def test_backup_includes_committed_wal_before_injection(tmp_path):
+    db_path, strm_root = _prepare(tmp_path)
+    writer = sqlite3.connect(db_path)
+    try:
+        assert writer.execute('PRAGMA journal_mode=WAL').fetchone() == ('wal',)
+        writer.execute('PRAGMA wal_autocheckpoint=0')
+        writer.execute("UPDATE MediaItems SET Path='/media/new.strm' WHERE Id=8")
+        writer.commit()
+        snapshot = Injector(str(db_path), strm_root).run()['backup']
+        saved = sqlite3.connect(snapshot)
+        try:
+            assert saved.execute('SELECT Path FROM MediaItems WHERE Id=8').fetchone() == ('/media/new.strm',)
+            assert saved.execute('SELECT COUNT(*) FROM MediaStreams2 WHERE ItemId=7').fetchone() == (0,)
+        finally:
+            saved.close()
+    finally:
+        writer.close()
+
+
+def test_failed_backup_stops_injection_and_keeps_previous_snapshot(tmp_path, monkeypatch):
+    db_path, strm_root = _prepare(tmp_path)
+    injector = Injector(str(db_path), strm_root)
+    previous = Path(injector.backup())
+    replace = Path.replace
+
+    def no_space(self, target):
+        if target.name.startswith('library.db.bak-'):
+            raise OSError('simulated disk full')
+        return replace(self, target)
+
+    monkeypatch.setattr(Path, 'replace', no_space)
+    with pytest.raises(OSError, match='disk full'):
+        injector.run()
+    assert list(tmp_path.glob('library.db.bak-*')) == [previous]
+    assert not list(tmp_path.glob('.emby-backup-*'))
+    db = sqlite3.connect(db_path)
+    try:
+        assert db.execute('SELECT count(*) FROM MediaStreams2 WHERE StreamType=2').fetchone() == (0,)
+    finally:
+        db.close()
 
 
 def test_stream_row_maps_emby_stream_types_and_fields():

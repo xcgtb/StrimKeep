@@ -14,11 +14,13 @@ touch + 全库扫描，四种方式之后 ``MediaStreams`` 都还是 0）。服�
 重复执行幂等（按 ItemId 先删后插）。
 """
 import json
-import shutil
 import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from .emby_connection import strm_mount_path
+from .fsutil import sync_directory
 
 # Emby 的 MediaStreamType：1=Audio 2=Video 3=Subtitle 4=EmbeddedImage（按线上库统计核对过）
 TYPE_CODE = {'Video': 2, 'Audio': 1, 'Subtitle': 3, 'EmbeddedImage': 4, 'Attachment': 4}
@@ -169,19 +171,28 @@ class Injector:
         return {'MediaStreams2', 'Chapters3', 'MediaItems'} <= names
 
     def backup(self):
-        """整库备份；保留最近几次，避免把磁盘写满。"""
-        import glob
-        import os
+        """Publish a self-contained snapshot, including committed WAL pages."""
+        database = Path(self.db_path)
         stamp = time.strftime('%Y%m%d-%H%M%S')
-        target = '%s.bak-%s' % (self.db_path, stamp)
-        shutil.copy2(self.db_path, target)
-        old = sorted(glob.glob(self.db_path + '.bak-*'))
+        with TemporaryDirectory(prefix='.emby-backup-', dir=database.parent) as staging:
+            snapshot = Path(staging) / 'snapshot.db'
+            with closing(sqlite3.connect(database.resolve().as_uri() + '?mode=ro', uri=True)) as source:
+                with closing(sqlite3.connect(snapshot)) as dest:
+                    source.backup(dest, pages=1024)
+                    dest.execute('PRAGMA journal_mode=DELETE')
+                    if dest.execute('PRAGMA quick_check').fetchone() != ('ok',):
+                        raise RuntimeError('Emby 数据库备份完整性检查失败。')
+            snapshot.chmod(0o600)
+            target = database.with_name(f'{database.name}.bak-{stamp}-{time.time_ns()}')
+            snapshot.replace(target)
+            sync_directory(database.parent)
+        old = sorted(database.parent.glob(database.name + '.bak-*'))
         for path in old[:-self.keep_backups]:
             try:
-                os.remove(path)
+                path.unlink(missing_ok=True)
             except OSError:
                 pass
-        return target
+        return str(target)
 
     def targets(self, conn, limit=0):
         """缺视频流（StreamType=2）的 STRM 条目：``[(item_id, path)]``。

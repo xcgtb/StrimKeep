@@ -24,7 +24,19 @@ sh scripts/backup.sh /path/to/StrimKeep/data /mnt/usb/sk-backup 30
 > 不要用 `cp state.db`：WAL 模式下可能拿到未合并提交的中间状态，恢复后可能
 > `database disk image is malformed`。
 
-## 恢复
+## 恢复网页下载的 ZIP 或升级前的 ZIP
+
+先停止使用目标数据目录的 StrimKeep 容器、Worker 和维护脚本。在安装了本版本后端的环境中运行下面的命令，第二个参数是包含 `data/` 和 `config/` 的目录。可以先恢复到空目录做演练。
+
+```sh
+python -m strimkeep.backup backup.zip /path/to/empty-restore
+```
+
+指定已有数据库时，加 `--force` 表示确认覆盖。程序先在目标文件系统的临时目录中核对清单、哈希、数据库结构和密钥解密能力，验证通过后再切换数据库和密钥。数据目录、其 `data/` 和 `config/` 子目录需要位于同一文件系统。使用旧版本程序时同样需要先停服。
+
+若切换期间进程中断，保持停服并再次运行同一条恢复命令。程序先找回切换前的数据库、密钥及 SQLite 日志，再执行恢复。若希望继续使用原库，重新运行时省略 `--force`，看到“目标已有 state.db”表示已回到原库并停止覆盖。
+
+## 恢复 backup.sh 生成的数据库和密钥文件
 
 ```sh
 docker compose stop strimkeep                      # 先停，避免写冲突

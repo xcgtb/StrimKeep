@@ -15,11 +15,8 @@ from pathlib import Path
 from cryptography.fernet import Fernet
 
 from . import __version__
-from .schema_migrations import apply as apply_migrations
-
-# 启动 schema 的版本号：加表/改表时 +1。Store 初始化会执行（幂等的）建表脚本，
-# 然后把库抬到这个版本。仍兼容 1：老库只会被补齐缺表并打上新版本号，不动既有数据。
-SCHEMA_VERSION = '2'
+from .backup import data_guard
+from .schema_migrations import SCHEMA_VERSION, apply as apply_migrations, check_schema_version
 
 EVENT_JOB = re.compile(r'^任务\s*(\d+)\s*[：:]')
 ZERO_EVENT_COUNT = re.compile(
@@ -87,15 +84,12 @@ class Store:
         # 属性，按调用线程懒创建连接；因此任何现有代码在 to_thread 里跑都自动安全。
         self._connections = []
         self._connections_lock = threading.Lock()
+        self._data_guard = None
         self._local = threading.local()
         self._override = None
         self._local.conn = self._connect()
         if self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone():
-            previous = self.meta('schema_version')
-            if (previous not in ('', '1', SCHEMA_VERSION)
-                    or self.meta('organize_schema_version') not in ('', '1')
-                    or self.meta('archive_schema_version') not in ('', '1')):
-                raise RuntimeError('数据库版本不兼容，已停止写入。')
+            check_schema_version(self.db)
         self.db.executescript('''
         CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
@@ -719,16 +713,18 @@ class Store:
         每条连接都要自己设 PRAGMA：`journal_mode` 是库级持久设置，而 `busy_timeout`
         与 `synchronous` 是连接级的。
         """
-        conn = sqlite3.connect(self.path, check_same_thread=False, timeout=10)
-        conn.row_factory = sqlite3.Row
-        conn.create_function('sk_event_level', 2, event_level, deterministic=True)
-        conn.execute('PRAGMA journal_mode=WAL')
-        conn.execute('PRAGMA busy_timeout=15000')
-        conn.execute('PRAGMA synchronous=NORMAL')
-        conn.execute('PRAGMA temp_store=MEMORY')
-        conn.execute('PRAGMA cache_size=-64000')
-        conn.execute('PRAGMA wal_autocheckpoint=1000')
         with self._connections_lock:
+            if self._data_guard is None:
+                self._data_guard = data_guard(self.root)
+            conn = sqlite3.connect(self.path, check_same_thread=False, timeout=10)
+            conn.row_factory = sqlite3.Row
+            conn.create_function('sk_event_level', 2, event_level, deterministic=True)
+            conn.execute('PRAGMA journal_mode=WAL')
+            conn.execute('PRAGMA busy_timeout=15000')
+            conn.execute('PRAGMA synchronous=NORMAL')
+            conn.execute('PRAGMA temp_store=MEMORY')
+            conn.execute('PRAGMA cache_size=-64000')
+            conn.execute('PRAGMA wal_autocheckpoint=1000')
             self._connections.append((threading.get_ident(), conn))
         return conn
 
@@ -799,10 +795,13 @@ class Store:
                 else:
                     keep.append((owner, conn))
             self._connections = keep
-        for conn in closing:
-            try:
-                conn.close()
-            except sqlite3.Error:
-                pass
+            for conn in closing:
+                try:
+                    conn.close()
+                except sqlite3.Error:
+                    pass
+            if not self._connections and self._data_guard is not None:
+                self._data_guard.close()
+                self._data_guard = None
         if getattr(self._local, 'conn', None) is not None:
             self._local.conn = None        # 本线程下次访问会重新建连接

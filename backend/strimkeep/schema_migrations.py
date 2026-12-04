@@ -7,6 +7,8 @@
 """
 import json
 
+SCHEMA_VERSION = '2'
+
 INVENTORY_DISPATCH_DDL = (
     "CREATE TABLE IF NOT EXISTS inventory_plan_dispatch ("
     "plan_id TEXT PRIMARY KEY, queued_at REAL NOT NULL, "
@@ -103,6 +105,20 @@ def applied_version(db):
         return int(json.loads(row[0])) if row else 0
     except (TypeError, ValueError):
         return 0
+
+
+def check_schema_version(db):
+    """Validate the on-disk versions before startup or offline restore."""
+    versions = dict(db.execute(
+        "SELECT key,value FROM meta WHERE key IN "
+        "('schema_version','organize_schema_version','archive_schema_version')"))
+    version = versions.get('schema_version', '')
+    if (version not in ('', '1', SCHEMA_VERSION)
+            or versions.get('organize_schema_version', '') not in ('', '1')
+            or versions.get('archive_schema_version', '') not in ('', '1')
+            or applied_version(db) > MIGRATIONS[-1][0]):
+        raise RuntimeError('数据库版本不兼容，已停止写入。')
+    return version
 
 
 def _mark(db, number):
