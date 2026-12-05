@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import PageHeader from './PageHeader.vue'
-import {computed,onMounted,ref} from 'vue'
+import CinemaHeader from './CinemaHeader.vue'
+import {computed,onDeactivated,onMounted,ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {useVisiblePolling} from './pageActivity'
 import {ElMessage,ElMessageBox} from 'element-plus'
-import {Refresh} from '@element-plus/icons-vue'
+import {Film, Refresh} from '@element-plus/icons-vue'
 
 const props=defineProps<{api:(path:string,method?:string,body?:unknown)=>Promise<any>}>()
 const emit=defineEmits<{navigate:[page:string]}>()
@@ -18,7 +18,18 @@ const rows=ref<Row[]>([]),busy=ref(false),error=ref(''),filter=ref<'all'|'active
 const labels:Record<string,string>={pending:'等待检查',waiting:'待开播',caught_up:'已追齐',searching:'等待资源',review:'待核查',submitted:'等待入库',error:'检查失败',completed:'已入库'}
 const endpoint=(row:Row)=>row.media_type==='movie'?`/explore/subscriptions/movie/${row.tmdb_id}`:`/explore/subscriptions/${row.tmdb_id}/${row.season}`
 const season=(row:Row)=>row.media_type==='movie'?'电影':`S${String(row.season).padStart(2,'0')}`
-const label=(row:Row)=>!row.enabled?'已暂停':labels[row.state]||row.state
+const label=(row:Row)=>!row.enabled && row.state!=='completed'?'已暂停':labels[row.state]||row.state
+function statusTone(row:Row) {
+  if (row.state==='completed') return 'done'
+  if (!row.enabled) return 'paused'
+  return ['review','error'].includes(row.state) ? 'attention' : 'active'
+}
+const failedPosters = ref(new Set<string>())
+const poster = (row:Row) => `/api/v1/dashboard/tmdb-poster/${row.media_type}/${row.tmdb_id}`
+function refresh() {
+  failedPosters.value.clear()
+  void load()
+}
 const visible=computed(()=>rows.value.filter(row=>filter.value==='all'
   || filter.value==='active'&&row.enabled&&row.state!=='completed'
   || filter.value==='review'&&['review','error'].includes(row.state)
@@ -54,50 +65,156 @@ async function remove(row:Row){
   try{await ElMessageBox.confirm(`取消《${row.title}》${season(row)}的订阅？`,'取消订阅',{type:'warning',confirmButtonText:'取消订阅',cancelButtonText:'保留'})}catch{return}
   void run(row, async()=>{await props.api(endpoint(row),'DELETE');await fetchRows()})
 }
+const selectedKey = ref('')
+const selected = computed(() => rows.value.find(row => endpoint(row) === selectedKey.value))
+function edit(row:Row) {
+  selectedKey.value = ''
+  void router.push({name:'explore',query:{edit_subscription:[row.media_type,row.tmdb_id,row.season].join('/')}})
+}
+onDeactivated(() => { selectedKey.value = '' })
 onMounted(load)
 useVisiblePolling(load,15000)
 </script>
 <template>
-<PageHeader title="追更订阅" description="管理电影与剧集的自动检查、资源提交和入库状态。">
-  <template #actions><div class="button-row"><el-button :icon="Refresh" :loading="busy" @click="load">刷新</el-button><el-button type="primary" @click="emit('navigate','explore')">去影视探索添加</el-button></div></template>
-</PageHeader>
+<CinemaHeader title="追更订阅" scene="booth">
+  <template #default>管理电影与剧集的自动检查和入库状态。</template>
+  <template #actions>
+    <el-button type="primary" @click="emit('navigate','explore')">去影视探索添加</el-button>
+    <el-button :icon="Refresh" :loading="busy" @click="refresh">刷新</el-button>
+  </template>
+</CinemaHeader>
 <el-alert v-if="error" :title="error" type="error" show-icon class="global-error"/>
-<div class="subscription-tabs" role="tablist">
+<div class="subscription-tabs" role="group" aria-label="按订阅状态筛选">
   <button v-for="item in [{id:'all',label:'全部'},{id:'active',label:'追更中'},{id:'review',label:'待核查'},{id:'completed',label:'已入库'}]"
-    :key="item.id" :class="{active:filter===item.id}" @click="setFilter(item.id)">{{item.label}} {{countFor(item.id)}}</button>
+    :key="item.id" :aria-pressed="filter===item.id" @click="setFilter(item.id)">{{item.label}} <span>{{countFor(item.id)}}</span></button>
 </div>
-<el-empty v-if="!busy&&!visible.length" description="还没有订阅，去影视探索选择电影或剧集"/>
+<el-empty v-if="!busy&&!visible.length&&!error" :description="rows.length?'当前筛选下没有订阅':'还没有订阅，去影视探索选择电影或剧集'">
+  <el-button v-if="rows.length" @click="setFilter('all')">查看全部订阅</el-button>
+</el-empty>
 <div v-else class="subscription-grid" :aria-busy="busy">
   <article v-for="row in visible" :key="`${row.media_type}:${row.tmdb_id}:${row.season}`" class="subscription-card">
-    <header><div><h3>{{row.title}}</h3><p>{{season(row)}} · {{row.share_action==='share'?'分享 STRM':'转存到 115'}}</p></div>
-      <el-tag :type="row.state==='completed'?'success':['review','error'].includes(row.state)?'warning':'info'">{{label(row)}}</el-tag></header>
-    <p v-if="row.message" class="hint">{{row.message}}</p>
-    <p class="hint">上次检查 {{fmt(row.last_check)}}<span v-if="row.enabled&&row.next_check"> · 下次 {{fmt(row.next_check)}}</span></p>
-    <p v-if="row.details.present?.length" class="hint">已入库 {{episodes(row.details.present)}}</p>
-    <p v-if="row.details.missing?.length" class="hint">待补 {{episodes(row.details.missing)}}</p>
-    <p v-if="row.details.submitted?.length" class="hint">已提交 {{episodes(row.details.submitted)}}</p>
-    <p v-if="row.details.needs_review?.length" class="hint">待核查 {{episodes(row.details.needs_review)}}</p>
-    <p v-if="row.details.sources?.some(s=>s.error)" class="hint">搜索失败 {{row.details.sources.filter(s=>s.error).map(s=>s.name).join('、')}}</p>
-    <div class="subscription-actions">
-      <el-button v-if="['review','error'].includes(row.state)" size="small" type="warning" plain :disabled="pending.has(endpoint(row))" @click="retry(row)">重试</el-button>
-      <el-button size="small" :disabled="pending.has(endpoint(row)) || row.state==='completed'" @click="toggle(row)">{{row.enabled?'暂停':'恢复'}}</el-button>
-      <el-button size="small" :disabled="pending.has(endpoint(row)) || row.state==='completed'" @click="router.push({name:'explore',query:{edit_subscription:[row.media_type,row.tmdb_id,row.season].join('/')}})">编辑</el-button>
-      <el-button size="small" text type="danger" :disabled="pending.has(endpoint(row))" @click="remove(row)">取消订阅</el-button>
+    <button type="button" class="subscription-poster" :aria-label="'查看《'+row.title+'》'+season(row)+'订阅详情'" @click="selectedKey=endpoint(row)">
+      <img v-if="row.tmdb_id > 0 && !failedPosters.has(poster(row))" :src="poster(row)"
+        alt="" width="240" height="360" loading="lazy" decoding="async" @error="failedPosters.add(poster(row))"/>
+      <span v-else class="poster-fallback"><el-icon><Film/></el-icon><small>暂无海报</small></span>
+      <span class="subscription-status" :data-tone="statusTone(row)">{{label(row)}}</span>
+      <span class="poster-kind">{{row.media_type==='tv'?'剧集 · ':''}}{{season(row)}}</span>
+    </button>
+    <div class="shelf-caption">
+      <h3>{{row.title}}</h3>
+      <span>{{row.share_action==='share'?'分享 STRM':'转存到 115'}}</span>
+    </div>
+    <div class="shelf-actions">
+      <button type="button" @click="selectedKey=endpoint(row)">查看详情</button>
+      <button v-if="row.state!=='completed'" type="button" :disabled="pending.has(endpoint(row))" @click="toggle(row)">{{row.enabled?'暂停':'恢复'}}</button>
     </div>
   </article>
 </div>
+<el-drawer :model-value="!!selected" :title="selected?.title || '订阅详情'" size="min(100%, 460px)" destroy-on-close @close="selectedKey=''">
+  <section v-if="selected" class="subscription-detail">
+    <el-alert v-if="error" :title="error" type="error" :closable="false"/>
+    <div class="detail-heading">
+      <span class="subscription-status" :data-tone="statusTone(selected)">{{label(selected)}}</span>
+      <span>{{season(selected)}} · {{selected.share_action==='share'?'分享 STRM':'转存到 115'}}</span>
+    </div>
+    <dl class="check-times">
+      <div><dt>上次检查</dt><dd>{{fmt(selected.last_check)}}</dd></div>
+      <div v-if="selected.enabled && selected.next_check"><dt>下次检查</dt><dd>{{fmt(selected.next_check)}}</dd></div>
+    </dl>
+    <p v-if="selected.message" class="hint">{{selected.message}}</p>
+    <p v-if="selected.details.present?.length" class="hint">已入库 {{episodes(selected.details.present)}}</p>
+    <p v-if="selected.details.missing?.length" class="hint">待补 {{episodes(selected.details.missing)}}</p>
+    <p v-if="selected.details.submitted?.length" class="hint">已提交 {{episodes(selected.details.submitted)}}</p>
+    <p v-if="selected.details.needs_review?.length" class="hint">待核查 {{episodes(selected.details.needs_review)}}</p>
+    <p v-if="selected.details.sources?.some(s=>s.error)" class="hint">搜索失败 {{selected.details.sources.filter(s=>s.error).map(s=>s.name).join('、')}}</p>
+    <div class="subscription-actions">
+      <el-button v-if="['review','error'].includes(selected.state)" size="small" type="warning" plain :disabled="pending.has(endpoint(selected))" @click="retry(selected)">重试</el-button>
+      <el-button size="small" :disabled="pending.has(endpoint(selected)) || selected.state==='completed'" @click="toggle(selected)">{{selected.enabled?'暂停':'恢复'}}</el-button>
+      <el-button size="small" :disabled="pending.has(endpoint(selected)) || selected.state==='completed'" @click="edit(selected)">编辑</el-button>
+      <el-button size="small" text type="danger" :disabled="pending.has(endpoint(selected))" @click="remove(selected)">取消订阅</el-button>
+    </div>
+  </section>
+</el-drawer>
 </template>
 
 <style scoped>
-.subscription-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.subscription-tabs button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}
-.subscription-tabs button.active{border-color:var(--accent);color:var(--accent);font-weight:600}
-.subscription-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
-.subscription-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px;min-width:0}
-.subscription-card header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.subscription-card h3{margin:0;font-size:16px;overflow-wrap:anywhere}
-.subscription-card header p{margin:5px 0 0;color:var(--muted);font-size:12px}
-.subscription-card .hint{margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
-.subscription-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.subscription-actions :deep(.el-button){margin-left:0}
+.subscription-tabs {
+  display: flex; align-items: stretch; gap: clamp(5px, 2vw, 28px);
+  margin: 12px 0 20px; border-bottom: 1px solid var(--line);
+}
+.subscription-tabs button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 0 3px; min-height: 46px; border: 0; border-bottom: 3px solid transparent;
+  background: none; color: var(--muted); font: inherit; font-size: 14px;
+}
+.subscription-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); font-weight: 700; }
+.subscription-tabs button span { padding: 1px 6px; border-radius: 4px; background: var(--surface-soft); font-size: 11px; }
+.subscription-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(185px, 16vw, 250px)), 1fr));
+  gap: 24px 18px;
+}
+.subscription-card { min-width: 0; display: flex; flex-direction: column; }
+.subscription-poster {
+  position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden;
+  padding: 0; border: 0; border-radius: 9px; background: var(--surface-soft);
+  box-shadow: 0 3px 10px rgb(10 18 14 / 15%);
+}
+.subscription-poster::after {
+  content: ''; position: absolute; inset: 55% 0 0;
+  background: linear-gradient(transparent, rgb(7 12 10 / 73%)); pointer-events: none;
+}
+.subscription-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.subscription-poster:focus-visible, .shelf-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.poster-fallback {
+  display: grid; place-content: center; justify-items: center; gap: 8px; height: 100%;
+  background: linear-gradient(rgb(10 25 19 / 75%), rgb(10 25 19 / 85%)), url('./assets/projection-booth.webp') 83% center / cover;
+  color: #faedcf;
+}
+.poster-fallback .el-icon { font-size: 32px; }
+.subscription-poster .subscription-status { position: absolute; left: 9px; top: 9px; }
+.poster-kind { position: absolute; left: 12px; bottom: 10px; z-index: 1; color: #fff; font-size: 12px; }
+.shelf-caption { padding: 12px 1px 8px; flex: 1; }
+.shelf-caption h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+.shelf-caption > span { font-size: 12px; color: var(--muted); }
+.shelf-actions { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); }
+.shelf-actions button { min-height: 38px; padding: 0 3px; font: inherit; font-size: 13px; border: 0; color: var(--text); background: none; }
+.shelf-actions button:first-child { color: var(--accent); font-weight: 650; }
+.shelf-actions button:disabled { opacity: .55; }
+.subscription-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.subscription-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+
+.subscription-status[data-tone="active"] { color: var(--el-text-color-regular); background: var(--el-color-primary-light-9); }
+.subscription-status[data-tone="paused"] { color: var(--el-text-color-regular); }
+.subscription-status[data-tone="done"] { color: var(--done-ink); background: var(--done-bg); }
+.subscription-status[data-tone="attention"] { color: var(--review-ink); background: var(--review-bg); }
+.subscription-status { --done-ink: #205f47; --done-bg: #e6f5ed; --review-ink: #834611; --review-bg: #fff0d9; }
+html.dark .subscription-status { --done-ink: #9ee4bf; --done-bg: #233c33; --review-ink: #f8ca88; --review-bg: #433423; }
+.detail-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.check-times { margin: 20px 0; padding: 14px 0; border-block: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.check-times div { display: flex; gap: 12px; line-height: 1.9; }
+.check-times dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--text); }
+.subscription-detail .hint { margin: 8px 0; color: var(--muted); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.subscription-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 16px; }
+.subscription-actions :deep(.el-button) { margin: 0; min-height: 42px; }
+.subscription-actions :deep(.el-button--danger) { margin-inline-start: auto; }
+@media (max-width: 600px) {
+  .subscription-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .subscription-tabs { justify-content: space-between; gap: 0; margin: 8px 0 14px; }
+  .subscription-tabs button { gap: 2px; padding-inline: 1px; font-size: 13px; }
+  .subscription-poster .subscription-status { top: 7px; left: 7px; }
+  .shelf-caption h3 { font-size: 15px; }
+  .shelf-actions button { min-height: 44px; }
+}
 </style>

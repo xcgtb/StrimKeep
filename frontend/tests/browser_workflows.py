@@ -172,13 +172,18 @@ def exercise(browser, address):
     row = {'media_type':'tv','tmdb_id':111,'season':2,'title':'回归剧','state':'waiting',
            'enabled':True,'share_action':'share','backfill':False,'auto_switch':True,
            'minimum_resolution':0,'preferred_sources':[],'details':{},'attempts':[]}
+    movie = {**row, 'media_type':'movie', 'tmdb_id':111, 'season':0, 'title':'回归电影',
+             'enabled':False, 'state':'completed'}
+    poster_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="3"/>'
+    page.route('**/dashboard/tmdb-poster/movie/111', lambda r: r.fulfill(body=poster_svg, content_type='image/svg+xml'))
+    page.route('**/dashboard/tmdb-poster/tv/111', lambda r: r.fulfill(status=404))
     held_refresh = []
     pause_requests = []
     def subscription_list(route):
         if state.pop('hold_refresh', False):
             held_refresh.append(route)
         else:
-            route.fulfill(json={'items':[row]})
+            route.fulfill(json={'items':[row, movie]})
     def pause(route):
         pause_requests.append(route.request.post_data_json)
         row['enabled'] = False
@@ -186,15 +191,25 @@ def exercise(browser, address):
     page.route('**/api/v1/explore/subscriptions', subscription_list)
     page.route('**/api/v1/explore/subscriptions/111/2', pause)
     page.goto(address + 'subscriptions')
+    tv_card = page.locator('article').filter(has_text='回归剧')
+    movie_card = page.locator('article').filter(has_text='回归电影')
+    expect(tv_card.get_by_text('暂无海报')).to_be_visible()
+    expect(movie_card.locator('img')).to_have_attribute('src','/api/v1/dashboard/tmdb-poster/movie/111')
+    expect(movie_card.locator('.subscription-status')).to_have_text('已入库')
+    page.route('**/dashboard/tmdb-poster/tv/111', lambda r: r.fulfill(body=poster_svg, content_type='image/svg+xml'))
     expect(page.get_by_role('button', name='暂停', exact=True)).to_be_visible()
     state['hold_refresh'] = True
     with page.expect_request(lambda r: r.url.endswith('/explore/subscriptions')):
         page.get_by_role('button', name='刷新', exact=True).click()
-    page.get_by_role('button', name='暂停', exact=True).click()
+    expect(tv_card.locator('img')).to_have_attribute('src','/api/v1/dashboard/tmdb-poster/tv/111')
+    tv_card.get_by_role('button', name='暂停', exact=True).click()
     expect(page.get_by_role('button', name='恢复', exact=True)).to_be_visible()
     held_refresh.pop().fulfill(json={'items':[{**row,'enabled':True}]})
     assert len(pause_requests) == 1
-    page.get_by_role('button', name='编辑', exact=True).click()
+    tv_card.get_by_role('button', name='查看详情', exact=True).click()
+    detail = page.get_by_role('dialog', name='回归剧')
+    expect(detail.get_by_text('上次检查')).to_be_visible()
+    detail.get_by_role('button', name='编辑', exact=True).click()
     expect(page.locator('.subscription-editor')).to_be_visible()
     expect(page.locator('.el-dialog:visible')).to_contain_text('回归剧')
     expect(page.locator('.subscription-editor')).to_contain_text('2')

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PageHeader from './PageHeader.vue'
+import CinemaHeader from './CinemaHeader.vue'
 import {useVisiblePolling} from './pageActivity'
 import {onMounted,shallowRef,ref,computed} from 'vue'
 import {VideoPlay,Refresh,Film,Collection,Cloudy,List,Link,Grid,Finished} from '@element-plus/icons-vue'
@@ -64,7 +64,14 @@ const hero=computed(()=>[
 ])
 onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()});useVisiblePolling(load,20000);useVisiblePolling(loadActivity,60000);useVisiblePolling(loadAux,60000);useVisiblePolling(loadCloud,600000)
 </script>
-<template><PageHeader title="媒体总览"><template #actions><el-button :icon="Refresh" :loading="busy || refreshing" @click="refreshAll">刷新</el-button></template></PageHeader>
+<template>
+<CinemaHeader title="媒体总览" scene="auditorium">
+  <template v-if="featured" #default>最近入库 · {{featured.name}}<template v-if="featured.year">（{{featured.year}}）</template><template v-if="featured.episode"> · {{featured.episode}}</template></template>
+  <template #actions>
+    <el-button type="primary" @click="$emit('navigate','explore')">探索影视</el-button>
+    <el-button :icon="Refresh" :loading="busy || refreshing" @click="refreshAll">刷新</el-button>
+  </template>
+</CinemaHeader>
 <el-alert v-if="error" :title="error" type="warning"/>
 <p v-if="staleSections.length" class="hint stale-hint">{{staleSections.join('、')}}暂时无法更新，保留上次读取结果。</p>
 <el-skeleton v-if="!data&&busy" :rows="8" animated/>
@@ -72,17 +79,6 @@ onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()})
 <el-alert v-if="data.emby.error" :title="data.emby.error" type="warning" :closable="false" class="global-error"/>
 <p v-if="data.emby.stale" class="hint stale-hint">当前显示上次成功读取的 Emby 数据，非实时数据。</p>
 
-<div class="overview-lead" :class="{'with-feature': featured}">
-  <section v-if="featured" class="overview-feature" aria-label="最近入库推荐">
-    <img v-if="posterUrl(featured) && !posterFailed[featured.id]" class="overview-feature-art"
-      :src="posterUrl(featured)" alt="" @error="posterError(featured)" />
-    <div class="overview-feature-copy">
-      <span class="overview-feature-eyebrow"><el-icon><Film/></el-icon>最近入库</span>
-      <h2>{{featured.name}}</h2>
-      <p>{{featured.kind === 'Series' ? '剧集' : '电影'}}<template v-if="featured.year"> · {{featured.year}}</template><template v-if="featured.episode"> · {{featured.episode}}</template></p>
-      <button @click="$emit('navigate','explore')">探索更多影视 <span aria-hidden="true">→</span></button>
-    </div>
-  </section>
 <div class="hero-stats">
   <article v-for="h in hero" :key="h.label" class="hero-card">
     <div class="hero-heading"><el-icon><component :is="h.icon"/></el-icon><span>{{h.label}}</span></div>
@@ -90,9 +86,8 @@ onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()})
     <div v-if="h.label==='115 网盘'&&cloudPercent!==null" class="usage-track metric-track"><span :style="{width:cloudPercent+'%'}"/></div>
   </article>
 </div>
-</div>
 
-<section class="panel recent-panel">
+<section class="recent-panel">
   <div class="section-title recent-heading"><div class="recent-heading-main"><el-icon class="section-icon"><Grid/></el-icon><h2>最近添加</h2><div class="recent-tabs" aria-label="筛选最近添加"><button :class="{selected:recentKind==='all'}" :aria-pressed="recentKind==='all'" @click="recentKind='all';showAllRecent=false">全部</button><button :class="{selected:recentKind==='Movie'}" :aria-pressed="recentKind==='Movie'" @click="recentKind='Movie';showAllRecent=false">电影</button><button :class="{selected:recentKind==='Series'}" :aria-pressed="recentKind==='Series'" @click="recentKind='Series';showAllRecent=false">剧集</button></div></div><button v-if="(data.emby.recent||[]).filter((item:any)=>recentKind==='all'||item.kind===recentKind).length>6" class="text-link" @click="showAllRecent=!showAllRecent">{{showAllRecent?'收起':'显示更多'}} ›</button></div>
   <div v-if="recentList.length" class="poster-grid" :class="{expanded:showAllRecent}"><article v-for="item in recentList" :key="item.id" class="poster-card"><div class="poster-image"><img v-if="posterUrl(item)&&!posterFailed[item.id]" :src="posterUrl(item)" loading="lazy" :alt="item.name" @error="posterError(item)"/><div v-else class="poster-placeholder"><el-icon><Film/></el-icon><span>暂无海报</span></div><span class="poster-type">{{item.kind==='Series'?'剧集':'电影'}}</span></div><h3>{{item.name}}</h3><p class="muted poster-description">{{item.episode||item.year||'Emby 媒体库'}}</p></article></div>
   <el-empty v-else :description="data.emby.connected?'暂无对应的最近入库内容':'连接 Emby 后显示最近入库'" :image-size="65"/>
@@ -150,50 +145,11 @@ onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()})
 </template></template>
 
 <style scoped>
-.overview-lead {
-  display: grid;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-.overview-feature {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  min-height: 240px;
-  border-radius: 18px;
-  background: radial-gradient(ellipse at top right, #384765, #0e1829 80%);
-  color: white;
-}
-.overview-feature-art {
-  position: absolute;
-  inset: 0 0 0 auto;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-}
-.overview-feature::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, #101a2b 7%, rgb(16 26 43 / 82%) 34%, transparent 88%),
-              linear-gradient(0deg, rgb(10 17 32 / 55%), transparent 72%);
-}
-.overview-feature-copy { padding: clamp(20px, 2.5vw, 36px); max-width: 82%; }
-.overview-feature-eyebrow { display: inline-flex; gap: 7px; align-items: center; color: #e1eaff; font-size: 12px; }
-.overview-feature h2 { margin: 9px 0 5px; color: white; font-size: clamp(30px, 3.5vw, 52px); line-height: 1.17; overflow-wrap: anywhere; }
-.overview-feature p { color: #d7dfed; margin: 0 0 18px; font-size: 13px; }
-.overview-feature button { min-height: 40px; padding: 0 15px; border: none; border-radius: 9px; background: #fff; color: #14223b; font-weight: 650; }
-.overview-feature button span { margin-left: 10px; }
-.overview-feature button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .hero-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
+  margin: 14px 0 24px;
   overflow: hidden;
   background: var(--line);
   border: 1px solid var(--line);
@@ -207,16 +163,7 @@ onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()})
 .hero-sub { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
 .metric-track { margin-top: 8px; }
 .stale-hint { margin: 0 0 14px; }
-@media (min-width: 1100px) {
-  .overview-lead.with-feature { grid-template-columns: minmax(0, 1.65fr) minmax(315px, 1fr); }
-  .with-feature .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 760px) {
-  .overview-lead { gap: 10px; margin-bottom: 16px; }
-  .overview-feature { min-height: 190px; border-radius: 14px; }
-  .overview-feature-copy { padding: 18px; }
-  .overview-feature p { margin-bottom: 12px; }
-  .overview-feature button { min-height: 44px; }
   .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 12px; }
   .hero-card { padding: 11px 13px; }
   .hero-heading { gap: 6px; font-size: 12px; }
@@ -249,10 +196,10 @@ onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()})
 }
 .overview-duo{display:grid;grid-template-columns:5fr 7fr;gap:16px}.overview-duo>.panel{min-width:0}.cloud-number{font-size:25px;font-weight:700;margin:4px 0 12px}.cloud-number small{font-size:13px;color:var(--muted);font-weight:400}.usage-track{height:7px;border-radius:7px;background:var(--el-fill-color-light);overflow:hidden}.usage-track span{display:block;height:100%;background:var(--accent);border-radius:7px}.overview-task,.automation-lines>div,.activity-list>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.overview-task:last-child,.automation-lines>div:last-child,.activity-list>div:last-child{border:0}.overview-task strong{font-size:13px}.overview-task small,.overview-task p,.activity-list time{color:var(--muted);font-size:11px}.overview-task p{margin:4px 0 0}.overview-task>span{color:var(--accent);white-space:nowrap}.automation-lines span{color:var(--muted)}.activity-list span{min-width:0;overflow-wrap:anywhere}.activity-list time{white-space:nowrap}@media(max-width:900px){.overview-duo{grid-template-columns:1fr;gap:0}}
 
-.recent-panel{padding:20px!important}.recent-heading-main,.section-heading{display:flex;align-items:center;gap:10px}.section-icon{font-size:21px;color:var(--accent)}.recent-heading h2,.section-heading h2{font-size:17px}.recent-tabs{display:flex;gap:4px;margin-left:12px}.recent-tabs button{border:0;border-radius:20px;padding:6px 14px;background:var(--surface-soft);color:var(--muted);font-size:12px;cursor:pointer}.recent-tabs button.selected{background:var(--accent);color:white}.text-link{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;white-space:nowrap}
+.recent-panel{padding:0 0 20px;margin-bottom:18px;border-bottom:1px solid var(--line)}.recent-heading-main,.section-heading{display:flex;align-items:center;gap:10px}.section-icon{font-size:21px;color:var(--accent)}.recent-heading h2,.section-heading h2{font-size:17px}.recent-tabs{display:flex;gap:4px;margin-left:12px}.recent-tabs button{border:0;border-radius:20px;padding:6px 14px;background:var(--surface-soft);color:var(--muted);font-size:12px;cursor:pointer}.recent-tabs button.selected{background:var(--accent);color:white}.text-link{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;white-space:nowrap}
 .poster-grid{gap:14px}.poster-image{position:relative}.poster-type{position:absolute;top:7px;left:7px;background:rgba(20,31,49,.76);color:white;padding:3px 7px;border-radius:5px;font-size:10px}.poster-placeholder{height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;background:linear-gradient(150deg,var(--surface-soft),color-mix(in srgb,var(--accent) 9%,var(--surface)));color:var(--muted);font-size:12px}.poster-placeholder .el-icon{font-size:32px;opacity:.65}.poster-card h3{margin:9px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.poster-description{margin:0 0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.library-badge{display:inline-block;border-radius:15px;background:color-mix(in srgb,var(--accent) 11%,var(--surface));color:var(--accent);padding:3px 9px;font-size:10px}
 .cloud-details{margin-top:14px;border-top:1px solid var(--line)}.cloud-details>div{display:flex;justify-content:space-between;gap:10px;padding-top:10px;font-size:12px}.cloud-details span{color:var(--muted)}.cloud-details b{color:var(--text);font-weight:600}.overview-task{gap:12px}.task-icon{width:35px;height:35px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--el-color-primary-light-9);color:var(--accent);font-size:18px}.task-info{min-width:0;flex:1}.task-info p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.task-progress{width:28%;display:flex;gap:7px;align-items:center}.task-progress .usage-track{flex:1}.task-progress small{color:var(--muted);font-size:11px}.overview-task .task-status{font-size:11px}
-@media(max-width:760px){.recent-panel{padding:14px!important}.recent-heading{gap:5px}.recent-heading-main{gap:6px}.recent-heading h2,.section-heading h2{font-size:15px}.recent-tabs{margin-left:4px;gap:2px}.recent-tabs button{padding:5px 8px;font-size:11px}.poster-grid{gap:12px}.task-progress{width:25%}}
+@media(max-width:760px){.recent-panel{padding-bottom:16px}.recent-heading{gap:5px}.recent-heading-main{gap:6px}.recent-heading h2,.section-heading h2{font-size:15px}.recent-tabs{margin-left:4px;gap:2px}.recent-tabs button{padding:5px 8px;font-size:11px}.poster-grid{gap:12px}.task-progress{width:25%}}
 /* A compact shelf on phones; “查看全部” returns to a full grid. */
 @media(max-width:760px){.poster-grid:not(.expanded){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(105px,31%);overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding-bottom:8px}.poster-grid:not(.expanded) .poster-card{scroll-snap-align:start}.overview-task{flex-wrap:wrap}.task-info{flex:1 1 48%}.task-progress{width:25%}}
 </style>

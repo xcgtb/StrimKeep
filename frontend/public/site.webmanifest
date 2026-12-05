@@ -3,7 +3,7 @@
   "short_name": "StrimKeep",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#192434",
-  "theme_color": "#3b82f6",
+  "background_color": "#101814",
+  "theme_color": "#14231d",
   "icons": [{"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
 }

@@ -798,9 +798,38 @@ html.dark .app-sidebar nav button{color:var(--muted)}
  .log-toolbar>.el-input{min-width:0;flex-basis:100%}.log-toolbar>.el-select{flex:1;min-width:0}.cloud-entry-name{overflow-wrap:anywhere}
 }
 
-/* Blue workspace refinement: shared rhythm across all pages. */
-:root:not(.dark){--app-bg:#f3f7fc;--surface:#fff;--surface-soft:#f4f8fe;--line:#e3ebf5;--text:#182a43;--muted:#667991;--accent:#246fe5;--panel-shadow:0 4px 18px rgba(39,78,130,.045)}
-html.dark{--app-bg:#101a29;--surface:#192638;--surface-soft:#213149;--line:#34465d;--text:#edf4ff;--muted:#afbed0;--accent:#8ab5ff;--panel-shadow:0 5px 20px rgba(0,0,0,.12)}
+/* Adapt form controls, navigation and panels to the cinema artwork. */
+:root {
+  --cinema-serif: 'STZhongsong', 'Songti SC', 'Noto Serif CJK SC', SimSun, Georgia, serif;
+}
+:root:not(.dark) {
+  --app-bg: #f6f4ed; --surface: #fffef9; --surface-soft: #eeeee5;
+  --text: #202c25; --muted: #546359; --line: #d8dbcf; --accent: #206145;
+  --panel-shadow: 0 3px 15px rgb(41 48 35 / 5%);
+  --el-color-primary: #206145; --el-color-primary-dark-2: #174b34;
+  --el-color-primary-light-3: #42785c; --el-color-primary-light-5: #71a38a;
+  --el-color-primary-light-7: #b5d0be; --el-color-primary-light-8: #d4e4d8; --el-color-primary-light-9: #e8f1e8;
+  --el-bg-color: var(--surface); --el-bg-color-overlay: var(--surface); --el-fill-color-blank: var(--surface);
+  --el-fill-color-light: var(--surface-soft); --el-text-color-primary: var(--text);
+  --el-text-color-regular: #3f5046; --el-text-color-secondary: var(--muted);
+  --el-border-color: var(--line); --el-border-color-light: #e0e4d9; --focus-ring: rgb(32 97 69 / 24%);
+}
+html.dark {
+  --app-bg: #101814; --surface: #1b2620; --surface-soft: #26342b;
+  --text: #f3efe5; --muted: #b2c0b5; --line: #3c4b40; --accent: #a9d8b7;
+  --panel-shadow: 0 4px 17px rgb(0 0 0 / 16%);
+  --el-color-primary: #a9d8b7; --el-color-primary-light-3: #83af90; --el-color-primary-light-5: #63896f;
+  --el-color-primary-light-7: #405e49; --el-color-primary-light-8: #314a38; --el-color-primary-light-9: #293d2f;
+  --el-color-primary-dark-2: #bcebc9; --el-text-color-regular: #c9d3ca;
+  --el-bg-color: var(--surface); --el-bg-color-overlay: var(--surface); --el-fill-color-blank: var(--surface);
+  --el-fill-color-light: var(--surface-soft); --el-text-color-primary: var(--text); --el-text-color-secondary: var(--muted);
+  --el-border-color: var(--line); --el-border-color-light: var(--line); --focus-ring: rgb(169 216 183 / 30%);
+}
+html.dark .el-button--primary:not(.is-plain, .is-text, .is-link) {
+  --el-button-text-color: #15261a;
+  --el-button-hover-text-color: #102016;
+  --el-button-active-text-color: #102016;
+}
 .app-brand{border-bottom:1px solid var(--line)}.app-brand strong{letter-spacing:-.035em}.app-sidebar nav button{min-height:39px}.app-sidebar nav button.active{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}
 .app-header{background:color-mix(in srgb,var(--surface) 96%,transparent)}.header-search{width:clamp(200px,21vw,300px)}.header-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring)}
 .app-content{max-width:1540px}.page-title,.page-heading{align-items:center}.page-title h1,.page-heading h1{font-weight:750;letter-spacing:-.035em}.page-title p,.page-heading p{max-width:72ch}
