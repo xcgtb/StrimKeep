@@ -274,8 +274,6 @@ usePageActivity(()=>{visible=true;connect();void run(()=>load());timer=setInterv
 .sync-timing dd{margin:0;font-weight:600}
 .tasks-panel > h2:first-of-type { margin-top: 10px; padding-top: 0; border-top: 0; }
 @media (max-width: 600px) {
-  .task-sections { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .task-sections :deep(button) { padding-inline: 2px; font-size: 12px; }
 }
 
 .tasks-panel>.hint{margin:0 0 12px}.tasks-panel>.job-card{border-left:3px solid color-mix(in srgb,var(--accent) 38%,var(--line))!important}.tasks-panel>.job-card h3{font-size:14px}.tasks-panel>.job-card .hint{line-height:1.6}.tasks-panel :deep(.el-empty){padding:20px 0}.tasks-panel :deep(.el-progress-bar__outer){background:var(--surface-soft)}.task-count{display:inline-block;min-width:20px;margin-left:5px;padding:2px 6px;border-radius:10px;background:var(--surface-soft);color:var(--muted);font-size:11px;text-align:center;vertical-align:middle}

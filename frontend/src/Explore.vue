@@ -834,7 +834,7 @@ onUnmounted(() => {
   background: transparent;
   cursor: pointer;
 }
-.kind-switch button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.kind-switch button[aria-pressed='true'] { background: var(--el-color-primary-light-9); color: var(--accent); font-weight: 700; }
 .filter-bar {
   margin-bottom: 18px;
   border: 1px solid var(--line);
@@ -1007,7 +1007,7 @@ onUnmounted(() => {
     width: 100%;
     min-width: 0;
   }
-  .filter-fields :deep(.el-select__wrapper) { min-height: 36px; padding-inline: 8px; }
+  .filter-fields :deep(.el-select__wrapper) { min-height: 44px; padding-inline: 8px; }
   .filter-fields :deep(.el-select__selection.is-near) { margin-left: 0; }
   .filter-fields :deep(.el-select__selection) { min-width: 0; }
   .select-count { font-size: 13px; color: var(--el-color-primary); }
@@ -1018,15 +1018,17 @@ onUnmounted(() => {
 @media (max-width: 640px) {
   .filter-bar { padding: 11px; margin-bottom: 13px; }
   .discovery-toolbar { display: grid; gap: 8px; }
-  .kind-switch { justify-self: start; }
+  .kind-switch { justify-self: stretch; background: var(--surface-soft); }
+  .kind-switch button { flex: 1; min-height: 40px; }
+  .kind-switch button[aria-pressed='true'] { background: var(--surface); box-shadow: 0 1px 3px rgb(24 40 62 / 14%); }
   .search-row { max-width: none; }
   .sort-options { gap: 2px 3px; margin-top: 5px; }
   .sort-options button { min-height: 34px; padding-inline: 6px; }
-  .quick-pagination :deep(.el-button) { min-width: 40px; min-height: 36px; }
+  .quick-pagination :deep(.el-button) { min-width: 44px; min-height: 44px; }
   .explore-grid { gap: 8px; }
   .explore-info { padding: 7px; }
-  .explore-info h3 { font-size: 12px; }
-  .card-actions :deep(.el-button) { height: 34px; font-size: 11px; }
+  .explore-info h3 { font-size: 14px; }
+  .card-actions :deep(.el-button) { min-height: 42px; font-size: 12px; }
   .resource-card { padding: 13px; }
   .resource-list { max-height: none; overflow: visible; }
   .resource-toolbar-actions { flex-wrap: wrap; }

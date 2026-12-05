@@ -17,6 +17,7 @@ const recentKind=ref<'all'|'Movie'|'Series'>('all'),showAllRecent=ref(false)
 const posterUrl=(item:any)=>item.image_id&&!broken.value[item.image_id]?`/api/v1/dashboard/image/${item.image_id}`:item.tmdb_id?`/api/v1/dashboard/tmdb-poster/${item.kind==='Series'?'tv':'movie'}/${item.tmdb_id}`:''
 const posterFailed=ref<Record<string,boolean>>({})
 function posterError(item:any){if(item.image_id&&!broken.value[item.image_id])broken.value={...broken.value,[item.image_id]:true};else posterFailed.value={...posterFailed.value,[item.id]:true}}
+const featured = computed(() => data.value?.emby?.recent?.[0])
 const recentList=computed(()=>{const items=(data.value?.emby?.recent||[]).filter((item:any)=>recentKind.value==='all'||item.kind===recentKind.value);return showAllRecent.value?items:items.slice(0,6)})
 const cloud=shallowRef<any>(null),tasks=shallowRef<any>(null),schedules=shallowRef<any>(null),syncProfiles=shallowRef<any>(null),events=shallowRef<any>(null),channels=shallowRef<any>(null)
 const staleSections=ref<string[]>([])
@@ -71,6 +72,17 @@ onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()})
 <el-alert v-if="data.emby.error" :title="data.emby.error" type="warning" :closable="false" class="global-error"/>
 <p v-if="data.emby.stale" class="hint stale-hint">当前显示上次成功读取的 Emby 数据，非实时数据。</p>
 
+<div class="overview-lead" :class="{'with-feature': featured}">
+  <section v-if="featured" class="overview-feature" aria-label="最近入库推荐">
+    <img v-if="posterUrl(featured) && !posterFailed[featured.id]" class="overview-feature-art"
+      :src="posterUrl(featured)" alt="" @error="posterError(featured)" />
+    <div class="overview-feature-copy">
+      <span class="overview-feature-eyebrow"><el-icon><Film/></el-icon>最近入库</span>
+      <h2>{{featured.name}}</h2>
+      <p>{{featured.kind === 'Series' ? '剧集' : '电影'}}<template v-if="featured.year"> · {{featured.year}}</template><template v-if="featured.episode"> · {{featured.episode}}</template></p>
+      <button @click="$emit('navigate','explore')">探索更多影视 <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
 <div class="hero-stats">
   <article v-for="h in hero" :key="h.label" class="hero-card">
     <div class="hero-heading"><el-icon><component :is="h.icon"/></el-icon><span>{{h.label}}</span></div>
@@ -78,16 +90,10 @@ onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()})
     <div v-if="h.label==='115 网盘'&&cloudPercent!==null" class="usage-track metric-track"><span :style="{width:cloudPercent+'%'}"/></div>
   </article>
 </div>
-
-
-
-<section v-if="data.emby.recent?.length" class="overview-feature" aria-label="最近入库推荐">
-  <img v-if="posterUrl(data.emby.recent[0])&&!posterFailed[data.emby.recent[0].id]" class="overview-feature-art" :src="posterUrl(data.emby.recent[0])" alt="" @error="posterError(data.emby.recent[0])"/>
-  <div class="overview-feature-copy"><span class="overview-feature-eyebrow">最近入库</span><h2>{{data.emby.recent[0].name}}</h2><p>{{data.emby.recent[0].kind==='Series'?'剧集':'电影'}}<template v-if="data.emby.recent[0].year"> · {{data.emby.recent[0].year}}</template><template v-if="data.emby.recent[0].episode"> · {{data.emby.recent[0].episode}}</template></p><button @click="$emit('navigate','explore')">探索更多影视 <span aria-hidden="true">→</span></button></div>
-</section>
+</div>
 
 <section class="panel recent-panel">
-  <div class="section-title recent-heading"><div class="recent-heading-main"><el-icon class="section-icon"><Grid/></el-icon><h2>最近添加</h2><div class="recent-tabs" aria-label="筛选最近添加"><button :class="{selected:recentKind==='all'}" @click="recentKind='all';showAllRecent=false">全部</button><button :class="{selected:recentKind==='Movie'}" @click="recentKind='Movie';showAllRecent=false">电影</button><button :class="{selected:recentKind==='Series'}" @click="recentKind='Series';showAllRecent=false">剧集</button></div></div><button v-if="(data.emby.recent||[]).filter((item:any)=>recentKind==='all'||item.kind===recentKind).length>6" class="text-link" @click="showAllRecent=!showAllRecent">{{showAllRecent?'收起':'显示更多'}} ›</button></div>
+  <div class="section-title recent-heading"><div class="recent-heading-main"><el-icon class="section-icon"><Grid/></el-icon><h2>最近添加</h2><div class="recent-tabs" aria-label="筛选最近添加"><button :class="{selected:recentKind==='all'}" :aria-pressed="recentKind==='all'" @click="recentKind='all';showAllRecent=false">全部</button><button :class="{selected:recentKind==='Movie'}" :aria-pressed="recentKind==='Movie'" @click="recentKind='Movie';showAllRecent=false">电影</button><button :class="{selected:recentKind==='Series'}" :aria-pressed="recentKind==='Series'" @click="recentKind='Series';showAllRecent=false">剧集</button></div></div><button v-if="(data.emby.recent||[]).filter((item:any)=>recentKind==='all'||item.kind===recentKind).length>6" class="text-link" @click="showAllRecent=!showAllRecent">{{showAllRecent?'收起':'显示更多'}} ›</button></div>
   <div v-if="recentList.length" class="poster-grid" :class="{expanded:showAllRecent}"><article v-for="item in recentList" :key="item.id" class="poster-card"><div class="poster-image"><img v-if="posterUrl(item)&&!posterFailed[item.id]" :src="posterUrl(item)" loading="lazy" :alt="item.name" @error="posterError(item)"/><div v-else class="poster-placeholder"><el-icon><Film/></el-icon><span>暂无海报</span></div><span class="poster-type">{{item.kind==='Series'?'剧集':'电影'}}</span></div><h3>{{item.name}}</h3><p class="muted poster-description">{{item.episode||item.year||'Emby 媒体库'}}</p></article></div>
   <el-empty v-else :description="data.emby.connected?'暂无对应的最近入库内容':'连接 Emby 后显示最近入库'" :image-size="65"/>
 </section>
@@ -144,19 +150,80 @@ onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()})
 </template></template>
 
 <style scoped>
-.overview-feature{position:relative;isolation:isolate;overflow:hidden;min-height:225px;display:flex;align-items:center;margin:0 0 16px;border-radius:10px;background:#14243c;color:#fff}
-.overview-feature::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#102035 0%,rgba(16,32,53,.96) 32%,rgba(16,32,53,.45) 70%,rgba(16,32,53,.2) 100%)}
-.overview-feature-art{position:absolute;z-index:-2;inset:0 0 0 auto;width:70%;height:100%;object-fit:cover;object-position:center 32%;filter:saturate(.86)}
-.overview-feature-copy{padding:30px 34px;max-width:70%}.overview-feature-eyebrow{font-size:10px;letter-spacing:.14em;color:#b7cbe7}.overview-feature h2{margin:12px 0 8px;font-size:clamp(23px,2.5vw,34px);line-height:1.25;color:#fff}.overview-feature p{font-size:12px;color:#d0d9e7;margin:0 0 20px}.overview-feature button{border:0;border-radius:7px;padding:10px 15px;background:#236cf2;color:#fff;font-size:12px;font-weight:600}.overview-feature button span{margin-left:10px}.overview-feature button:focus-visible{outline:2px solid white;outline-offset:3px}
-@media(max-width:760px){.overview-feature{min-height:165px;margin-bottom:12px}.overview-feature-copy{padding:22px 20px;max-width:78%}.overview-feature h2{font-size:22px}.overview-feature p{margin-bottom:14px}.overview-feature-art{width:77%}}
-.stale-hint{margin:0 0 14px}
-.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
-.hero-card{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,var(--el-color-primary-light-9,var(--surface)),var(--surface) 70%);border:1px solid var(--el-border-color-lighter,#e4e7ed);border-radius:16px;padding:18px 20px}
-.hero-icon{width:46px;height:46px;border-radius:13px;background:var(--el-color-primary-light-9);color:var(--el-color-primary);display:grid;place-items:center;font-size:22px;flex-shrink:0}
-.hero-copy{display:grid;gap:2px;min-width:0}
-.hero-copy span{font-size:12px;color:var(--el-text-color-secondary)}
-.hero-copy strong{font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.1;color:var(--el-text-color-primary)}
-.hero-copy small{font-size:11px;color:var(--el-text-color-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.overview-lead {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.overview-feature {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-height: 240px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at top right, #384765, #0e1829 80%);
+  color: white;
+}
+.overview-feature-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.overview-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #101a2b 7%, rgb(16 26 43 / 82%) 34%, transparent 88%),
+              linear-gradient(0deg, rgb(10 17 32 / 55%), transparent 72%);
+}
+.overview-feature-copy { padding: clamp(20px, 2.5vw, 36px); max-width: 82%; }
+.overview-feature-eyebrow { display: inline-flex; gap: 7px; align-items: center; color: #e1eaff; font-size: 12px; }
+.overview-feature h2 { margin: 9px 0 5px; color: white; font-size: clamp(30px, 3.5vw, 52px); line-height: 1.17; overflow-wrap: anywhere; }
+.overview-feature p { color: #d7dfed; margin: 0 0 18px; font-size: 13px; }
+.overview-feature button { min-height: 40px; padding: 0 15px; border: none; border-radius: 9px; background: #fff; color: #14223b; font-weight: 650; }
+.overview-feature button span { margin-left: 10px; }
+.overview-feature button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.hero-card { position: relative; min-width: 0; padding: 20px; background: var(--surface); }
+.hero-heading { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.hero-heading .el-icon { color: var(--accent); font-size: 16px; }
+.hero-value { display: block; margin-top: 9px; font-size: clamp(22px, 2vw, 30px); line-height: 1.15; letter-spacing: -.035em; }
+.hero-value small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.hero-sub { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.metric-track { margin-top: 8px; }
+.stale-hint { margin: 0 0 14px; }
+@media (min-width: 1100px) {
+  .overview-lead.with-feature { grid-template-columns: minmax(0, 1.65fr) minmax(315px, 1fr); }
+  .with-feature .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .overview-lead { gap: 10px; margin-bottom: 16px; }
+  .overview-feature { min-height: 190px; border-radius: 14px; }
+  .overview-feature-copy { padding: 18px; }
+  .overview-feature p { margin-bottom: 12px; }
+  .overview-feature button { min-height: 44px; }
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 12px; }
+  .hero-card { padding: 11px 13px; }
+  .hero-heading { gap: 6px; font-size: 12px; }
+  .hero-value { margin-top: 3px; font-size: 22px; }
+  .hero-sub { margin-top: 2px; font-size: 11px; }
+  .metric-track { display: none; }
+}
 .duo{display:grid;grid-template-columns:5fr 7fr;gap:16px;align-items:stretch;margin-bottom:16px}
 .duo .half{margin-bottom:0}
 .big-three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
@@ -178,21 +245,14 @@ onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()})
 .idle-box .el-icon{font-size:30px;opacity:.5}
 .idle-box p{margin:0}
 @media(max-width:900px){
-  .hero-stats{grid-template-columns:repeat(2,1fr)}
   .duo{grid-template-columns:1fr}
 }
-@media(max-width:560px){.hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hero-card{padding:14px 12px;gap:9px}.hero-icon{width:34px;height:34px;font-size:17px}.hero-copy strong{font-size:20px}}
 .overview-duo{display:grid;grid-template-columns:5fr 7fr;gap:16px}.overview-duo>.panel{min-width:0}.cloud-number{font-size:25px;font-weight:700;margin:4px 0 12px}.cloud-number small{font-size:13px;color:var(--muted);font-weight:400}.usage-track{height:7px;border-radius:7px;background:var(--el-fill-color-light);overflow:hidden}.usage-track span{display:block;height:100%;background:var(--accent);border-radius:7px}.overview-task,.automation-lines>div,.activity-list>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.overview-task:last-child,.automation-lines>div:last-child,.activity-list>div:last-child{border:0}.overview-task strong{font-size:13px}.overview-task small,.overview-task p,.activity-list time{color:var(--muted);font-size:11px}.overview-task p{margin:4px 0 0}.overview-task>span{color:var(--accent);white-space:nowrap}.automation-lines span{color:var(--muted)}.activity-list span{min-width:0;overflow-wrap:anywhere}.activity-list time{white-space:nowrap}@media(max-width:900px){.overview-duo{grid-template-columns:1fr;gap:0}}
 
-/* Overview composition */
-.hero-stats{gap:14px;margin-bottom:16px}
-.hero-card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:19px 20px;min-width:0;box-shadow:var(--panel-shadow)}
-.hero-heading{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650;color:var(--text);margin-bottom:14px}.hero-heading>.el-icon{font-size:21px;color:var(--accent)}.hero-heading .hero-arrow{margin-left:auto;font-size:14px;color:var(--muted)}
-.hero-value{display:block;font-size:26px;line-height:1.15;color:var(--text);letter-spacing:-.5px}.hero-value small{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0}.hero-sub{display:block;margin-top:8px;color:var(--muted);font-size:12px}.metric-track{margin-top:9px}
 .recent-panel{padding:20px!important}.recent-heading-main,.section-heading{display:flex;align-items:center;gap:10px}.section-icon{font-size:21px;color:var(--accent)}.recent-heading h2,.section-heading h2{font-size:17px}.recent-tabs{display:flex;gap:4px;margin-left:12px}.recent-tabs button{border:0;border-radius:20px;padding:6px 14px;background:var(--surface-soft);color:var(--muted);font-size:12px;cursor:pointer}.recent-tabs button.selected{background:var(--accent);color:white}.text-link{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;white-space:nowrap}
 .poster-grid{gap:14px}.poster-image{position:relative}.poster-type{position:absolute;top:7px;left:7px;background:rgba(20,31,49,.76);color:white;padding:3px 7px;border-radius:5px;font-size:10px}.poster-placeholder{height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;background:linear-gradient(150deg,var(--surface-soft),color-mix(in srgb,var(--accent) 9%,var(--surface)));color:var(--muted);font-size:12px}.poster-placeholder .el-icon{font-size:32px;opacity:.65}.poster-card h3{margin:9px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.poster-description{margin:0 0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.library-badge{display:inline-block;border-radius:15px;background:color-mix(in srgb,var(--accent) 11%,var(--surface));color:var(--accent);padding:3px 9px;font-size:10px}
 .cloud-details{margin-top:14px;border-top:1px solid var(--line)}.cloud-details>div{display:flex;justify-content:space-between;gap:10px;padding-top:10px;font-size:12px}.cloud-details span{color:var(--muted)}.cloud-details b{color:var(--text);font-weight:600}.overview-task{gap:12px}.task-icon{width:35px;height:35px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--el-color-primary-light-9);color:var(--accent);font-size:18px}.task-info{min-width:0;flex:1}.task-info p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.task-progress{width:28%;display:flex;gap:7px;align-items:center}.task-progress .usage-track{flex:1}.task-progress small{color:var(--muted);font-size:11px}.overview-task .task-status{font-size:11px}
-@media(max-width:760px){.hero-card{padding:15px 14px;border-radius:11px}.hero-heading{margin-bottom:10px;font-size:12px}.hero-heading>.el-icon{font-size:18px}.hero-value{font-size:21px}.hero-sub{font-size:11px}.recent-panel{padding:14px!important}.recent-heading{gap:5px}.recent-heading-main{gap:6px}.recent-heading h2,.section-heading h2{font-size:15px}.recent-tabs{margin-left:4px;gap:2px}.recent-tabs button{padding:5px 8px;font-size:11px}.poster-grid{gap:12px}.task-progress{width:25%}}
+@media(max-width:760px){.recent-panel{padding:14px!important}.recent-heading{gap:5px}.recent-heading-main{gap:6px}.recent-heading h2,.section-heading h2{font-size:15px}.recent-tabs{margin-left:4px;gap:2px}.recent-tabs button{padding:5px 8px;font-size:11px}.poster-grid{gap:12px}.task-progress{width:25%}}
 /* A compact shelf on phones; “查看全部” returns to a full grid. */
-@media(max-width:760px){.poster-grid:not(.expanded){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(105px,31%);overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding-bottom:8px}.poster-grid:not(.expanded) .poster-card{scroll-snap-align:start}.overview-task{flex-wrap:wrap}.task-info{flex:1 1 48%}.task-progress{width:25%}.hero-card{min-width:0}.hero-sub{line-height:1.4}}
+@media(max-width:760px){.poster-grid:not(.expanded){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(105px,31%);overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding-bottom:8px}.poster-grid:not(.expanded) .poster-card{scroll-snap-align:start}.overview-task{flex-wrap:wrap}.task-info{flex:1 1 48%}.task-progress{width:25%}}
 </style>

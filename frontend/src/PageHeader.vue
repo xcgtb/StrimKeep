@@ -20,14 +20,14 @@ defineProps<{ title: string; description?: string }>()
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 24px;
+  gap: 12px 20px;
   margin: 0 0 20px;
 }
 .page-header-copy { min-width: 0; }
 .page-header h1 {
   margin: 0;
   color: var(--text);
-  font-size: clamp(24px, 2.4vw, 31px);
+  font-size: clamp(24px, 2.2vw, 34px);
   line-height: 1.2;
   letter-spacing: -.035em;
 }
@@ -48,6 +48,8 @@ defineProps<{ title: string; description?: string }>()
 .page-header-actions :deep(.el-button) { margin: 0; }
 @media (max-width: 600px) {
   .page-header { gap: 10px 12px; margin-bottom: 16px; }
-  .page-header p { font-size: 12px; }
+  .page-header p { font-size: 13px; }
+  .page-header-actions { max-width: 100%; }
+  .page-header-actions :deep(.el-button) { min-height: 42px; }
 }
 </style>

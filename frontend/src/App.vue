@@ -131,15 +131,73 @@ onUnmounted(()=>{matcher.removeEventListener('change',systemTheme)})
 <template>
 <div v-if="!ready" class="loading">正在连接 StrimKeep…</div>
 <main v-else-if="connectionError" class="auth-page"><section class="auth-card"><h1>连接暂不可用</h1><p>服务可能正在重启，请稍后重试。</p><el-button type="primary" @click="restoreSession">重试连接</el-button></section></main>
-<main v-else-if="!logged" class="auth-page"><section class="auth-card"><div class="app-logo">S</div><h1>StrimKeep</h1><p class="muted">登录管理工作台</p><el-form label-position="top" @submit.prevent="login"><el-form-item label="管理员账号"><el-input v-model="draft.username" autocomplete="username" size="large"/></el-form-item><el-form-item label="密码"><el-input v-model="draft.password" type="password" show-password autocomplete="current-password" size="large"/></el-form-item><el-alert v-if="error" :title="error" type="error" :closable="false"/><el-button type="primary" native-type="submit" :loading="busy" size="large" class="full">登录</el-button></el-form><small class="muted">版本 {{version}}</small></section></main>
+<main v-else-if="!logged" class="auth-page"><section class="auth-card"><img class="app-logo" src="/favicon.svg" alt="" /><h1>StrimKeep</h1><p class="muted">登录管理工作台</p><el-form label-position="top" @submit.prevent="login"><el-form-item label="管理员账号"><el-input v-model="draft.username" autocomplete="username" size="large"/></el-form-item><el-form-item label="密码"><el-input v-model="draft.password" type="password" show-password autocomplete="current-password" size="large"/></el-form-item><el-alert v-if="error" :title="error" type="error" :closable="false"/><el-button type="primary" native-type="submit" :loading="busy" size="large" class="full">登录</el-button></el-form><small class="muted">版本 {{version}}</small></section></main>
 <div v-else class="app-shell" :class="{'has-wallpaper':appearance.background_url}">
- <aside id="main-navigation" :class="['app-sidebar',{open:mobile}]"><div class="app-brand"><div class="app-logo">S</div><div><strong>StrimKeep</strong><small>私人媒体工作台</small></div><button ref="closeNavigation" type="button" class="sidebar-close icon-button" aria-label="关闭导航" @click="mobile=false">×</button></div>
-  <nav aria-label="主导航"><template v-for="group in ['media','system']" :key="group"><p class="nav-group-heading">{{group==='media'?'媒体管理':'运行与系统'}}</p><button v-for="m in orderedMenu.filter(m=>m.group===group)" :key="m.id" :class="{active:page===m.id}" :aria-current="page===m.id?'page':undefined" @click="go(m.id)"><el-icon><component :is="m.icon"/></el-icon><span>{{m.title}}</span></button></template></nav>
+ <aside id="main-navigation" :class="['app-sidebar',{open:mobile}]"><div class="app-brand"><img class="app-logo" src="/favicon.svg" alt="" /><div><strong>StrimKeep</strong><small>私人媒体工作台</small></div><button ref="closeNavigation" type="button" class="sidebar-close icon-button" aria-label="关闭导航" @click="mobile=false">×</button></div>
+  <nav aria-label="主导航"><template v-for="group in ['media','system']" :key="group"><p class="nav-group-heading">{{group==='media'?'媒体管理':'运行与系统'}}</p><button v-for="m in orderedMenu.filter(m=>m.group===group)" :key="m.id" :aria-label="m.title" :title="m.title" :class="{active:page===m.id}" :aria-current="page===m.id?'page':undefined" @click="go(m.id)"><el-icon><component :is="m.icon"/></el-icon><span>{{m.title}}</span></button></template></nav>
   <div class="sidebar-info"><small>版本 {{version}}</small></div>
  </aside><div v-if="mobile" class="app-scrim" @click="mobile=false"/>
- <main class="app-main" :inert="mobile"><header class="app-header"><div class="header-leading"><button class="icon-button mobile-menu" aria-label="打开导航" aria-controls="main-navigation" :aria-expanded="mobile" @click="openNavigation"><el-icon><Menu/></el-icon></button><span class="desktop-crumb">工作空间</span><span class="muted desktop-crumb">/</span><strong class="desktop-crumb">{{title}}</strong><div class="mobile-brand"><span class="mini-logo">S</span><span><b>StrimKeep</b><small>私人媒体工作台</small></span></div></div><div class="header-actions"><form v-if="page!=='explore'" class="header-search" @submit.prevent="searchMedia"><el-icon><Search/></el-icon><input v-model="headerSearch" aria-label="搜索电影或剧集" placeholder="搜索电影、剧集或关键词…"/></form><button class="icon-button" :aria-label="dark?'切换浅色':'切换深色'" @click="toggleTheme()"><el-icon><Sunny v-if="dark"/><Moon v-else/></el-icon></button><span class="user-name">{{username}}</span><el-button text :loading="loggingOut" :icon="SwitchButton" @click="logout">退出</el-button></div></header>
+ <main class="app-main" :inert="mobile"><header class="app-header"><div class="header-leading"><button class="icon-button mobile-menu" aria-label="打开导航" aria-controls="main-navigation" :aria-expanded="mobile" @click="openNavigation"><el-icon><Menu/></el-icon></button><span class="desktop-crumb">工作空间</span><span class="muted desktop-crumb">/</span><strong class="desktop-crumb">{{title}}</strong><div class="mobile-brand"><img class="mini-logo" src="/favicon.svg" alt="" /><span><b>StrimKeep</b></span></div></div><div class="header-actions"><form v-if="page!=='explore'" class="header-search" @submit.prevent="searchMedia"><el-icon><Search/></el-icon><input v-model="headerSearch" aria-label="搜索电影或剧集" placeholder="搜索电影、剧集或关键词…"/></form><button class="icon-button" :aria-label="dark?'切换浅色':'切换深色'" @click="toggleTheme()"><el-icon><Sunny v-if="dark"/><Moon v-else/></el-icon></button><span class="user-name">{{username}}</span><el-button text :loading="loggingOut" :icon="SwitchButton" @click="logout">退出</el-button></div></header>
   <div class="app-content"><section class="cached-workspace" :data-page="page"><RouterView v-slot="{Component}"><KeepAlive :max="12"><component :is="Component" :key="route.name" v-bind="pageProps" ref="currentViewRef" :api="api" @navigate="go" @appearance="applyAppearance"/></KeepAlive></RouterView></section></div>
  </main>
- <nav class="mobile-bottom-nav" aria-label="常用导航" :inert="mobile"><button v-for="m in quickMenu" :key="m.id" :class="{active:page===m.id}" :aria-current="page===m.id?'page':undefined" @click="go(m.id)"><el-icon><component :is="m.icon"/></el-icon><span>{{m.title}}</span></button><button aria-label="打开完整导航" aria-controls="main-navigation" :aria-expanded="mobile" @click="openNavigation"><el-icon><Menu/></el-icon><span>导航</span></button></nav>
+ <nav class="mobile-bottom-nav" aria-label="常用导航" :inert="mobile"><button v-for="m in quickMenu" :key="m.id" :aria-label="m.title" :title="m.title" :class="{active:page===m.id}" :aria-current="page===m.id?'page':undefined" @click="go(m.id)"><el-icon><component :is="m.icon"/></el-icon><span>{{m.title}}</span></button><button aria-label="打开完整导航" aria-controls="main-navigation" :aria-expanded="mobile" @click="openNavigation"><el-icon><Menu/></el-icon><span>导航</span></button></nav>
 </div>
 </template>
+
+<style scoped>
+.app-sidebar {
+  --surface: #121e32;
+  --surface-soft: #22324c;
+  --line: #304059;
+  --text: #f2f6fd;
+  --muted: #b0bfd4;
+  --accent: #a4c6ff;
+  padding: 18px 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+.app-brand { gap: 11px; margin-bottom: 4px; padding: 0 6px 17px; }
+.app-brand strong { color: var(--text); letter-spacing: -.035em; }
+.app-brand small { color: var(--muted); font-size: 11px; }
+.app-logo, .mini-logo { display: block; flex: none; background: transparent; box-shadow: none; }
+.app-sidebar nav { gap: 3px; }
+.app-sidebar nav button { min-height: 37px; border-radius: 9px; color: var(--muted); }
+.app-sidebar nav button:hover { color: var(--text); background: var(--surface-soft); }
+.app-sidebar nav button.active { background: #284672; color: white; }
+.app-sidebar nav button.active::before { display: none; }
+.nav-group-heading { color: #91a5c0; margin: 16px 12px 6px; font-size: 11px; }
+.sidebar-info { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 6px 0; background: none; }
+.sidebar-close { color: var(--text); }
+.header-search { border-radius: 20px; padding-inline: 14px; }
+.auth-page {
+  background: radial-gradient(ellipse at 15% 0%, #344d70, transparent 57%), #111e32;
+  min-height: 100dvh;
+}
+.auth-card { border-radius: 20px; padding: clamp(24px, 4vw, 42px); }
+.auth-card .app-logo { width: 44px; height: 44px; }
+@media (min-width: 761px) {
+  .app-brand { flex: none; }
+  .app-sidebar { overflow: hidden; }
+  .app-sidebar nav { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  .app-sidebar nav button { flex-shrink: 0; }
+  .sidebar-info { flex: none; margin-top: 12px; }
+  .app-content { padding-top: 28px; }
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  .app-sidebar { width: 72px; padding-inline: 8px; }
+  .app-main { margin-left: 72px; }
+  .app-brand { margin: 0; justify-content: center; padding-inline: 0; }
+  .app-brand > div, .app-sidebar nav button span, .sidebar-info { display: none; }
+  .app-sidebar nav button { justify-content: center; padding: 0; min-height: 44px; }
+  .nav-group-heading { height: 1px; margin: 8px; overflow: hidden; background: var(--line); color: transparent; }
+}
+@media (max-width: 760px) {
+  .app-sidebar nav button { min-height: 44px; }
+  .mobile-brand b { font-size: 16px; letter-spacing: -.035em; }
+  .mobile-brand .mini-logo { width: 29px; height: 29px; }
+  .mobile-bottom-nav { padding-top: 4px; }
+  .mobile-bottom-nav button { gap: 2px; min-height: 50px; font-size: 11px; }
+  .mobile-bottom-nav button .el-icon { width: 42px; height: 24px; border-radius: 9px; }
+  .mobile-bottom-nav button.active .el-icon { background: var(--el-color-primary-light-9); }
+}
+</style>

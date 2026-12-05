@@ -808,7 +808,6 @@ html.dark{--app-bg:#101a29;--surface:#192638;--surface-soft:#213149;--line:#3446
 .el-button{transition:background-color .15s,border-color .15s,color .15s}.el-button:focus-visible,.icon-button:focus-visible,.app-sidebar button:focus-visible,.mobile-bottom-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .el-input__wrapper.is-focus,.el-select__wrapper.is-focused{box-shadow:0 0 0 1px var(--accent) inset,0 0 0 3px var(--focus-ring)!important}.el-form-item__label{font-weight:600}.el-tabs__item{min-height:44px}.el-alert{margin-bottom:14px}.hint{line-height:1.7}
 /* Overview and media discovery */
-[data-page="overview"] .hero-card{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 5%,var(--surface)),var(--surface) 72%);border-color:var(--line);box-shadow:var(--panel-shadow)}
 [data-page="overview"] .hero-value{font-variant-numeric:tabular-nums}[data-page="overview"] .overview-feature{border:1px solid var(--line)}[data-page="overview"] .poster-image{overflow:hidden}[data-page="overview"] .poster-card img{transition:transform .2s ease}[data-page="overview"] .poster-card:hover img{transform:scale(1.035)}
 [data-page="explore"] .filter-bar{border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--panel-shadow)}[data-page="explore"] .explore-card{min-width:0}[data-page="explore"] .poster-image{overflow:hidden}[data-page="explore"] .explore-info h3{overflow:hidden;text-overflow:ellipsis}
 /* Cloud browser, transfers and download pages */

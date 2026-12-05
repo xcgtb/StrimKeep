@@ -107,6 +107,15 @@ def exercise(browser, address):
     expect(loaded).to_have_count(1)
     expect(page.get_by_role('button', name='更早的任务')).to_have_count(0)
 
+    page.set_viewport_size({'width': 320, 'height': 740})
+    sections = page.get_by_role('navigation', name='任务状态与记录')
+    assert sections.evaluate('el => el.scrollWidth > el.clientWidth')
+    last_filter = sections.get_by_role('button', name='已取消', exact=False)
+    last_filter.click()
+    expect(last_filter).to_have_attribute('aria-pressed', 'true')
+    assert page.evaluate('document.documentElement.scrollWidth') == 320
+    page.set_viewport_size({'width': 1360, 'height': 950})
+
     page.goto(address + 'logs')
     expect(page.get_by_text('已载入 200 条')).to_be_visible()
     state['log_head'] = 500
@@ -118,7 +127,17 @@ def exercise(browser, address):
     page.clock.set_fixed_time(datetime(2026, 11, 20, tzinfo=timezone.utc))
     page.goto(address + 'explore')
     expect(page.locator('.explore-card')).to_have_count(45)
+    page.set_viewport_size({'width': 820, 'height': 1024})
+    rail_link = page.get_by_role('navigation', name='主导航').get_by_role('button', name='影视探索')
+    expect(rail_link).to_be_visible()
+    expect(rail_link.locator('span')).to_be_hidden()
+    expect(rail_link).to_have_attribute('aria-current', 'page')
     page.set_viewport_size({'width': 390, 'height': 844})
+    menu = page.get_by_role('button', name='打开完整导航')
+    menu.click()
+    expect(page.get_by_role('button', name='关闭导航')).to_be_focused()
+    page.keyboard.press('Escape')
+    expect(menu).to_be_focused()
     expect(page.locator('.explore-card')).to_have_count(30)
     expect(page.locator('.narrow-filter').get_by_text('全部类型')).to_be_visible()
     type_select = page.locator('.narrow-filter .el-select__wrapper').first
