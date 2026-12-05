@@ -13,7 +13,7 @@ def test_poster_path_is_remembered_across_restart(tmp_path, monkeypatch):
 
     def handler(request):
         calls.append(str(request.url))
-        return httpx.Response(200, json={'poster_path': '/abc123.jpg'})
+        return httpx.Response(200, json={'poster_path': '/abc123.jpg', 'backdrop_path': '/scene.jpg'})
 
     app = create_app(tmp_path / 'data', tmp_path / 'strm', FakeCloud)
     with TestClient(app) as client:
@@ -31,6 +31,9 @@ def test_poster_path_is_remembered_across_restart(tmp_path, monkeypatch):
         second = client.get('/api/v1/dashboard/tmdb-poster/tv/95480', follow_redirects=False)
         assert second.status_code in (302, 307)
         assert len(calls) == 1, '进程内缓存应命中'
+        wide = client.get('/api/v1/dashboard/tmdb-poster/tv/95480?art=backdrop', follow_redirects=False)
+        assert wide.headers['location'] == 'https://image.tmdb.org/t/p/w1280/scene.jpg'
+        assert len(calls) == 1
 
         # 模拟重启：进程内缓存没了，但 meta 里记着海报路径
         app.state.dashboard_poster_cache = {}

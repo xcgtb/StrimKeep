@@ -798,37 +798,36 @@ html.dark .app-sidebar nav button{color:var(--muted)}
  .log-toolbar>.el-input{min-width:0;flex-basis:100%}.log-toolbar>.el-select{flex:1;min-width:0}.cloud-entry-name{overflow-wrap:anywhere}
 }
 
-/* Adapt form controls, navigation and panels to the cinema artwork. */
-:root {
-  --cinema-serif: 'STZhongsong', 'Songti SC', 'Noto Serif CJK SC', SimSun, Georgia, serif;
-}
+/* Neutral surfaces let each title's artwork set the color of the library. */
 :root:not(.dark) {
-  --app-bg: #f6f4ed; --surface: #fffef9; --surface-soft: #eeeee5;
-  --text: #202c25; --muted: #546359; --line: #d8dbcf; --accent: #206145;
-  --panel-shadow: 0 3px 15px rgb(41 48 35 / 5%);
-  --el-color-primary: #206145; --el-color-primary-dark-2: #174b34;
-  --el-color-primary-light-3: #42785c; --el-color-primary-light-5: #71a38a;
-  --el-color-primary-light-7: #b5d0be; --el-color-primary-light-8: #d4e4d8; --el-color-primary-light-9: #e8f1e8;
+  --app-bg: #fafafa; --surface: #fff; --surface-soft: #eeeef1;
+  --text: #18191c; --muted: #595b64; --line: #dedee3; --accent: #265db7;
+  --panel-shadow: 0 3px 15px rgb(20 22 28 / 4%);
+  --el-color-primary: var(--accent); --el-color-primary-dark-2: #164794;
+  --el-color-primary-light-3: #4776c1; --el-color-primary-light-5: #83a2d7;
+  --el-color-primary-light-7: #becde6; --el-color-primary-light-8: #dbe4f3; --el-color-primary-light-9: #eaf0fb;
   --el-bg-color: var(--surface); --el-bg-color-overlay: var(--surface); --el-fill-color-blank: var(--surface);
   --el-fill-color-light: var(--surface-soft); --el-text-color-primary: var(--text);
-  --el-text-color-regular: #3f5046; --el-text-color-secondary: var(--muted);
-  --el-border-color: var(--line); --el-border-color-light: #e0e4d9; --focus-ring: rgb(32 97 69 / 24%);
+  --el-text-color-regular: #41434a; --el-text-color-secondary: var(--muted);
+  --el-border-color: var(--line); --el-border-color-light: #e2e2e5; --focus-ring: rgb(38 93 183 / 26%);
 }
 html.dark {
-  --app-bg: #101814; --surface: #1b2620; --surface-soft: #26342b;
-  --text: #f3efe5; --muted: #b2c0b5; --line: #3c4b40; --accent: #a9d8b7;
-  --panel-shadow: 0 4px 17px rgb(0 0 0 / 16%);
-  --el-color-primary: #a9d8b7; --el-color-primary-light-3: #83af90; --el-color-primary-light-5: #63896f;
-  --el-color-primary-light-7: #405e49; --el-color-primary-light-8: #314a38; --el-color-primary-light-9: #293d2f;
-  --el-color-primary-dark-2: #bcebc9; --el-text-color-regular: #c9d3ca;
+  --app-bg: #111114; --surface: #1c1c20; --surface-soft: #2a2a30;
+  --text: #f5f5f7; --muted: #b6b6c1; --line: #38383e; --accent: #a5c8ff;
+  --panel-shadow: 0 4px 17px rgb(0 0 0 / 14%);
+  --el-color-primary: var(--accent); --el-color-primary-light-3: #88a9e1; --el-color-primary-light-5: #657eaa;
+  --el-color-primary-light-7: #445473; --el-color-primary-light-8: #354158; --el-color-primary-light-9: #293348;
+  --el-color-primary-dark-2: #bed7ff; --el-text-color-regular: #d5d5dc;
   --el-bg-color: var(--surface); --el-bg-color-overlay: var(--surface); --el-fill-color-blank: var(--surface);
   --el-fill-color-light: var(--surface-soft); --el-text-color-primary: var(--text); --el-text-color-secondary: var(--muted);
-  --el-border-color: var(--line); --el-border-color-light: var(--line); --focus-ring: rgb(169 216 183 / 30%);
+  --el-border-color: var(--line); --el-border-color-light: var(--line); --focus-ring: rgb(165 200 255 / 30%);
+}
+.el-button--primary:not(.is-plain, .is-text, .is-link) {
+  --el-button-bg-color: var(--accent); --el-button-border-color: var(--accent);
+  --el-button-hover-bg-color: var(--el-color-primary-dark-2); --el-button-hover-border-color: var(--el-color-primary-dark-2);
 }
 html.dark .el-button--primary:not(.is-plain, .is-text, .is-link) {
-  --el-button-text-color: #15261a;
-  --el-button-hover-text-color: #102016;
-  --el-button-active-text-color: #102016;
+  --el-button-text-color: #141a26; --el-button-hover-text-color: #101620; --el-button-active-text-color: #101620;
 }
 .app-brand{border-bottom:1px solid var(--line)}.app-brand strong{letter-spacing:-.035em}.app-sidebar nav button{min-height:39px}.app-sidebar nav button.active{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}
 .app-header{background:color-mix(in srgb,var(--surface) 96%,transparent)}.header-search{width:clamp(200px,21vw,300px)}.header-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring)}

@@ -75,7 +75,7 @@ const matcher=window.matchMedia('(prefers-color-scheme: dark)')
 // 只有本机没有记录（首次进入）才跟随服务端；之后每次切换都会立刻回写，跨设备仍会收敛。
 let storedAppearance=''
 try{storedAppearance=localStorage.getItem('strimkeep-appearance')||''}catch{}
-function paintTheme(theme:string){dark.value=theme==='dark'||(theme==='system'&&matcher.matches);document.documentElement.classList.toggle('dark',dark.value);document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark.value?'#1b2620':'#fffef9')}
+function paintTheme(theme:string){dark.value=theme==='dark'||(theme==='system'&&matcher.matches);document.documentElement.classList.toggle('dark',dark.value);document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark.value?'#1c1c20':'#ffffff')}
 function applyAppearance(value:any){appearance.value={...appearance.value,...value};paintTheme(appearance.value.theme);document.documentElement.style.setProperty('--app-wallpaper',appearance.value.background_url?`url(${JSON.stringify(appearance.value.background_url)})`:'none');document.documentElement.style.setProperty('--wallpaper-opacity',String(appearance.value.background_opacity??.12));try{localStorage.setItem('strimkeep-appearance',JSON.stringify(appearance.value))}catch{}}
 try{applyAppearance(JSON.parse(storedAppearance||'{}'))}catch{}
 function systemTheme(){if(appearance.value.theme==='system')applyAppearance(appearance.value)}
@@ -90,7 +90,7 @@ watch(title,value=>{document.title=value+' · StrimKeep'},{immediate:true})
 const reloadOrder=()=>{try{savedOrder.value=JSON.parse(localStorage.getItem(ORDER_KEY)||'{}')||{}}catch{}}
 window.addEventListener('sk-sidebar-order',reloadOrder)
 onUnmounted(()=>window.removeEventListener('sk-sidebar-order',reloadOrder))
-watch([dark,mobile],()=>{document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark.value?'#1b2620':'#fffef9');document.body.classList.toggle('menu-open',mobile.value)})
+watch([dark,mobile],()=>{document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark.value?'#1c1c20':'#ffffff');document.body.classList.toggle('menu-open',mobile.value)})
 function closeMenu(event:KeyboardEvent){if(event.key==='Escape')mobile.value=false}
 window.addEventListener('keydown',closeMenu)
 onUnmounted(()=>{window.removeEventListener('keydown',closeMenu);document.body.classList.remove('menu-open')})
@@ -146,12 +146,6 @@ onUnmounted(()=>{matcher.removeEventListener('change',systemTheme)})
 
 <style scoped>
 .app-sidebar {
-  --surface: #14231d;
-  --surface-soft: #293c31;
-  --line: #3b4c40;
-  --text: #fbf3e1;
-  --muted: #bacaba;
-  --accent: #f2d3a1;
   padding: 18px 12px;
   background: var(--surface);
   color: var(--text);
@@ -163,20 +157,19 @@ onUnmounted(()=>{matcher.removeEventListener('change',systemTheme)})
 .app-sidebar nav { gap: 3px; }
 .app-sidebar nav button { min-height: 37px; border-radius: 9px; color: var(--muted); }
 .app-sidebar nav button:hover { color: var(--text); background: var(--surface-soft); }
-.app-sidebar nav button.active { background: #e6cc9a; color: #252d22; }
+.app-sidebar nav button.active { background: var(--surface-soft); color: var(--text); }
 .app-sidebar nav button.active::before { display: none; }
-.nav-group-heading { color: #a9bbaa; margin: 16px 12px 6px; font-size: 11px; }
+.nav-group-heading { color: var(--muted); margin: 16px 12px 6px; font-size: 11px; }
 .sidebar-info { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 6px 0; background: none; }
 .sidebar-close { color: var(--text); }
 .header-search { border-radius: 20px; padding-inline: 14px; }
 .auth-page {
-  background: linear-gradient(90deg, rgb(8 17 12 / 30%), transparent 65%), url('./assets/screening-room.webp') center / cover, #14231d;
-  justify-items: start;
+  background: radial-gradient(ellipse at 50% 32%, var(--surface), var(--surface-soft));
+  justify-items: center;
   padding-inline: max(5vw, 24px);
   min-height: 100dvh;
 }
 .auth-card { border-radius: 20px; padding: clamp(24px, 4vw, 42px); }
-@media (max-width: 760px) { .auth-page { justify-items: center; background-position: 76% center; } }
 .auth-card .app-logo { width: 44px; height: 44px; }
 @media (min-width: 761px) {
   .app-brand { flex: none; }

@@ -430,38 +430,50 @@ def install_console(app,store,admin):
         return {'message':'回收站已清空。'}
 
     @app.get('/api/v1/dashboard/tmdb-poster/{kind}/{tmdb_id}',dependencies=[Depends(admin)])
-    async def dashboard_tmdb_poster(kind: str, tmdb_id: int):
+    async def dashboard_tmdb_poster(kind: str, tmdb_id: int, art: Literal['poster', 'backdrop'] = 'poster'):
         # 根据 Emby 提供的 TMDB 编号查封面，不按标题猜测身份。缓存限制请求量。
         if kind not in ('movie','tv') or tmdb_id <= 0: raise HTTPException(404)
         key=store.get('tmdb_key')
         if not key: raise HTTPException(404)
         cache=getattr(app.state,'dashboard_poster_cache',None)
         if cache is None: cache=app.state.dashboard_poster_cache={}
-        cache_key=(kind,tmdb_id); now=time.time(); entry=cache.get(cache_key)
+        title_key = f'{kind}:{tmdb_id}'
+        cache_key = title_key if art == 'poster' else title_key + ':backdrop'
+        now=time.time(); entry=cache.get(cache_key)
         if not entry or entry[0]<now:
             # 进程内缓存只活到下次重启：再落一份 meta，重启后不用为同一批封面重新等 TMDB
             # （现场：一次重启后整页海报各慢 1.7~2.7 秒，日志里全是慢请求）。
-            remembered=(store.meta_json('dashboard_posters',{}) or {}).get('%s:%s'%cache_key)
+            remembered=(store.meta_json('dashboard_posters',{}) or {}).get(cache_key)
             if (isinstance(remembered,list) and len(remembered)==2 and isinstance(remembered[1],str)
                     and isinstance(remembered[0],(int,float)) and remembered[0]>now):
                 entry=(float(remembered[0]),remembered[1]); cache[cache_key]=entry
         if not entry or entry[0]<now:
             try:
                 r=await app.state.http.get(f'https://api.themoviedb.org/3/{kind}/{tmdb_id}',params={'api_key':key,'language':'zh-CN'},timeout=8)
-                r.raise_for_status(); path=r.json().get('poster_path') or ''
-                if not isinstance(path,str) or not path.startswith('/') or '/' in path[1:]: path=''
-            except (httpx.HTTPError,ValueError,AttributeError): path=''
+                r.raise_for_status()
+                details = r.json()
+            except (httpx.HTTPError, ValueError):
+                details = None
             if len(cache)>500: cache.clear()
-            entry=(now+(21600 if path else 300),path);cache[cache_key]=entry
             saved={key:value for key,value in (store.meta_json('dashboard_posters',{}) or {}).items()
                    if isinstance(value,list) and len(value)==2 and isinstance(value[0],(int,float))
                    and value[0]>now}
-            saved['%s:%s'%cache_key]=[entry[0],entry[1]]
+            # A title response contains both images. Keep legacy poster keys readable.
+            images = ('poster', 'backdrop') if isinstance(details, dict) else (art,)
+            for image in images:
+                path = details.get(image + '_path') if isinstance(details, dict) else ''
+                if not isinstance(path, str) or not path.startswith('/') or '/' in path[1:]:
+                    path = ''
+                name = title_key if image == 'poster' else title_key + ':backdrop'
+                cache[name] = (now + (21600 if path else 300), path)
+                saved[name] = list(cache[name])
+            entry = cache[cache_key]
             if len(saved)>2000:
                 saved=dict(sorted(saved.items(),key=lambda item:item[1][0],reverse=True)[:2000])
             store.set_meta('dashboard_posters',saved)
         if not entry[1]: raise HTTPException(404)
-        return RedirectResponse('https://image.tmdb.org/t/p/w500'+entry[1],headers={'Cache-Control':'private,max-age=3600'})
+        size = 'w1280' if art == 'backdrop' else 'w500'
+        return RedirectResponse(f'https://image.tmdb.org/t/p/{size}'+entry[1],headers={'Cache-Control':'private,max-age=3600'})
     @app.get('/api/v1/dashboard/image/{item_id}',dependencies=[Depends(admin)])
     async def image(item_id:str):
         if not item_id.isalnum():raise HTTPException(422,'无效媒体编号。')

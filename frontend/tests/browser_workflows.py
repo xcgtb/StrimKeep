@@ -177,6 +177,8 @@ def exercise(browser, address):
     poster_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="3"/>'
     page.route('**/dashboard/tmdb-poster/movie/111', lambda r: r.fulfill(body=poster_svg, content_type='image/svg+xml'))
     page.route('**/dashboard/tmdb-poster/tv/111', lambda r: r.fulfill(status=404))
+    page.route('**/dashboard/tmdb-poster/tv/111?art=backdrop', lambda r: r.fulfill(status=404))
+    page.route('**/dashboard/tmdb-poster/movie/111?art=backdrop', lambda r: r.fulfill(body=poster_svg, content_type='image/svg+xml'))
     held_refresh = []
     pause_requests = []
     def subscription_list(route):
@@ -196,6 +198,16 @@ def exercise(browser, address):
     expect(tv_card.get_by_text('暂无海报')).to_be_visible()
     expect(movie_card.locator('img')).to_have_attribute('src','/api/v1/dashboard/tmdb-poster/movie/111')
     expect(movie_card.locator('.subscription-status')).to_have_text('已入库')
+    spotlight = page.locator('.spotlight')
+    expect(spotlight).to_have_class('spotlight compact')
+    spotlight.get_by_role('button', name='下一部').click()
+    expect(spotlight.get_by_role('heading')).to_have_text('回归电影')
+    expect(spotlight.locator('img')).to_have_attribute('src', '/api/v1/dashboard/tmdb-poster/movie/111?art=backdrop')
+    spotlight.get_by_role('button', name='订阅详情').click()
+    expect(page.get_by_role('dialog', name='回归电影')).to_be_visible()
+    page.keyboard.press('Escape')
+    spotlight.get_by_role('button', name='上一部').click()
+    expect(spotlight.get_by_role('heading')).to_have_text('回归剧')
     page.route('**/dashboard/tmdb-poster/tv/111', lambda r: r.fulfill(body=poster_svg, content_type='image/svg+xml'))
     expect(page.get_by_role('button', name='暂停', exact=True)).to_be_visible()
     state['hold_refresh'] = True

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import CinemaHeader from './CinemaHeader.vue'
+import PageHeader from './PageHeader.vue'
+import MediaSpotlight from './MediaSpotlight.vue'
 import {computed,onDeactivated,onMounted,ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {useVisiblePolling} from './pageActivity'
@@ -25,15 +26,29 @@ function statusTone(row:Row) {
   return ['review','error'].includes(row.state) ? 'attention' : 'active'
 }
 const failedPosters = ref(new Set<string>())
+const imageRevision = ref(0)
 const poster = (row:Row) => `/api/v1/dashboard/tmdb-poster/${row.media_type}/${row.tmdb_id}`
 function refresh() {
   failedPosters.value.clear()
+  imageRevision.value++
   void load()
 }
 const visible=computed(()=>rows.value.filter(row=>filter.value==='all'
   || filter.value==='active'&&row.enabled&&row.state!=='completed'
   || filter.value==='review'&&['review','error'].includes(row.state)
   || filter.value==='completed'&&row.state==='completed'))
+const spotlightKey = ref('')
+const showcase = computed(() => visible.value.slice(0, 6))
+const slide = computed(() => Math.max(0, showcase.value.findIndex(row => endpoint(row) === spotlightKey.value)))
+const featured = computed(() => showcase.value[slide.value])
+function step(offset:number) {
+  const items = showcase.value
+  if (items.length) spotlightKey.value = endpoint(items[(slide.value + offset + items.length) % items.length])
+}
+function progress(row:Row) {
+  const missing = row.details.missing?.length || 0
+  return missing ? `${label(row)} · 待补 ${missing} 集` : label(row)
+}
 const counts=computed(()=>({all:rows.value.length,active:rows.value.filter(r=>r.enabled&&r.state!=='completed').length,
   review:rows.value.filter(r=>['review','error'].includes(r.state)).length,
   completed:rows.value.filter(r=>r.state==='completed').length}))
@@ -76,17 +91,24 @@ onMounted(load)
 useVisiblePolling(load,15000)
 </script>
 <template>
-<CinemaHeader title="追更订阅" scene="booth">
-  <template #default>管理电影与剧集的自动检查和入库状态。</template>
+<PageHeader title="追更订阅">
   <template #actions>
-    <el-button type="primary" @click="emit('navigate','explore')">去影视探索添加</el-button>
     <el-button :icon="Refresh" :loading="busy" @click="refresh">刷新</el-button>
+    <el-button type="primary" @click="emit('navigate','explore')">添加订阅</el-button>
   </template>
-</CinemaHeader>
+</PageHeader>
 <el-alert v-if="error" :title="error" type="error" show-icon class="global-error"/>
+<MediaSpotlight v-if="featured" :key="imageRevision" :title="featured.title"
+  :meta="featured.media_type==='tv' ? '剧集 · 第 '+featured.season+' 季' : '电影'"
+  :detail="progress(featured)" :backdrop="featured.tmdb_id > 0 ? poster(featured)+'?art=backdrop' : undefined"
+  :poster="featured.tmdb_id > 0 && !failedPosters.has(poster(featured)) ? poster(featured) : undefined"
+  action="订阅详情" :index="slide" :count="showcase.length" @step="step" @open="selectedKey=endpoint(featured)"/>
+<div class="shelf-header">
+<h2>我的片单</h2>
 <div class="subscription-tabs" role="group" aria-label="按订阅状态筛选">
   <button v-for="item in [{id:'all',label:'全部'},{id:'active',label:'追更中'},{id:'review',label:'待核查'},{id:'completed',label:'已入库'}]"
     :key="item.id" :aria-pressed="filter===item.id" @click="setFilter(item.id)">{{item.label}} <span>{{countFor(item.id)}}</span></button>
+</div>
 </div>
 <el-empty v-if="!busy&&!visible.length&&!error" :description="rows.length?'当前筛选下没有订阅':'还没有订阅，去影视探索选择电影或剧集'">
   <el-button v-if="rows.length" @click="setFilter('all')">查看全部订阅</el-button>
@@ -138,17 +160,16 @@ useVisiblePolling(load,15000)
 </template>
 
 <style scoped>
-.subscription-tabs {
-  display: flex; align-items: stretch; gap: clamp(5px, 2vw, 28px);
-  margin: 12px 0 20px; border-bottom: 1px solid var(--line);
-}
+.shelf-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 26px 0 14px; }
+.shelf-header h2 { margin: 0; font-size: 23px; letter-spacing: -.035em; }
+.subscription-tabs { display: flex; gap: 3px; padding: 3px; border-radius: 24px; background: var(--surface-soft); }
 .subscription-tabs button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  padding: 0 3px; min-height: 46px; border: 0; border-bottom: 3px solid transparent;
+  padding: 0 12px; min-height: 35px; border: 0; border-radius: 22px;
   background: none; color: var(--muted); font: inherit; font-size: 14px;
 }
-.subscription-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); font-weight: 700; }
-.subscription-tabs button span { padding: 1px 6px; border-radius: 4px; background: var(--surface-soft); font-size: 11px; }
+.subscription-tabs button[aria-pressed="true"] { background: var(--text); color: var(--surface); font-weight: 650; }
+.subscription-tabs button span { font-size: 11px; }
 .subscription-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(185px, 16vw, 250px)), 1fr));
@@ -168,8 +189,8 @@ useVisiblePolling(load,15000)
 .subscription-poster:focus-visible, .shelf-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .poster-fallback {
   display: grid; place-content: center; justify-items: center; gap: 8px; height: 100%;
-  background: linear-gradient(rgb(10 25 19 / 75%), rgb(10 25 19 / 85%)), url('./assets/projection-booth.webp') 83% center / cover;
-  color: #faedcf;
+  background: linear-gradient(145deg, var(--surface-soft), var(--surface));
+  color: var(--muted);
 }
 .poster-fallback .el-icon { font-size: 32px; }
 .subscription-poster .subscription-status { position: absolute; left: 9px; top: 9px; }
@@ -211,8 +232,10 @@ html.dark .subscription-status { --done-ink: #9ee4bf; --done-bg: #233c33; --revi
 .subscription-actions :deep(.el-button--danger) { margin-inline-start: auto; }
 @media (max-width: 600px) {
   .subscription-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
-  .subscription-tabs { justify-content: space-between; gap: 0; margin: 8px 0 14px; }
-  .subscription-tabs button { gap: 2px; padding-inline: 1px; font-size: 13px; }
+  .shelf-header { margin-top: 22px; }
+  .shelf-header h2 { font-size: 21px; }
+  .subscription-tabs { flex-basis: 100%; }
+  .subscription-tabs button { flex: 1; gap: 4px; padding-inline: 1px; min-height: 44px; font-size: 13px; }
   .subscription-poster .subscription-status { top: 7px; left: 7px; }
   .shelf-caption h3 { font-size: 15px; }
   .shelf-actions button { min-height: 44px; }

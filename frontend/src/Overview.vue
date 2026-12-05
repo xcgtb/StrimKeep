@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import CinemaHeader from './CinemaHeader.vue'
+import PageHeader from './PageHeader.vue'
+import MediaSpotlight from './MediaSpotlight.vue'
+import {useRouter} from 'vue-router'
 import {useVisiblePolling} from './pageActivity'
 import {onMounted,shallowRef,ref,computed} from 'vue'
 import {VideoPlay,Refresh,Film,Collection,Cloudy,List,Link,Grid,Finished} from '@element-plus/icons-vue'
@@ -18,6 +20,7 @@ const posterUrl=(item:any)=>item.image_id&&!broken.value[item.image_id]?`/api/v1
 const posterFailed=ref<Record<string,boolean>>({})
 function posterError(item:any){if(item.image_id&&!broken.value[item.image_id])broken.value={...broken.value,[item.image_id]:true};else posterFailed.value={...posterFailed.value,[item.id]:true}}
 const featured = computed(() => data.value?.emby?.recent?.[0])
+const router = useRouter()
 const recentList=computed(()=>{const items=(data.value?.emby?.recent||[]).filter((item:any)=>recentKind.value==='all'||item.kind===recentKind.value);return showAllRecent.value?items:items.slice(0,6)})
 const cloud=shallowRef<any>(null),tasks=shallowRef<any>(null),schedules=shallowRef<any>(null),syncProfiles=shallowRef<any>(null),events=shallowRef<any>(null),channels=shallowRef<any>(null)
 const staleSections=ref<string[]>([])
@@ -65,19 +68,23 @@ const hero=computed(()=>[
 onMounted(()=>{void load();void loadActivity();void loadAux();void loadCloud()});useVisiblePolling(load,20000);useVisiblePolling(loadActivity,60000);useVisiblePolling(loadAux,60000);useVisiblePolling(loadCloud,600000)
 </script>
 <template>
-<CinemaHeader title="媒体总览" scene="auditorium">
-  <template v-if="featured" #default>最近入库 · {{featured.name}}<template v-if="featured.year">（{{featured.year}}）</template><template v-if="featured.episode"> · {{featured.episode}}</template></template>
+<PageHeader title="媒体总览">
   <template #actions>
     <el-button type="primary" @click="$emit('navigate','explore')">探索影视</el-button>
     <el-button :icon="Refresh" :loading="busy || refreshing" @click="refreshAll">刷新</el-button>
   </template>
-</CinemaHeader>
+</PageHeader>
 <el-alert v-if="error" :title="error" type="warning"/>
 <p v-if="staleSections.length" class="hint stale-hint">{{staleSections.join('、')}}暂时无法更新，保留上次读取结果。</p>
 <el-skeleton v-if="!data&&busy" :rows="8" animated/>
 <template v-if="data">
 <el-alert v-if="data.emby.error" :title="data.emby.error" type="warning" :closable="false" class="global-error"/>
 <p v-if="data.emby.stale" class="hint stale-hint">当前显示上次成功读取的 Emby 数据，非实时数据。</p>
+<MediaSpotlight v-if="featured" :title="featured.name"
+  :meta="['最近入库', featured.kind==='Series'?'剧集':'电影', featured.year].filter(Boolean).join(' · ')"
+  :detail="featured.episode" :poster="posterUrl(featured)"
+  :backdrop="featured.tmdb_id ? '/api/v1/dashboard/tmdb-poster/'+(featured.kind==='Series'?'tv':'movie')+'/'+featured.tmdb_id+'?art=backdrop' : undefined"
+  action="探索这部作品" @open="router.push({name:'explore',query:{q:featured.name}})"/>
 
 <div class="hero-stats">
   <article v-for="h in hero" :key="h.label" class="hero-card">
