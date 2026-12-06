@@ -913,25 +913,9 @@ onUnmounted(() => { window.removeEventListener('resize', updatePageSize); clearC
   </template>
   <InventoryOrphans v-else :api="props.api" />
   <el-alert v-if="planError && !planOpen" :title="planError" type="error" :closable="false" />
-  <el-dialog v-model="planOpen" :title="planTitle" width="min(90%, 760px)" :close-on-click-modal="false" :close-on-press-escape="!planBusy || !!execution" :show-close="!planBusy || !!execution">
-   <template v-if="!plan"><el-alert v-if="planError" :title="planError" type="error" :closable="false" /><p v-else class="muted">正在核对库存、文件来源与规则，生成清理清单…</p></template>
-   <template v-else>
-    <el-alert :title="`${PLAN_LABELS[planMode] || '清理'}${planScope ? '（' + planScope + '）' : ''}。${planMode === 'manual' ? '网盘文件进入 115 回收站，分享库清理本地 STRM。' : '按治理判定清理被淘汰的一侧。'}扫描计划 2 小时内有效，其他计划 15 分钟内有效。`" type="warning" :closable="false" />
-    <p>共 {{ plan.actions.length }} 个文件</p>
-    <el-table :data="plan.actions" max-height="350">
-     <el-table-column label="库" width="100"><template #default="s">{{ side(s.row.side) }}</template></el-table-column>
-     <el-table-column prop="path" label="文件路径" />
-    </el-table>
-    <el-alert v-if="planError" :title="planError" type="error" :closable="false" />
-    <div v-if="execution">
-     <el-progress :percentage="execution.count ? Math.round(execution.progress.length * 100 / execution.count) : 0" :status="execution.state === 'failed' || planError ? 'exception' : execution.state === 'completed' ? 'success' : undefined" />
-     <p>{{ planError ? '待核实' : stateLabel(execution.state) }} · 已确认 {{ execution.progress.length }}/{{ execution.count }}<span v-if="execution.error"> · {{ execution.error }}</span></p>
-     <p v-if="execution.current" class="file-path">{{ execution.current_confirmed ? '已核实' : '正在核对或等待核实' }} · {{ side(execution.current.side) }} · {{ execution.current.path }}</p>
-     <p v-else-if="!planError && execution.state==='starting'" class="muted">等待后台执行。已有的整理或同步任务会先完成。</p>
-    </div>
-   </template>
-   <template #footer><el-button :disabled="planBusy && !execution" @click="planOpen = false">关闭</el-button><el-button v-if="plan" type="danger" :loading="planBusy" :disabled="!!execution" @click="executePlan">确认并执行</el-button></template>
-  </el-dialog>
+  <GovernancePlanDialog v-model:open="planOpen" :title="planTitle" :busy="planBusy" :plan="plan"
+    :mode="planMode" :scope="planScope" :error="planError" :execution="execution"
+    :state-label="stateLabel" :side-label="side" @close="planOpen = false" @execute="executePlan" />
  </section>
 </template>
 

@@ -58,7 +58,7 @@ def test_metrics_requires_the_configured_token(tmp_path, monkeypatch):
         assert 'strimkeep_events_total' in body
         assert 'strimkeep_play_total{result="ok"}' in body
         assert 'strimkeep_media_info_emby' not in body
-        assert 'strimkeep_jobs' in body
+        assert 'strimkeep_organized_files' in body
         # 头部等价写法
         assert client.get('/metrics', headers={'X-Metrics-Token': 's3cret-token'}).status_code == 200
 
