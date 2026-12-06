@@ -46,7 +46,6 @@ from .http_guard import LoginGuard, RequestBodyLimit, WRITE_METHODS
 from .emby_proxy import EmbyProxyManager
 from .emby_proxy_api import install_emby_proxy
 from .library_covers import install_library_covers
-from .media_info_api import inject_loop, install_media_info
 from .housekeeping import housekeeping_loop, install as install_housekeeping
 
 
@@ -240,13 +239,12 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
                 inventory_delete_loop(store, app.state.inventory_run_delete))
             app.state.inventory_scan_task = asyncio.create_task(app.state.inventory_scan_loop())
             app.state.coverage_task = asyncio.create_task(app.state.organizer.emby.coverage_loop())
-            app.state.media_info_task = asyncio.create_task(inject_loop(app, store))
             app.state.housekeep_task = asyncio.create_task(housekeeping_loop(app, store))
         store.event('system', f'StrimKeep {__version__} 整理服务启动。')
         try:
             yield
         finally:
-            for name in ('coverage_task', 'media_info_task', 'inventory_delete_task',
+            for name in ('coverage_task', 'inventory_delete_task',
                          'housekeep_task', 'inventory_scan_task'):
                 task = getattr(app.state, name, None)
                 if task and not task.done():
@@ -690,7 +688,6 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
 
     install_phase5(app, store, admin, job_public)
     install_emby_proxy(app, store, admin, lambda: app.state.emby_proxy)
-    install_media_info(app, store, admin)
     install_housekeeping(app, store, admin)
     install_metrics(app, store)
     from .console_api import install_console

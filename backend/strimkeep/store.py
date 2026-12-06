@@ -176,7 +176,7 @@ class Store:
           message TEXT NOT NULL DEFAULT '',created REAL NOT NULL,updated REAL NOT NULL);
         CREATE INDEX IF NOT EXISTS deep_delete_pending ON deep_delete_queue(state,id);
         -- 以下 12 张表原来分散在 share_service / channel_monitor / offline_api /
-        -- native_media_info / emby 里各自建：启动时不全建就会在用到时 500
+        -- emby 里各自建：启动时不全建就会在用到时 500
         -- （output_stats 就出过这种事）。统一收到这里，模块里的原 DDL 暂时保留，
         -- 等回归通过后再逐模块删除。
         CREATE TABLE IF NOT EXISTS share_strms(
@@ -212,13 +212,6 @@ class Store:
           last_checked REAL NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'submitted',
           message TEXT NOT NULL DEFAULT '', organize_job_id INTEGER,
           organize INTEGER NOT NULL DEFAULT 1);
-        CREATE TABLE IF NOT EXISTS native_media_info_queue(
-          job_id INTEGER NOT NULL, item_id TEXT NOT NULL, target TEXT NOT NULL,
-          connection TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'queued',
-          attempts INTEGER NOT NULL DEFAULT 0, next_due REAL NOT NULL DEFAULT 0,
-          emby_state TEXT NOT NULL DEFAULT 'pending',
-          emby_attempts INTEGER NOT NULL DEFAULT 0, emby_next_due REAL NOT NULL DEFAULT 0,
-          PRIMARY KEY(job_id,item_id));
         CREATE TABLE IF NOT EXISTS emby_outbox(
           job_id INTEGER PRIMARY KEY, revision INTEGER NOT NULL DEFAULT 1,
           next_due REAL NOT NULL DEFAULT 0);
@@ -629,14 +622,7 @@ class Store:
             queue += db.execute(
                 "DELETE FROM deep_delete_queue WHERE state='skipped' AND updated<?",
                 (now - 2 * 86400,)).rowcount
-            # 媒体信息补扫队列：终态行没有时间戳，只能「每个 target 只留最新一行」+ 封顶。
-            # 0.9.16 之前补扫会对同一文件反复入队，现场 2609 行里 484 行是重复。
-            media_queue = db.execute(
-                "DELETE FROM native_media_info_queue WHERE state IN ('done','failed') AND rowid NOT IN ("
-                "SELECT MAX(rowid) FROM native_media_info_queue GROUP BY target)").rowcount
-            media_queue += db.execute(
-                "DELETE FROM native_media_info_queue WHERE rowid NOT IN "
-                "(SELECT rowid FROM native_media_info_queue ORDER BY rowid DESC LIMIT 3000)").rowcount
+            media_queue = 0  # 历史表由迁移清理，不再参与运行时维护。
             # 转存密钥的兜底清理：正常路径在任务进终态时由 settle_terminal_job 删除
             # （含崩溃/取消）；这里再按「所属任务已结束」扫一遍，兼容 0.8.19 之前
             # 留下的行，也覆盖任务被人工删除的情况。

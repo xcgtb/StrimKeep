@@ -17,7 +17,6 @@ from .playaddr import parse_play_path
 from .store import digest
 from .network import emby_request
 from .emby_connection import fingerprint, strm_mount_path
-from .native_media_info import NativeMediaInfo
 
 
 class EmbyDelivery:
@@ -43,7 +42,6 @@ class EmbyDelivery:
         self.engine, self.store = engine, engine.store
         self.gate = asyncio.Lock()
         self.task = None
-        self.media_info = NativeMediaInfo(self)
         self.libraries = {}
         self.scan_windows = {}
         self._share_identity_done = False
@@ -637,10 +635,7 @@ class EmbyDelivery:
     def play_ids(item, *, include_netdisk=False):
         """一条 Emby 条目里出现的全部播放入口 ID（`/play/<id>` 与 `/play/share/<sid>`）。
 
-        0.8.21：从 `matches()` 里抽出来。`matches()` 原本对每个目标都重新解析一遍
-        条目路径，而媒体信息补扫是「每个本地 STRM × 全部 Emby 条目」，等于把同一份
-        解析做了几十万次——现场一次补扫把事件循环堵了 16 秒（看门狗抓到的栈：
-        loop → sweep_missing → matches）。抽出后可以先建索引，再按 pid 查。
+        0.8.21：把路径解析从重复匹配中抽出来，先建立索引再按播放身份查询。
         """
         ids = set()
         paths = [item.get('Path')] + [source.get('Path') for source in item.get('MediaSources', [])
@@ -714,9 +709,6 @@ class EmbyDelivery:
 
     async def verify_paths(self, jid, payload, url, headers):
         """Query mapped paths directly for libraries organized outside StrimKeep."""
-        from .emby_proxy import delivery_target
-        target_id = payload.get('target_id')
-        instance = delivery_target(self.store, target_id) if target_id else None
         targets = payload['targets']
         pending = [target for target in targets if not target.get('confirmed') and not target.get('library_missing')]
         cursor = payload.get('cursor', 0) % max(len(pending), 1)
@@ -734,10 +726,6 @@ class EmbyDelivery:
                     return None
                 matches = [item for item in items if isinstance(item, dict)
                            and self.matches(item, target, strict_mount=True)]
-                if instance and instance.extract_media_info and len(matches) == 1:
-                    self.media_info.enqueue(jid, matches[0], {**target, 'emby_instance': target_id,
-                                                              'emby_db': instance.library_db,
-                                                              'emby_mount': instance.mount}, payload['connection'])
                 return bool(matches)
             except (httpx.HTTPError, ValueError, TypeError):
                 return None
@@ -815,12 +803,6 @@ class EmbyDelivery:
                     else: anonymous.append(item)
                 matched = list(unique.values()) + anonymous
                 target['confirmed'] = bool(matched)
-                # Only enqueue a uniquely identified item. Ambiguous paths must
-                # never cause a probe on an unrelated Emby record.
-                if len(matched) == 1:
-                    # 是否真的去 ffprobe 由 native_media_info.tick 按「同步设置 → 媒体信息提取」
-                    # 决定；提取成功写完 sidecar 会立刻写进 Emby（见 write_sidecar 末尾）。
-                    self.media_info.enqueue(jid, matched[0], target, payload['connection'])
             self.save(jid, payload=json.dumps(payload, ensure_ascii=False))
             await asyncio.sleep(0)
         payload['duplicated_titles'] = duplicated[:20]

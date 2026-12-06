@@ -24,7 +24,7 @@ def test_selected_emby_uses_its_own_mount_and_pinned_connection(tmp_path, change
         store, cloud, http, engine, _ = setup(tmp_path)
         store.set_many({'emby_proxy_servers': [SERVER],
                         'console_config': {'emby_strm_path': '/primary'},
-                        'sync_config': {'notify_emby': False, 'emby_media_info': True}})
+                        'sync_config': {'notify_emby': False}})
         cloud.add_video(name='Movie.mkv')['sha1'] = 'A' * 40
         calls = []
         item = {'Id': '1', 'Path': '/primary/待整理/Movie.strm'}
@@ -58,7 +58,7 @@ def test_selected_emby_uses_its_own_mount_and_pinned_connection(tmp_path, change
             engine.emby.http = upstream
             try:
                 config = engine.tasks.sync_profile_config({**PROFILE, 'emby_target': SERVER['id']})
-                assert config['notify_emby'] and not config['emby_media_info']
+                assert config['notify_emby']
                 assert 'secondary-key' not in json.dumps(config)
                 jid, _ = engine.tasks.enqueue(config)
                 await engine.run_job(jid)
@@ -89,7 +89,6 @@ def test_selected_emby_uses_its_own_mount_and_pinned_connection(tmp_path, change
                     await engine.emby.tick(now + 190)
                     assert engine.emby.row(jid)['state'] == 'verified'
                 assert '独立 Emby' in engine.emby.row(jid)['message']
-                assert not store.db.execute('SELECT 1 FROM native_media_info_queue').fetchone()
             finally:
                 if engine.notice_tasks:
                     await asyncio.gather(*list(engine.notice_tasks), return_exceptions=True)
@@ -124,12 +123,11 @@ def test_sync_profile_api_validates_and_preserves_selected_target(tmp_path):
 def test_sync_uses_default_notification_or_can_disable_independently(tmp_path):
     async def run():
         store, cloud, http, engine, _ = setup(tmp_path)
-        store.set_many({'sync_config': {'notify_emby': True, 'emby_media_info': True}})
+        store.set_many({'sync_config': {'notify_emby': True}})
         try:
             assert engine.tasks.sync_profile_config(PROFILE)['notify_emby']
-            assert not engine.tasks.sync_profile_config({**PROFILE, 'metadata_mode': 'technical'})['notify_emby']
             off = engine.tasks.sync_profile_config({**PROFILE, 'emby_target': 'off'})
-            assert not off['notify_emby'] and not off['emby_media_info']
+            assert not off['notify_emby']
             cloud.add_video(name='Movie.mkv')['sha1'] = 'A' * 40
             jid, _ = engine.tasks.enqueue(off)
             await engine.run_job(jid)

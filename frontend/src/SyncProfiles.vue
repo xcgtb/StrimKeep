@@ -2,7 +2,7 @@
 import {onMounted,ref} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import DirectoryPicker from './DirectoryPicker.vue'
-type Profile={id?:string;name:string;source_cid:string;source_label:string;source_cids:string[];source_labels:Record<string,string>;mode:'incremental'|'full';metadata_mode:'inherit'|'source'|'technical';exclude_keywords:string[];after_transfer?:boolean;watch_changes?:boolean;emby_target:string;enabled:boolean;frequency:'daily'|'weekly'|'interval'|'cron';weekday:number;time:string;interval_minutes:number;cron:string;timezone:string;next_due?:number}
+type Profile={id?:string;name:string;source_cid:string;source_label:string;source_cids:string[];source_labels:Record<string,string>;mode:'incremental'|'full';metadata_mode:'inherit'|'source';exclude_keywords:string[];after_transfer?:boolean;watch_changes?:boolean;emby_target:string;enabled:boolean;frequency:'daily'|'weekly'|'interval'|'cron';weekday:number;time:string;interval_minutes:number;cron:string;timezone:string;next_due?:number}
 const props=defineProps<{api:(path:string,method?:string,body?:unknown)=>Promise<any>}>()
 const emit=defineEmits<{navigate:[page:string]}>()
 const profiles=ref<Profile[]>([]),draft=ref<Profile|null>(null),picker=ref(false),busy=ref(false),error=ref('')
@@ -30,7 +30,6 @@ const weekdays=['周日','周一','周二','周三','周四','周五','周六']
 const metadataLabels = {
   inherit: '沿用全局设置',
   source: 'STRM + 网盘已有附属文件',
-  technical: 'STRM + 技术媒体信息',
 } satisfies Record<Profile['metadata_mode'], string>
 const blank=():Profile=>({name:'',source_cid:'',source_label:'',source_cids:[],source_labels:{},mode:'incremental',metadata_mode:'inherit',exclude_keywords:[],emby_target:'main',enabled:false,frequency:'daily',weekday:1,time:'03:00',interval_minutes:60,cron:'0 3 * * *',timezone:'Asia/Shanghai'})
 function normalized(p:Profile):Profile{const ids=p.source_cids?.length?[...p.source_cids]:p.source_cid?[p.source_cid]:[];return {...blank(),...p,emby_target:p.emby_target||'main',exclude_keywords:[...(p.exclude_keywords||[])],source_cids:ids,source_labels:{...(p.source_labels||{}),...(p.source_cid&&p.source_label?{[p.source_cid]:p.source_label}:{})}}}
@@ -159,8 +158,7 @@ function timing(p:Profile){if(!p.enabled)return '仅手动';if(p.frequency==='in
           <el-select v-model="draft.metadata_mode" aria-label="元数据处理">
             <el-option v-for="(label, value) in metadataLabels" :key="value" :label="label" :value="value"/>
           </el-select>
-          <span v-if="draft.metadata_mode==='technical'" class="sync-directory-tip">提取分辨率、编码和音轨，保留本地 NFO 和图片。</span>
-          <span v-else-if="draft.metadata_mode==='source'" class="sync-directory-tip">复制网盘已有的 NFO、图片和选定的附属文件。</span>
+          <span v-if="draft.metadata_mode==='source'" class="sync-directory-tip">复制网盘已有的 NFO、图片和选定的附属文件。</span>
           <span v-else class="sync-directory-tip">按 STRM 全局设置处理字幕、NFO 和海报。</span>
         </div>
         <div class="sync-field">
@@ -174,7 +172,7 @@ function timing(p:Profile){if(!p.enabled)return '仅手动';if(p.frequency==='in
               :value="draft.emby_target" label="原 Emby 实例（当前不可用）" disabled/>
           </el-select>
           <span v-if="embyTargetsError" class="sync-directory-tip">暂时无法读取 Emby 实例，请刷新页面后重试。</span>
-          <span v-else-if="draft.emby_target==='main'" class="sync-directory-tip">{{draft.metadata_mode==='technical'?'技术媒体信息模式默认关闭通知。':'使用主 Emby 和全局通知设置。'}}</span>
+          <span v-else-if="draft.emby_target==='main'" class="sync-directory-tip">使用主 Emby 和全局通知设置。</span>
           <span v-else-if="draft.emby_target!=='off'" class="sync-directory-tip">按所选 Emby 的路径映射提交变更，并核实入库。</span>
         </div>
       </div>

@@ -82,7 +82,7 @@ def test_share_organize_job_publishes_and_records_evidence(tmp_path):
             {'id': '301', 'name': '测试剧集 (2024) S01E03.1080p.WEB-DL.mkv', 'size': 5000, 'path': ''},
         ], origin='telegram')
         assert len(result['created']) == 1
-        store.set_many({'sync_config':{'emby_media_info':True,'generate_nfo':True}})
+        store.set_many({'sync_config':{'generate_nfo':True}})
         jid = share_service.enqueue_organize(engine, origin='telegram')
         await engine.run_job(jid)
         job = engine.job(jid)

@@ -102,7 +102,7 @@ jobs:
         run: |
           docker run --rm -v sk_pylibs:/deps --entrypoint python strimkeep:smoke \
             -m pip install --disable-pip-version-check -t /deps pytest==9.1.1
-          sh scripts/test_in_container.sh strimkeep:smoke tests/test_backup_restore.py tests/test_media_inject.py
+          sh scripts/test_in_container.sh strimkeep:smoke tests/test_backup_restore.py tests/test_media_info_removal.py
 
       - name: Start container
         run: |

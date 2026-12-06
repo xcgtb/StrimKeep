@@ -19,8 +19,8 @@ from strimkeep.store import Store
 
 SOURCE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # jobs.py 是实现、store.py 保留建表与保留期清理（_prune / 退役模块）——都是运维动作，
-# 不是业务状态迁移，所以在白名单里。新增白名单条目请先想清楚：它会不会写状态。
-WRITER_ALLOWED = {'jobs.py', 'store.py'}
+# 不是业务状态迁移，所以在白名单里；schema_migrations 负责一次性清理退役配置。
+WRITER_ALLOWED = {'jobs.py', 'store.py', 'schema_migrations.py'}
 DIRECT_WRITE = re.compile(
     r'\b(?:UPDATE\s+organize_(?:jobs|items)|INSERT\s+INTO\s+organize_(?:jobs|items)'
     r'|DELETE\s+FROM\s+organize_(?:jobs|items)|REPLACE\s+INTO\s+organize_(?:jobs|items))', re.I)

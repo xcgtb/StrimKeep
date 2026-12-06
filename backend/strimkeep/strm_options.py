@@ -14,7 +14,6 @@ class StrmOptions(BaseModel):
     metadata_extensions:list[str]=Field(default_factory=lambda:sorted(SUBTITLES),max_length=60)
     generate_nfo:bool=False
     generate_images:bool=False
-    emby_media_info:bool=False
     stale_detect:bool=False
     webhook_token:str=Field(default='',max_length=200)
     deep_delete_dry_run:bool=True
@@ -63,9 +62,6 @@ def sync_metadata_overrides(config, mode):
         extras = {'.nfo', '.jpg', '.jpeg', '.png', '.webp'} - set(config['video_extensions'])
         return {'generate_nfo': False, 'generate_images': False,
                 'metadata_extensions': sorted(set(config['metadata_extensions']) | extras)}
-    if mode == 'technical':
-        return {'generate_nfo': False, 'generate_images': False, 'emby_media_info': False,
-                'metadata_extensions': [], 'notify_emby': False}
     return {}
 
 

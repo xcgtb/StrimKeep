@@ -20,7 +20,6 @@ from .cloud115 import Cloud115
 from .housekeeping import housekeeping_loop
 from .leases import reap_stale_jobs
 from .library_covers import LibraryCovers
-from .media_info_api import inject_loop
 from .network import ServiceHTTP
 from .organizer import Organizer
 from . import share_service
@@ -204,7 +203,6 @@ async def run_worker():
     from .inventory_operations_api import inventory_delete_loop
     background = {name: asyncio.create_task(coro, name=name) for name, coro in {
         'emby_coverage': engine.emby.coverage_loop(),
-        'media_info': inject_loop(app, store),
         'housekeeping': housekeeping_loop(app, store),
         'operations': command_loop(store, engine, stop, commands.OPERATIONS, scan_app),
         'cover_operations': command_loop(store, engine, stop, commands.COVER_OPERATIONS),

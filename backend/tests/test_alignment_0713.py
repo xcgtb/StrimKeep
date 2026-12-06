@@ -67,8 +67,7 @@ def _store_with_metadata(tmp_path):
             connection TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'queued',
             attempts INTEGER NOT NULL DEFAULT 0, next_due REAL NOT NULL DEFAULT 0,
             PRIMARY KEY(job_id,item_id))''')
-        store.db.execute("INSERT INTO native_media_info_queue(job_id,item_id,target,connection,state) "
-                         "VALUES(5,'emby-id',?, 'y','done')", (json.dumps({'relative':'剧集/x.strm'}),))
+        store.db.execute('DROP TABLE native_media_info_queue')
     return store
 
 
@@ -76,7 +75,7 @@ def test_metadata_counts_only_counts_written_outputs(tmp_path):
     store = _store_with_metadata(tmp_path)
     notifications = Notifications(store, httpx.AsyncClient())
     # 海报不统计：剧集一集一张，会把明细刷乱
-    assert notifications.metadata_counts(5, [1, 2]) == {'strm': 2, 'nfo': 2, 'nfo_show': 0, 'json': 1}
+    assert notifications.metadata_counts(5, [1, 2]) == {'strm': 2, 'nfo': 2, 'nfo_show': 0}
     asyncio.run(notifications.http.aclose())
     store.close()
 
@@ -85,7 +84,7 @@ def test_metadata_line_follows_category_toggle(tmp_path):
     store = _store_with_metadata(tmp_path)
     notifications = Notifications(store, httpx.AsyncClient())
     line = notifications.metadata_line(5, [1, 2])
-    assert line == '🧩 文件：NFO 写入 2 · 媒体信息 1', line
+    assert line == '🧩 文件：NFO 写入 2', line
     assert '海报' not in line
 
     store.set_many({'notification_config': {'telegram_enabled': True, 'categories': {'metadata': False}}})

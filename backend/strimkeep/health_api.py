@@ -69,7 +69,7 @@ def _worker(store):
                       '任务车道异常：%s' % '、'.join(faults), detail, 'logs')
     if not heartbeat.get('worker_alive') or not heartbeat.get('scheduler_alive'):
         return _check('worker', '后台 Worker', ERROR, '整理或调度已停止', detail, 'logs')
-    labels = {'emby_coverage': '入库核查', 'media_info': '媒体信息补写', 'housekeeping': '例行维护',
+    labels = {'emby_coverage': '入库核查', 'housekeeping': '例行维护',
               'operations': '后台命令', 'cover_operations': '封面生成', 'library_covers': '封面定时',
               'inventory_schedule': '库存定时', 'inventory_compare': '全库对照',
               'inventory_delete': '片库清理', 'channel_check': '频道检查',
@@ -150,7 +150,7 @@ def _emby(app):
                       type(exc).__name__, 'embyproxy')
     if not connection:
         return _check('emby', 'Emby', WARN, '未配置 Emby 连接',
-                      '入库通知与媒体信息写入会跳过', 'embyproxy')
+                      '入库通知会跳过', 'embyproxy')
     return _check('emby', 'Emby', OK, '已配置 Emby 连接',
                   str(connection[0]), 'embyproxy')
 

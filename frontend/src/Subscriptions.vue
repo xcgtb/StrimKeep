@@ -6,20 +6,13 @@ import {useRouter} from 'vue-router'
 import {useVisiblePolling} from './pageActivity'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {Film, Refresh} from '@element-plus/icons-vue'
+import type {Subscription as Row} from './api/types'
+import {rowSubscriptionEndpoint as endpoint, subscriptionSettingsFor, subscriptionStateLabel as label} from './api/subscriptions'
 
 const props=defineProps<{api:(path:string,method?:string,body?:unknown)=>Promise<any>}>()
 const emit=defineEmits<{navigate:[page:string]}>()
-type Row={media_type:'movie'|'tv';tmdb_id:number;season:number;title:string;state:string;message:string;
-  enabled:number|boolean;share_action:'share'|'transfer';backfill:number|boolean;
-  auto_switch:number|boolean;minimum_resolution:number;preferred_sources:string[];
-  last_check:number;next_check:number;
-  details:{present?:number[];missing?:number[];submitted?:number[];needs_review?:number[];candidates?:unknown[];sources?:{name:string;error?:string}[]};
-  attempts:{episode:number;job_id?:number;inbox_id?:number}[]}
 const rows=ref<Row[]>([]),busy=ref(false),error=ref(''),filter=ref<'all'|'active'|'review'|'completed'>('all')
-const labels:Record<string,string>={pending:'等待检查',waiting:'待开播',caught_up:'已追齐',searching:'等待资源',review:'待核查',submitted:'等待入库',error:'检查失败',completed:'已入库'}
-const endpoint=(row:Row)=>row.media_type==='movie'?`/explore/subscriptions/movie/${row.tmdb_id}`:`/explore/subscriptions/${row.tmdb_id}/${row.season}`
 const season=(row:Row)=>row.media_type==='movie'?'电影':`S${String(row.season).padStart(2,'0')}`
-const label=(row:Row)=>!row.enabled && row.state!=='completed'?'已暂停':labels[row.state]||row.state
 function statusTone(row:Row) {
   if (row.state==='completed') return 'done'
   if (!row.enabled) return 'paused'
@@ -74,8 +67,7 @@ async function run(row:Row, fn:()=>Promise<void>){
   finally { pending.value.delete(key) }
 }
 function retry(row:Row){void run(row, async()=>{await props.api(endpoint(row)+'/retry','POST');ElMessage.success('已安排重新检查');await fetchRows()})}
-function toggle(row:Row){void run(row, async()=>{await props.api(endpoint(row),'PUT',{share_action:row.share_action,backfill:!!row.backfill,
-  auto_switch:!!row.auto_switch,minimum_resolution:row.minimum_resolution,preferred_sources:row.preferred_sources||[],enabled:!row.enabled});await fetchRows()})}
+function toggle(row:Row){void run(row, async()=>{await props.api(endpoint(row),'PUT',{...subscriptionSettingsFor(row),enabled:!row.enabled});await fetchRows()})}
 async function remove(row:Row){
   try{await ElMessageBox.confirm(`取消《${row.title}》${season(row)}的订阅？`,'取消订阅',{type:'warning',confirmButtonText:'取消订阅',cancelButtonText:'保留'})}catch{return}
   void run(row, async()=>{await props.api(endpoint(row),'DELETE');await fetchRows()})

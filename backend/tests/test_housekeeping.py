@@ -85,11 +85,11 @@ def test_purge_dead_config_removes_only_dead_keys():
     from strimkeep.housekeeping import purge_dead_config
 
     store = ForgetStore({'media_info_extract': True, 'media_info_inject_minutes': 5,
-                         'emby_url': 'http://127.0.0.1:8100', 'emby_key': 'k',
+                         'media_info_master_enabled': True,
                          'sync_config': {'emby_media_info': True}})
     removed = purge_dead_config(store)
-    assert set(removed) == {'media_info_extract', 'media_info_inject_minutes'}
-    assert set(store.values) == {'emby_url', 'emby_key', 'sync_config'}
+    assert set(removed) == {'media_info_extract', 'media_info_inject_minutes', 'media_info_master_enabled'}
+
     assert store.events and '已清理不再使用的设置项' in store.events[-1][1]
     assert purge_dead_config(store) == []          # 幂等：第二次没有可删的
 

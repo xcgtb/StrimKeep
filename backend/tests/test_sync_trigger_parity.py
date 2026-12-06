@@ -19,7 +19,7 @@ def test_full_sync_repairs_strm_and_backfills_sidecars_for_both_triggers(tmp_pat
   first=new_job(store,{**sync_config(),'notify_emby':False});await engine.run_job(first)
   path=next(engine.root.rglob('*.strm'));original=path.read_bytes();path.unlink()
   cloud.add_video('1005','测试电影 (2024).1080p.mkv')['sha1']='B'*40
-  config={**sync_config(),'scheduled':scheduled,'full_scan':legacy_full_scan,'generate_nfo':True,'generate_images':True,'emby_media_info':True}
+  config={**sync_config(),'scheduled':scheduled,'full_scan':legacy_full_scan,'generate_nfo':True,'generate_images':True}
   jid=new_job(store,config);await engine.run_job(jid)
   row=engine.job(jid);saved=json.loads(row['config'])
   assert row['state']=='completed', (row['message'], [tuple(r) for r in store.db.execute('select state,message from organize_items where job_id=?',(jid,))])

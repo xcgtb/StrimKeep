@@ -30,14 +30,14 @@ const router = createRouter({
   routes,
   scrollBehavior(to, _from, saved) {
     if (saved) return saved
-    if (to.name === 'embyproxy' && to.hash === '#media-info') return {el: to.hash, top: 80}
+    if (to.name === 'embyproxy' && to.hash) return {el: to.hash, top: 80}
     return {top: 0}
   },
 })
 
 router.beforeEach(to => {
   if (to.name === 'settings' && to.query.section === 'emby') {
-    return {name: 'embyproxy', hash: '#media-info', replace: true}
+    return {name: 'embyproxy', replace: true}
   }
 })
 

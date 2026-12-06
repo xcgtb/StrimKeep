@@ -57,9 +57,8 @@ def test_metrics_requires_the_configured_token(tmp_path, monkeypatch):
         assert 'strimkeep_info{' in body and 'version="' in body
         assert 'strimkeep_events_total' in body
         assert 'strimkeep_play_total{result="ok"}' in body
-        # 0.9.49：媒体信息的缺口必须能被 Prometheus 看见（空库也要有 0 值）。
-        assert 'strimkeep_media_info_emby{state="pending"} 0' in body
-        assert 'strimkeep_media_info_emby{state="gave_up"} 0' in body
+        assert 'strimkeep_media_info_emby' not in body
+        assert 'strimkeep_jobs' in body
         # 头部等价写法
         assert client.get('/metrics', headers={'X-Metrics-Token': 's3cret-token'}).status_code == 200
 

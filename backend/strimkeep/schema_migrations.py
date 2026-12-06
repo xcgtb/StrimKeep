@@ -71,6 +71,28 @@ MIGRATIONS = [
         "CREATE INDEX IF NOT EXISTS organize_jobs_intake ON organize_jobs(json_extract(config,'$.intake_key')) "
         "WHERE json_valid(config)",
     ]),
+    (9, '停用媒体信息提取与数据库补写配置', [
+        "DELETE FROM settings WHERE key IN "
+        "('emby_library_db','media_info_master_enabled','media_info_extract','media_info_inject_minutes')",
+        "DROP TABLE IF EXISTS media_info_failures",
+        "DROP TABLE IF EXISTS native_media_info_queue",
+        "UPDATE settings SET value=json_remove(value,'$.emby_media_info') "
+        "WHERE key IN ('sync_config','share_profile') AND json_valid(value) "
+        "AND json_type(value,'$.emby_media_info') IS NOT NULL",
+        "UPDATE settings SET value=json_remove(value,'$.strm.emby_media_info') "
+        "WHERE key='share_profile' AND json_valid(value) "
+        "AND json_type(value,'$.strm.emby_media_info') IS NOT NULL",
+        "UPDATE settings SET value=json_set(value,'$.metadata_mode','inherit') "
+        "WHERE key='sync_profiles' AND json_valid(value) "
+        "AND EXISTS (SELECT 1 FROM json_each(value) WHERE json_extract(value,'$.metadata_mode')='technical')",
+        "UPDATE organize_jobs SET config=json_set(config,'$.metadata_mode','inherit') "
+        "WHERE json_valid(config) AND json_extract(config,'$.metadata_mode')='technical'",
+        "UPDATE organize_jobs SET config=json_remove(config,'$.emby_media_info') "
+        "WHERE json_valid(config) AND json_type(config,'$.emby_media_info') IS NOT NULL",
+        "UPDATE organize_jobs SET config=json_set(config,'$.strm_options',"
+        "json_remove(json_extract(config,'$.strm_options'),'$.emby_media_info')) "
+        "WHERE json_valid(config) AND json_type(config,'$.strm_options.emby_media_info') IS NOT NULL",
+    ]),
 ]
 
 # 列补丁：表 → [(列名, DDL)]。幂等：先 PRAGMA table_info 再补。

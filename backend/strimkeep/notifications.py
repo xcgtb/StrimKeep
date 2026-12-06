@@ -606,18 +606,16 @@ class Notifications:
             await self._group_strm(job_id, group_key, items)
 
     def metadata_counts(self, job_id, ids):
-        """本批真正写出的 .strm / .nfo / .json 数量。"""
+        """本批真正写出的 .strm / .nfo 数量。"""
         if not ids:
             return {}
         marks=','.join('?' for _ in ids)
-        # 只报 .strm / .nfo / .json 三样：剧集海报是一集一张、数量大且没信息量，
+        # 只报 .strm / .nfo：剧集海报是一集一张、数量大且没信息量，
         # 放进来只会把明细刷乱，所以不统计也不展示。
-        counts={'strm':0,'nfo':0,'nfo_show':0,'json':0}
-        relatives=set()
+        counts={'strm':0,'nfo':0,'nfo_show':0}
         for (plan,) in self.store.db.execute(
                 f'SELECT plan FROM organize_items WHERE job_id=? AND id IN ({marks})',(job_id,*ids)):
             parsed=json.loads(plan)
-            if parsed.get('relative_path'):relatives.add(parsed['relative_path'])
             if (str(parsed.get('relative_path','')).endswith('.strm')
                     and not parsed.get('strm_filtered')):
                 counts['strm']+=1
@@ -628,27 +626,16 @@ class Notifications:
                     # 「每集 nfo + tvshow.nfo」，不拆开就会被看成数量对不上。
                     if str(name).endswith('tvshow.nfo'):counts['nfo_show']+=1
                     else:counts['nfo']+=1
-                elif suffix=='json':counts['json']+=1
-        # 媒体信息落盘就是 STRM 旁边的 .json，算进同一项。
-        media_paths=set()
-        for (target,) in self.store.db.execute(
-                "SELECT target FROM native_media_info_queue WHERE job_id=? AND state='done'", (job_id,)):
-            try:relative=json.loads(target).get('relative')
-            except (ValueError,TypeError,AttributeError):continue
-            if relative in relatives:media_paths.add(relative)
-        counts['json']+=len(media_paths)
         return counts
 
     def metadata_line(self, job_id, ids):
-        """NFO / 海报 / 媒体信息 的统计行；受通知分类 metadata 开关控制。"""
+        """NFO 与附属文件的统计行；受通知分类 metadata 开关控制。"""
         counts=self.metadata_counts(job_id,ids)
         produced=[]
         nfo_total=counts.get('nfo',0)+counts.get('nfo_show',0)
         part=f'NFO 写入 {nfo_total}' if nfo_total else 'NFO 本批未写入'
         if counts.get('nfo_show'):part+=f'（剧集级 {counts["nfo_show"]}）'
         produced.append(part)
-        if counts.get('json'):
-            produced.append(f'媒体信息 {counts["json"]}')
         if not produced:
             return ''
         settings=self.store.get('notification_config',{})
@@ -791,7 +778,7 @@ class Notifications:
             lines.extend(['', f'🎬 STRM：新增 {created} 个 · 更新 {updated} 个 · 未变化 {reused} 个',
                           f'核对视频：{len(entries)} 个', f'清理本地：{c.get("sync_removed",0)} 个文件'])
             if technical_summary := (c.get('sync_technical_stats') or {}).get('summary'):
-                lines.append(technical_summary)
+                lines.append('历史技术媒体信息：' + technical_summary)
             if att_created or att_updated:
                 lines.append(f'附属文件：写入 {att_created + att_updated} 个（新增 {att_created}、更新 {att_updated}）')
             metadata=list((c.get('sync_metadata_stats') or {}).values())

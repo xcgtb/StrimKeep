@@ -67,7 +67,7 @@ class SyncProfileInput(Input):
     source_cids: list[str] = Field(default_factory=list, max_length=20)
     source_labels: dict[str,str] = Field(default_factory=dict, max_length=20)
     mode: str = Field(pattern='^(incremental|full)$')
-    metadata_mode: str | None = Field(default=None, pattern='^(inherit|source|technical)$')
+    metadata_mode: str | None = Field(default=None, pattern='^(inherit|source)$')
     exclude_keywords: SyncPathKeywords | None = None
     after_transfer: bool | None = None
     watch_changes: bool | None = None
@@ -86,7 +86,7 @@ class SyncPathInput(Input):
     file_id: str = Field(pattern=r'^[1-9]\d{0,23}$')
     emby_target: str = Field(default='main', pattern=r'^[A-Za-z0-9_-]{1,80}$')
     exclude_keywords: SyncPathKeywords = Field(default_factory=list)
-    metadata_mode: str = Field(default='inherit', pattern='^(inherit|source|technical)$')
+    metadata_mode: str = Field(default='inherit', pattern='^(inherit|source)$')
 
 
 class ScheduleConfig(Input):
@@ -276,7 +276,6 @@ def install_phase5(app,store,admin,job_public):
                     path.unlink()
                     with store.db:
                         store.db.execute('DELETE FROM share_strms WHERE strm_path=?', (rel,))
-                        store.db.execute("DELETE FROM native_media_info_queue WHERE json_extract(target,'$.relative')=?", (rel,))
                     removed.append(rel)
                     parent = path.parent
                     boundary = root / UNIDENT_NAME

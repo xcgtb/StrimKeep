@@ -952,7 +952,7 @@ async def run_organize(engine, job_id, config):
     engine.update_job(job_id, state='completed',
                       stage='分享整理结束', notify_state=notify_state,
                       message='；'.join(message_parts) + '。')
-    # 媒体信息 sidecar 由 native_media_info 的定时补扫负责（只处理已入库且缺 sidecar 的条目），
+    # 技术媒体信息由主 Emby 的外部工具负责；这里仅处理 NFO、图片和字幕附属文件。
     # 这里不再重复入队：交付通道已经把本批路径交给 EmbyDelivery。
 
 

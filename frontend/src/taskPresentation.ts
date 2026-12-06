@@ -1,19 +1,6 @@
-type Task = {
-  kind: string
-  state: string
-  stage?: string
-  counts: Record<string, number>
-  total: number
-  can_retry_cleanup?: boolean
-  unidentified?: number
-  filtered?: number
-  filtered_items?: number
-  notify_state?: string
-  scan_filter?: {scanned?:number;excluded?:number;attachments?:number;formats?:Record<string,number>;reasons?:Record<string,number>}
-  message?: string
-  sync_mode?: string
-  emby?: {state:string;message:string;confirmed:number;total:number;attempts:number}
-}
+import type {Task} from './api/types'
+
+export type {Task}
 
 const states: Record<string, string> = {
   queued: '排队中', running: '执行中', paused: '已暂停',

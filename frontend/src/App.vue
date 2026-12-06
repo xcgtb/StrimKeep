@@ -2,6 +2,7 @@
 import {provide,computed,nextTick,onMounted,onUnmounted,ref,watch,shallowRef} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
+import type {AuthSession, ConsoleAppearance} from './api/types'
 import {createApi} from './api/client'
 import {Monitor,FirstAidKit,House,Cloudy,FolderOpened,Refresh,Document,Setting,Menu,Sunny,Moon,SwitchButton,List,Link,Film,Promotion,MagicStick,Search,Share,Bell} from '@element-plus/icons-vue'
 const route=useRoute(),router=useRouter()
@@ -94,8 +95,8 @@ watch(mobile, isOpen=>document.body.classList.toggle('menu-open',isOpen))
 function closeMenu(event:KeyboardEvent){if(event.key==='Escape')mobile.value=false}
 window.addEventListener('keydown',closeMenu)
 onUnmounted(()=>{window.removeEventListener('keydown',closeMenu);document.body.classList.remove('menu-open')})
-async function loadAppearance(){try{const c=(await api('/console/config')).config;const theme=storedAppearance?appearance.value.theme:(c.theme||'system');applyAppearance({...c,theme});if(storedAppearance&&c.theme!==theme)void saveTheme(theme)}catch{}}
-async function login(){busy.value=true;error.value='';try{const data=await api('/auth/login','POST',draft.value);csrf.value=data.csrf;username.value=data.username;logged.value=true;draft.value.password='';await loadAppearance()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
+async function loadAppearance(){try{const c=(await api<{config:ConsoleAppearance}>('/console/config')).config;const theme=storedAppearance?appearance.value.theme:(c.theme||'system');applyAppearance({...c,theme});if(storedAppearance&&c.theme!==theme)void saveTheme(theme)}catch{}}
+async function login(){busy.value=true;error.value='';try{const data=await api<AuthSession>('/auth/login','POST',draft.value);csrf.value=data.csrf;username.value=data.username;logged.value=true;draft.value.password='';await loadAppearance()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
 function go(target:string){
  const name=aliases[target]||target
  if(name===page.value){mobile.value=false;return}
@@ -123,7 +124,7 @@ async function logout(){
   } catch(e){ElMessage.error('退出失败，请重试。'+(e as Error).message)}
   finally{loggingOut.value=false}
 }
-async function restoreSession(){ready.value=false;connectionError.value=false;try{const data=await api('/auth/me');csrf.value=data.csrf;username.value=data.username;logged.value=true;await loadAppearance()}catch(e){if((e as {status?:number}).status===401)logged.value=false;else connectionError.value=true}finally{ready.value=true}}
+async function restoreSession(){ready.value=false;connectionError.value=false;try{const data=await api<AuthSession>('/auth/me');csrf.value=data.csrf;username.value=data.username;logged.value=true;await loadAppearance()}catch(e){if((e as {status?:number}).status===401)logged.value=false;else connectionError.value=true}finally{ready.value=true}}
 onMounted(async()=>{matcher.addEventListener('change',systemTheme);try{version.value=(await fetch('/health/ready').then(r=>r.json())).version||'—'}catch{}
 await restoreSession()})
 onUnmounted(()=>{matcher.removeEventListener('change',systemTheme)})

@@ -124,11 +124,7 @@ async def check_alive(engine):
                         changed = store.db.execute(
                             'DELETE FROM share_strms WHERE id=? AND revoked=0 AND strm_path=?',
                             (row['id'], row['strm_path'])).rowcount
-                        if changed == 1:
-                            # 死分享的 STRM 和登记一起清掉，不留「已撤销」历史。
-                            store.db.execute(
-                                "DELETE FROM native_media_info_queue WHERE json_extract(target,'$.relative')=?",
-                                (current['strm_path'],))
+                        # 死分享的 STRM 和登记一起清掉，不留「已撤销」历史。
                     if changed != 1:
                         skipped += 1
                         detail(row, 'unknown', '条目状态已变化，请重新检查')

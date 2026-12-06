@@ -205,52 +205,24 @@ const resourceFailures = computed(() => resourceSources.value.filter(source => s
 const visibleResources = computed(() => resourceItems.value.filter(item =>
   resourceFilter.value === 'all' || (resourceFilter.value === 'share') === (item.link_type === 'share')))
 
+import type {Subscription, SubscriptionSettings, ResourceCandidate} from './api/types'
+import {defaultSubscriptionSettings, subscriptionEndpoint, subscriptionSettingsFor as settingsFor,
+  subscriptionStateLabel as subscriptionLabel, subscriptionSeasonLabel as seasonLabel} from './api/subscriptions'
+
 type SeasonChoice = { number: number; name: string; air_date: string }
-type SubscriptionSettings = { share_action: 'share' | 'transfer'; backfill: boolean; enabled: boolean;
-  auto_switch: boolean; minimum_resolution: number; preferred_sources: string[] }
-const defaultSubscriptionSettings = (): SubscriptionSettings => ({
-  share_action: 'share', backfill: false, enabled: true, auto_switch: true,
-  minimum_resolution: 0, preferred_sources: [],
-})
-type Subscription = SubscriptionSettings & {
-  media_type: 'movie' | 'tv'; tmdb_id: number; season: number; title: string; state: string; message: string;
-  last_check: number; next_check: number;
-  details: { present?: number[]; missing?: number[]; submitted?: number[]; needs_review?: number[];
-    candidates?: ResourceItem[]; sources?: ResourceSource[] };
-  attempts: { episode: number; job_id?: number; inbox_id?: number }[];
-  rejected_attempts?: { episode: number; job_id?: number }[];
-}
 const subscriptionDialog = ref(false), subscriptionBusy = ref(false), subscriptionError = ref('')
 const subscriptions = ref<Subscription[]>([])
 const subscriptionEditor = ref<{ id: number; kind: 'movie' | 'tv'; title: string; seasons: SeasonChoice[]; edit: boolean } | null>(null)
 const subscriptionSeason = ref<number>()
 const subscriptionSettings = ref<SubscriptionSettings>(defaultSubscriptionSettings())
 const subscribedWorks = computed(() => new Set(subscriptions.value.map(row => row.media_type + ':' + row.tmdb_id)))
-const subscriptionStates: Record<string, string> = {
-  pending: '等待检查', waiting: '待开播', caught_up: '已追齐', searching: '等待资源',
-  review: '待核查', submitted: '等待入库', error: '检查失败'
-}
 const subscriptionPath = '/explore/subscriptions'
-const subscriptionEndpoint = (kind: 'movie' | 'tv', id: number, season = 0) =>
-  kind === 'movie' ? subscriptionPath + '/movie/' + id : subscriptionPath + '/' + id + '/' + season
-const seasonLabel = (season: number) => 'S' + String(season).padStart(2, '0')
 const workLabel = (row: Subscription) => row.media_type === 'movie' ? '电影' : seasonLabel(row.season)
-function subscriptionLabel(row: Subscription) {
-  if (row.state === 'completed') return '已入库'
-  if (!row.enabled) return '已暂停'
-  if (row.media_type === 'movie' && row.state === 'waiting') return '待上映'
-  return subscriptionStates[row.state] || row.state
-}
 const episodeList = (episodes: number[]) => episodes.slice(0, 12).map(n => 'E' + String(n).padStart(2, '0')).join('、')
   + (episodes.length > 12 ? ` 等 ${episodes.length} 集` : '')
 const checkTime = (ts: number) => new Date(ts * 1000).toLocaleString('zh-CN', {
   month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
 })
-function settingsFor(row: Subscription): SubscriptionSettings {
-  return {share_action: row.share_action, backfill: Boolean(row.backfill), enabled: Boolean(row.enabled),
-          auto_switch: row.auto_switch !== false, minimum_resolution: row.minimum_resolution || 0,
-          preferred_sources: [...(row.preferred_sources || [])]}
-}
 async function refreshSubscriptions() {
   subscriptions.value = (await props.api(subscriptionPath)).items || []
 }
@@ -371,7 +343,7 @@ function reviewSubscription(row: Subscription) {
   ++resourceRequestVersion
   closeResourceStream()
   selected.value = {id: row.tmdb_id, title: row.title, kind: row.media_type}
-  resourceItems.value = row.details.candidates || []
+  resourceItems.value = (row.details.candidates || []) as ResourceItem[]
   resourceFilter.value = 'all'
   resourceSources.value = []
   resourceError.value = ''

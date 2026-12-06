@@ -173,7 +173,6 @@ class Organizer:
         self.cloud_activity_task = asyncio.create_task(self.cloud_activity.loop())
         self.bot.start()
         self.emby.task = asyncio.create_task(self.emby.loop())
-        self.emby.media_info.task = asyncio.create_task(self.emby.media_info.loop())
         self.drain_task = asyncio.create_task(self.deep_delete_loop())
 
     async def deep_delete_loop(self):
@@ -203,9 +202,6 @@ class Organizer:
         if self.emby.task:
             self.emby.task.cancel()
             await asyncio.gather(self.emby.task, return_exceptions=True)
-        if self.emby.media_info.task:
-            self.emby.media_info.task.cancel()
-            await asyncio.gather(self.emby.media_info.task, return_exceptions=True)
         for task in self.notice_tasks: task.cancel()
         if self.notice_tasks: await asyncio.gather(*list(self.notice_tasks), return_exceptions=True)
         if self.drain_task:

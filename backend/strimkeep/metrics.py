@@ -145,19 +145,6 @@ class Metrics:
             except Exception:
                 add(name, 0, 'Row count derived from the local database')
 
-        # 0.9.49：媒体信息的缺口必须能量化。0.9.1 把「本地探测完就收工」做进 `state`
-        # 之后，Emby 那一半没有任何指标可看，现场静默了 24 小时才被人肉发现。
-        # pending = 还在追；gave_up = 追不动了；两者同时不涨才算健康。
-        for state in ('pending', 'gave_up', 'confirmed'):
-            try:
-                value = int(self.store.db.execute(
-                    'SELECT count(*) FROM native_media_info_queue WHERE emby_state=?',
-                    (state,)).fetchone()[0])
-            except Exception:
-                value = 0
-            add('strimkeep_media_info_emby', value,
-                'Managed STRM by Emby-side media info state', labels={'state': state})
-
         for result, count in sorted(self.play.items()):
             add('strimkeep_play_total', count, 'Playback link requests by result',
                 'counter', labels={'result': result})

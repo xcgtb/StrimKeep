@@ -141,7 +141,7 @@ def match_targets(store, event):
 def purge_history(store, candidates, is_dir):
     """目录事件（整部剧/整季）下，清掉该作品的历史台账。
 
-    只删已失效/无本地文件的行（revoked / active=0 / 媒体信息队列 / 库存快照），
+    只删已失效/无本地文件的行（revoked / active=0 / 库存快照），
     不碰仍在使用的输出；目的是「删了就是没了」，重新入库时连旧行都查不到。
     """
     if not is_dir:
@@ -164,9 +164,6 @@ def purge_history(store, candidates, is_dir):
                 'DELETE FROM playbacks WHERE revoked=1 AND relative_path LIKE ?', (like,)).rowcount
             removed += store.db.execute(
                 'DELETE FROM output_registry WHERE active=0 AND relative_path LIKE ?', (like,)).rowcount
-            removed += store.db.execute(
-                "DELETE FROM native_media_info_queue WHERE json_extract(target,'$.emby_path') LIKE ? "
-                "OR json_extract(target,'$.relative') LIKE ?", ('%' + prefix + '%', like)).rowcount
             # 库存快照里的相对路径不带库根（剧集/...），补一份去根前缀。
             bare = prefix.split('/', 1)[1] if '/' in prefix else prefix
             removed += store.db.execute(
@@ -336,8 +333,6 @@ def _finish_cloud_local(engine, info, on_confirm=None, *, recover_only=False):
                              (info['relative'], info['account'], info['fid']))
             store.db.execute('DELETE FROM media_cache WHERE account_id=? AND file_id=?',
                              (info['account'], info['fid']))
-            store.db.execute("DELETE FROM native_media_info_queue WHERE json_extract(target,'$.relative')=?",
-                             (info['relative'],))
             store.db.execute('DELETE FROM meta WHERE key=?', (info['intent_key'],))
             if on_confirm is not None:
                 on_confirm()
@@ -507,8 +502,6 @@ async def apply(engine, targets, dry_run):
                 # 删干净：不留替换意图/失效登记，重新加入时按全新内容处理。
                 store.db.execute('DELETE FROM share_strms WHERE id=?', (row['id'],))
                 store.db.execute('DELETE FROM share_wash_intents WHERE id=?', (row['id'],))
-                store.db.execute("DELETE FROM native_media_info_queue WHERE json_extract(target,'$.relative')=?",
-                                 (row['strm_path'],))
             entry = _entry(entry, '已确认删除并清除登记（分享来源，不涉及网盘文件）')
             result['share'].append(entry)
         except Exception as exc:

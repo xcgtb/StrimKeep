@@ -14,9 +14,9 @@ KEEP_DAYS = 90
 KEEP_ROWS = 20000
 
 # 已被取代、代码里不再有任何读取方的设置项。留着只会让人以为"改了有效果"：
-# - media_info_extract：早期开关，现由 sync_config.emby_media_info 单一来源控制；
-# - media_info_inject_minutes：早期的"任务完成后再等 N 分钟补一轮"，已改为入库即写 + cron。
-DEAD_KEYS = ('media_info_extract', 'media_info_inject_minutes')
+# - media_info_extract / media_info_inject_minutes：早期提取与补写设置；
+# - media_info_master_enabled：技术媒体信息已由主 Emby 的外部工具处理。
+DEAD_KEYS = ('media_info_extract', 'media_info_inject_minutes', 'media_info_master_enabled')
 
 
 def purge_dead_config(store):

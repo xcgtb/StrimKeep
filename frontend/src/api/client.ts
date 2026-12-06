@@ -1,6 +1,6 @@
 /** 统一 API 客户端：路径前缀、CSRF、JSON 错误、401 回跳都只在这里处理。 */
 export type ApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-export type Api = <T = any>(path: string, method?: ApiMethod, body?: unknown,
+export type Api = <T = unknown>(path: string, method?: ApiMethod, body?: unknown,
                             options?: {timeoutMs?: number; signal?: AbortSignal}) => Promise<T>
 
 export class ApiError extends Error {
@@ -26,9 +26,9 @@ export interface ApiClientOptions {
 export function createApi(options: ApiClientOptions): Api {
   const baseUrl = options.baseUrl ?? '/api/v1'
   const request = options.fetchImpl ?? fetch
-  const pendingReads = new Map<string, Promise<any>>()
+  const pendingReads = new Map<string, Promise<unknown>>()
 
-  const api: Api = async <T = any>(path: string, method: ApiMethod = 'GET', body?: unknown,
+  const api: Api = async <T = unknown>(path: string, method: ApiMethod = 'GET', body?: unknown,
                                    requestOptions: {timeoutMs?: number; signal?: AbortSignal} = {}) => {
     if (method === 'GET' && pendingReads.has(path)) return pendingReads.get(path) as Promise<T>
 
@@ -50,7 +50,7 @@ export function createApi(options: ApiClientOptions): Api {
           },
           body: body === undefined ? undefined : JSON.stringify(body),
         })
-        let data: any
+        let data: unknown
         try {
           data = await response.json()
         } catch {
@@ -58,8 +58,9 @@ export function createApi(options: ApiClientOptions): Api {
         }
         if (!response.ok) {
           if (response.status === 401) options.onUnauthorized?.()
-          throw new ApiError(data?.error?.message || '操作未完成', response.status,
-                             String(data?.error?.code || ''))
+          const error = data as {error?: {message?: string; code?: string}} | null
+          throw new ApiError(error?.error?.message || '操作未完成', response.status,
+                             String(error?.error?.code || ''))
         }
         // A read started before this write may still resolve with the old state.
         if (method !== 'GET') pendingReads.clear()

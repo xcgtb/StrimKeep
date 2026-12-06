@@ -172,12 +172,12 @@ def test_startup_creates_every_table_modules_used_to_create(tmp_path):
     names = {row[0] for row in store.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     expected = {'share_strms', 'share_watchlist', 'share_wash_intents',
                 'channel_state', 'channel_shares', 'channel_posts', 'channel_backfill',
-                'offline_submissions', 'native_media_info_queue',
+                'offline_submissions',
                 'emby_outbox', 'deep_delete_queue', 'strm_changes',
                 'emby_deliveries'}
     missing = expected - names
     assert not missing, '启动时漏建的表：%s' % sorted(missing)
-    assert not ({'output_stats', 'media_info_outputs'} & names), '派生表不该再被建出来'
+    assert not ({'output_stats', 'media_info_outputs', 'native_media_info_queue'} & names), '退场表不该再被建出来'
     assert store.meta('schema_version') == '2', '启动后应把库抬到 schema 版本 2'
     store.close()
 

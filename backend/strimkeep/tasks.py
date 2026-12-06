@@ -75,11 +75,11 @@ class Tasks:
         config.update(sync_metadata_overrides(config, config['metadata_mode']))
         target_id = profile.get('emby_target') or 'main'
         if target_id == 'off':
-            config.update(emby_target='off', notify_emby=False, emby_media_info=False)
+            config.update(emby_target='off', notify_emby=False)
         elif target_id != 'main':
             from .emby_proxy import delivery_target
             target = delivery_target(self.store, target_id)
-            config.update(emby_target=target_id, notify_emby=True, emby_media_info=False,
+            config.update(emby_target=target_id, notify_emby=True,
                           emby_target_binding=target.binding if target else '',
                           emby_target_mount=target.mount if target else '',
                           emby_target_name=target.name if target else '所选 Emby')

@@ -27,30 +27,13 @@ services:
       - ADMIN_USERNAME=admin
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}                                  # 值在 .env
       - STRIMKEEP_METRICS_TOKEN=${STRIMKEEP_METRICS_TOKEN:-}              # 可选：/metrics 口令
-      - STRIMKEEP_EMBY_LIBRARY_DB=${STRIMKEEP_EMBY_LIBRARY_DB:-}          # 可选：写 Emby 媒体信息
-      - STRIMKEEP_EMBY_STRM_MOUNT=${STRIMKEEP_EMBY_STRM_MOUNT:-}          # 可选：同上
       - STRIMKEEP_EMBY_STRM_PATH=${STRIMKEEP_EMBY_STRM_PATH:-/media}      # Emby 容器内的媒体挂载点
     volumes:
       - ./data:/data                 # 数据库、配置、锁文件（备份就备份这个目录）
       - ./strm:/strm                 # 生成的 STRM 文件，Emby 库指到这个目录
-      - ./emby/data:/emby-data        # 可选：写 Emby 媒体信息时才需要，不用就删
     logging:
       driver: json-file
       options:
         max-size: 10m
         max-file: "3"
 
-  # 可选：让 compose 一起管 Emby。你现在是单独跑的，不想管就整段删掉。
-  emby_strimkeep:
-    image: emby/embyserver:latest
-    container_name: emby_strimkeep
-    restart: unless-stopped
-    environment:
-      - TZ=Asia/Shanghai
-      - UID=0
-      - GID=0
-    ports:
-      - "8100:8096"                  # 换成你想要的端口
-    volumes:
-      - ./emby:/config               # Emby 自己的配置
-      - ./strm:${STRIMKEEP_EMBY_STRM_PATH:-/media}  # 与 StrimKeep 共享生成目录

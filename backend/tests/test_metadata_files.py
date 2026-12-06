@@ -148,31 +148,17 @@ def test_existing_sync_backfills_missing_sidecars_without_overwriting(tmp_path):
     asyncio.run(run())
 
 
-def test_unchanged_sync_schedules_missing_media_info(tmp_path):
-    import json
-    import httpx
-    from strimkeep.store import digest
+def test_unchanged_sync_only_backfills_nfo_and_images(tmp_path):
     from test_phase5 import sync_config
     async def run(monkeypatch=None):
         store, cloud, http, engine, _ = setup(tmp_path)
-        store.set_many({'sync_config':{'emby_media_info':True}})
+        store.set_many({'sync_config':{}})
         source = cloud.add_video(name='测试电影 (2024).mkv'); source['sha1'] = 'A' * 40
         first = new_job(store, {**sync_config(),'notify_emby':False}); await engine.run_job(first)
-        second = new_job(store, {**sync_config(),'emby_media_info':True}); await engine.run_job(second)
+        second = new_job(store, {**sync_config()}); await engine.run_job(second)
         row = store.db.execute('SELECT plan FROM organize_items WHERE job_id=?',(second,)).fetchone()
-        assert json.loads(row['plan'])['output_changed'] is True
-        targets = engine.emby.targets(second)
-        assert targets
-        engine.emby.connection=lambda: ('http://emby','test-key')
-        conn=digest('http://emby|test-key')
-        store.db.execute('INSERT INTO emby_deliveries(job_id,state,payload,next_due,deadline) VALUES(?,?,?,?,?)',
-            (second,'checking',json.dumps({'connection':conn,'targets':targets}),0,100))
-        async def items(_params,_headers,_url):
-            return [{'Id':'item1','Path':'/strimkeep/'+targets[0]['relative']}]
-        engine.emby.items=items
-        result=await engine.emby.verify(second)
-        assert result['confirmed']==1
-        assert store.db.execute('SELECT state FROM native_media_info_queue WHERE job_id=?',(second,)).fetchone()['state']=='queued'
+        assert json.loads(row['plan']).get('output_changed') is not True
+        assert not engine.emby.targets(second)
         assert not cloud.writes
         await http.aclose();store.close()
     asyncio.run(run())
@@ -205,20 +191,16 @@ def test_sync_prefers_cloud_nfo_to_generated_and_source_mode_never_identifies(tm
     asyncio.run(run())
 
 
-def test_sync_technical_media_does_not_depend_on_emby_or_replace_scraped_files(tmp_path):
+def test_sync_technical_media_mode_is_no_longer_generated(tmp_path):
+    """旧技术媒体信息模式已退场；STRM 照常生成，不再写 sidecar，也不依赖 Emby。"""
     async def run():
         calls = []
-
         async def probe(url, headers):
             calls.append(url)
-            if len(calls) == 1:
-                raise CloudError('模拟探测失败', 'PROBE_INCOMPLETE', 422)
-            return {**MEDIA, 'probe_revision': PROBE_REVISION}
-
+            raise AssertionError('technical mode must not probe media info')
         store, cloud, http, engine, requests = setup(tmp_path, probe)
         store.set_many({'sync_config': {'generate_nfo': True, 'generate_images': True,
-                                       'metadata_extensions': ['.nfo', '.jpg'],
-                                       'emby_media_info': True, 'notify_emby': True}})
+                                       'metadata_extensions': ['.nfo', '.jpg'], 'notify_emby': True}})
         cloud.nodes['100']['name'] = '外部刮削'
         cloud.add_video(name='样片.mp4')['sha1'] = 'A' * 40
         cloud.add_video('1001', '样片.nfo')
@@ -228,40 +210,22 @@ def test_sync_technical_media_does_not_depend_on_emby_or_replace_scraped_files(t
         nfo, poster = folder / '样片.nfo', folder / 'poster.jpg'
         nfo.write_bytes(b'local nfo')
         poster.write_bytes(b'local poster')
-        profile = {'id': 'manual', 'name': '外部刮削', 'source_cid': '100',
-                   'mode': 'incremental', 'metadata_mode': 'technical'}
-        config = engine.tasks.sync_profile_config(profile)
+        config = {'id': 'manual', 'name': '外部刮削', 'source_cid': '100',
+                  'mode': 'incremental', 'metadata_mode': 'technical', 'notify_emby': True}
+        config = engine.tasks.sync_profile_config(config)
         target = folder / '样片.strm'
         sidecar = folder / '样片-media-info.json'
-
-        async def sync():
-            job = new_job(store, config)
-            await engine.run_job(job)
-            return engine.job(job)
-
-        first = await sync()
-        assert first['state'] == 'partial' and target.is_file() and not sidecar.exists()
-        assert json.loads(first['config'])['sync_technical_stats']['failed'] == 1
-        second = await sync()
-        assert second['state'] == 'completed'
-        data = json.loads(sidecar.read_text(encoding='utf-8'))
-        assert data['source'] == 'ffprobe'
-        assert data['netdisk_source'] == {'file_id': '1000', 'sha1': 'A' * 40, 'size': 1000}
-        assert [(stream['Type'], stream['Codec']) for stream in data['streams']] == [
-            ('Video', 'hevc'), ('Audio', 'eac3')]
-        third = await sync()
-        assert json.loads(third['config'])['sync_technical_stats']['reused'] == 1
-        assert len(calls) == 2
-        cloud.nodes['1000']['sha1'] = 'B' * 40
-        fourth = await sync()
-        assert json.loads(fourth['config'])['sync_technical_stats']['written'] == 1
-        assert json.loads(sidecar.read_text(encoding='utf-8'))['netdisk_source']['sha1'] == 'B' * 40
-        assert len(calls) == 3
+        job = new_job(store, config)
+        await engine.run_job(job)
+        row = engine.job(job)
+        assert row['state'] in ('completed', 'partial')
+        assert target.is_file() and not sidecar.exists()
+        assert 'sync_technical_stats' not in json.loads(row['config'])
         assert nfo.read_bytes() == b'local nfo' and poster.read_bytes() == b'local poster'
-        assert not requests and not cloud.writes
+        assert target.read_bytes().startswith(b'http')
+        assert not calls and not cloud.writes
         await http.aclose()
         store.close()
-
     asyncio.run(run())
 
 

@@ -9,6 +9,7 @@ import {inventoryCardStatus, STATUS_LEGEND} from './inventoryStatus'
 import {actionKey, bulkConflictKeys, selectionConflict} from './governanceSelection'
 import {librarySeasonStatus, ordinaryEpisodes} from './inventorySeason'
 import InventoryOrphans from './InventoryOrphans.vue'
+import GovernancePlanDialog from './GovernancePlanDialog.vue'
 
 const props = defineProps<{api:(path:string,method?:string,body?:unknown)=>Promise<any>}>()
 const router = useRouter()
