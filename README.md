@@ -82,25 +82,21 @@ docker compose up -d
 
 > 想固定版本：把 `:latest` 改成 `:3.0.2`（可用 tag 见 Releases）。
 
-### 要 Emby 一起装？
+### 接入现有主 Emby（推荐）
 
-把下面这段追加到 `docker-compose.yml` 末尾，`docker compose up -d` 即可：
+本项目只负责生成 STRM，不再内置第二个 Emby，也不写 Emby 的 `library.db` 或媒体信息 sidecar。让主 Emby 容器只读挂载 StrimKeep 的输出目录：
 
 ```yaml
-  emby_strimkeep:
+  emby:
     image: emby/embyserver:latest
-    container_name: emby_strimkeep
-    environment:
-      - TZ=Asia/Shanghai
-      - UID=0
-      - GID=0
-    ports:
-      - "8096:8096"                      # Emby 网页端口，按需改
     volumes:
-      - /vol1/1000/strimkeep/emby:/config
-      - /vol1/1000/strimkeep/strm:/media # 必须和上面的 /strm 挂同一份
-    restart: unless-stopped
+      - /path/to/emby/config:/config
+      - /vol1/1000/strimkeep/strm/媒体库:/strimkeep/媒体库
+      - /vol1/1000/strimkeep/strm/分享影视库:/strimkeep/分享影视库
 ```
+
+然后在主 Emby 的对应媒体库中加入 `/strimkeep/媒体库/...`、`/strimkeep/分享影视库/...` 路径；在 StrimKeep 的「系统设置 → Emby 与播放」中把服务器地址设为 `http://主Emby:8096`，并把 Emby 侧 STRM 根填写为 `/strimkeep`。入库、刷新和播放都走主 Emby，项目侧只需保留 STRM 与 NFO/海报/字幕。
+
 
 ### 升级 / 备份
 
