@@ -812,17 +812,22 @@ html.dark .app-sidebar nav button{color:var(--muted)}
   --el-border-color: var(--line); --el-border-color-light: #e2e2e5; --focus-ring: rgb(38 93 183 / 26%);
 }
 html.dark {
-  --app-bg: #111114; --surface: #1c1c20; --surface-soft: #2a2a30;
-  --text: #f5f5f7; --muted: #b6b6c1; --line: #38383e; --accent: #a5c8ff;
+  --app-bg: #1d2736; --surface: #253246; --surface-soft: #303f54;
+  --text: #f2f5fb; --muted: #becbdf; --line: #41526a; --accent: #b0d0ff;
+  --art-ambient-opacity: .49;
   --panel-shadow: 0 4px 17px rgb(0 0 0 / 14%);
   --el-color-primary: var(--accent); --el-color-primary-light-3: #88a9e1; --el-color-primary-light-5: #657eaa;
-  --el-color-primary-light-7: #445473; --el-color-primary-light-8: #354158; --el-color-primary-light-9: #293348;
-  --el-color-primary-dark-2: #bed7ff; --el-text-color-regular: #d5d5dc;
+  --el-color-primary-light-7: #4a607f; --el-color-primary-light-8: #405470; --el-color-primary-light-9: #354760;
+  --el-color-primary-dark-2: #c4ddff; --el-text-color-regular: #d6e1f1;
   --el-bg-color: var(--surface); --el-bg-color-overlay: var(--surface); --el-fill-color-blank: var(--surface);
   --el-fill-color-light: var(--surface-soft); --el-text-color-primary: var(--text); --el-text-color-secondary: var(--muted);
   --el-border-color: var(--line); --el-border-color-light: var(--line); --focus-ring: rgb(165 200 255 / 30%);
 }
-.el-button--primary:not(.is-plain, .is-text, .is-link) {
+html.dark .app-shell:not(.has-wallpaper) {
+  background: radial-gradient(ellipse at 82% 0%, #34455f, transparent 56%) fixed;
+}
+.el-button--primary:not(.is-plain, .is-text, .is-link),
+html.dark .el-button--primary:not(.is-plain, .is-text, .is-link) {
   --el-button-bg-color: var(--accent); --el-button-border-color: var(--accent);
   --el-button-hover-bg-color: var(--el-color-primary-dark-2); --el-button-hover-border-color: var(--el-color-primary-dark-2);
 }

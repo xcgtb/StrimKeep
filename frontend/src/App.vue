@@ -75,7 +75,7 @@ const matcher=window.matchMedia('(prefers-color-scheme: dark)')
 // 只有本机没有记录（首次进入）才跟随服务端；之后每次切换都会立刻回写，跨设备仍会收敛。
 let storedAppearance=''
 try{storedAppearance=localStorage.getItem('strimkeep-appearance')||''}catch{}
-function paintTheme(theme:string){dark.value=theme==='dark'||(theme==='system'&&matcher.matches);document.documentElement.classList.toggle('dark',dark.value);document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark.value?'#1c1c20':'#ffffff')}
+function paintTheme(theme:string){dark.value=theme==='dark'||(theme==='system'&&matcher.matches);document.documentElement.classList.toggle('dark',dark.value);document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark.value?'#253246':'#ffffff')}
 function applyAppearance(value:any){appearance.value={...appearance.value,...value};paintTheme(appearance.value.theme);document.documentElement.style.setProperty('--app-wallpaper',appearance.value.background_url?`url(${JSON.stringify(appearance.value.background_url)})`:'none');document.documentElement.style.setProperty('--wallpaper-opacity',String(appearance.value.background_opacity??.12));try{localStorage.setItem('strimkeep-appearance',JSON.stringify(appearance.value))}catch{}}
 try{applyAppearance(JSON.parse(storedAppearance||'{}'))}catch{}
 function systemTheme(){if(appearance.value.theme==='system')applyAppearance(appearance.value)}
@@ -90,7 +90,7 @@ watch(title,value=>{document.title=value+' · StrimKeep'},{immediate:true})
 const reloadOrder=()=>{try{savedOrder.value=JSON.parse(localStorage.getItem(ORDER_KEY)||'{}')||{}}catch{}}
 window.addEventListener('sk-sidebar-order',reloadOrder)
 onUnmounted(()=>window.removeEventListener('sk-sidebar-order',reloadOrder))
-watch([dark,mobile],()=>{document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark.value?'#1c1c20':'#ffffff');document.body.classList.toggle('menu-open',mobile.value)})
+watch(mobile, isOpen=>document.body.classList.toggle('menu-open',isOpen))
 function closeMenu(event:KeyboardEvent){if(event.key==='Escape')mobile.value=false}
 window.addEventListener('keydown',closeMenu)
 onUnmounted(()=>{window.removeEventListener('keydown',closeMenu);document.body.classList.remove('menu-open')})
