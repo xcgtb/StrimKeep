@@ -18,6 +18,7 @@ from pathlib import Path
 import httpx
 
 from .cloud115 import CloudError, fatal
+from .recognition_scorer import RecognitionScorer
 from .tmdb_client import (TmdbClient, cache_key as _tmdb_cache_key,
                           missing_error as _tmdb_missing_error)
 from .playaddr import identity_of, play115_url, play_url
@@ -123,6 +124,7 @@ class Organizer:
         # 每集都等一次超时/404 会把整批整理拖慢；记住一段时间内直接判缺失。
         self._tmdb_missing = {}
         self._tmdb_client = TmdbClient(store, count=_count_tmdb)
+        self.recognition_scorer = RecognitionScorer(self)
         self.notice_tasks = set()
         self.notice_keys = set()
         self.show_notices = {}
@@ -1152,93 +1154,18 @@ class Organizer:
             self.tmdb, kind, query, year, attempts, variant, language)
 
     async def year_ok(self, kind, candidate, hint):
-        """年份证据：电影看上映年；剧集允许首播年 / 本季年份 / 该集播出年（对齐 ）。
-
-        返回 evidence='unknown' 表示 TMDB 没有可用日期：这是「无从核实」，
-        不是「年份不符」，调用方不能拿它当反证把候选扔掉。
-        """
-        year = str(hint.get('year') or '')
-        if not year:
-            return True, 'no_year'
-        first = str(candidate.get('first_air_date') or candidate.get('release_date') or '')[:4]
-        if first and first == year:
-            return True, 'first_air'
-        known = bool(first)
-        if kind != 'tv':
-            return False, 'mismatch' if known else 'unknown'
-        season, episode = int(hint.get('season') or 0), int(hint.get('episode') or 0)
-        try:
-            details = candidate if candidate.get('seasons') is not None else await self.tmdb('tv/%s' % candidate['id'])
-        except CloudError as exc:
-            if self.tmdb_missing_error(exc):
-                # 详情都取不到：这个候选本身不可用，换下一个，不能让整条识别中断。
-                return False, 'detail_not_found'
-            raise
-        for item in details.get('seasons') or []:
-            air = str(item.get('air_date') or '')[:4]
-            if air:
-                known = True
-            if int(item.get('season_number') or -1) == season and air == year:
-                return True, 'season'
-        if season and episode:
-            try:
-                data = await self.tmdb('tv/%s/season/%s/episode/%s' % (candidate['id'], season, episode))
-            except CloudError as exc:
-                if self.tmdb_missing_error(exc):
-                    # 候选剧集没有这一集，只能排除此候选，不能当成 TMDB 服务故障。
-                    return False, 'episode_not_found'
-                raise
-            except Exception:
-                data = {}
-            air = str(data.get('air_date') or '')[:4]
-            if air:
-                known = True
-            if air == year:
-                return True, 'episode'
-        return False, 'mismatch' if known else 'unknown'
+        """Compatibility entry point; scoring rules live in RecognitionScorer."""
+        scorer = getattr(self, 'recognition_scorer', None)
+        if scorer is None:
+            scorer = self.recognition_scorer = RecognitionScorer(self)
+        return await scorer.year_ok(kind, candidate, hint)
 
     async def pick(self, kind, hint, results, attempts):
-        """挑最高分：标题分 + 年份证据 + 中文优先，不要求唯一。
-
-        电影先走精确匹配（同年同名的唯一解最省事），多候选时才退回评分；
-        剧集直接评分：给了年份就必须有「首播年/季年份/该集播出年」证据，
-        没有任何证据的候选一律不选——宁可转未识别，也不按标题猜。
-        """
-        if kind != 'tv':
-            try:
-                return choose_match(hint, results)
-            except NeedsReview:
-                best = pick_best(hint, results)
-                return best['id'] if best else None
-        threshold = match_threshold(hint)
-        scored = scored_candidates(hint, results)
-        pool = [(score, row) for score, row in scored if score >= threshold][:8]
-        if not pool:
-            attempts.append({'endpoint': 'pick', 'variant': 'score_below_threshold',
-                             'threshold': threshold,
-                             'top': ' | '.join('%s(%s):%0.2f' % (
-                                 row.get('name') or row.get('title') or '',
-                                 (row.get('first_air_date') or row.get('release_date') or '')[:4],
-                                 score) for score, row in scored[:3])})
-            return None
-        # 给了年份但「首播年/季年份/集播出年」都不符或无据可查时直接拒绝，不按标题硬选。
-        want_year = bool(str(hint.get('year') or ''))
-        ranked = []
-        for score, candidate in pool:
-            ok, evidence = await self.year_ok(kind, candidate, hint)
-            attempts.append({'endpoint': 'tv/%s' % candidate.get('id'), 'variant': 'year_evidence',
-                             'title': candidate.get('name') or candidate.get('title'),
-                             'year': hint.get('year'), 'evidence': evidence,
-                             'score': round(score, 3)})
-            if want_year and not ok:
-                continue
-            rank = round(score * 100 + (65 if ok else 0) + float(candidate.get('popularity') or 0), 2)
-            ranked.append((rank, 1 if has_cjk(candidate.get('name') or candidate.get('title')) else 0,
-                           candidate))
-        if not ranked:
-            return None
-        ranked.sort(key=lambda item: item[:2], reverse=True)
-        return ranked[0][2]['id']
+        """Compatibility entry point; candidate ranking lives in RecognitionScorer."""
+        scorer = getattr(self, 'recognition_scorer', None)
+        if scorer is None:
+            scorer = self.recognition_scorer = RecognitionScorer(self)
+        return await scorer.pick(kind, hint, results, attempts)
 
     async def identify(self, hint):
         require_work_identity(hint)
