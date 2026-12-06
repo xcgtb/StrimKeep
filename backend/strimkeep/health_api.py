@@ -16,9 +16,23 @@ from fastapi import Depends, HTTPException
 OK, WARN, ERROR = 'ok', 'warn', 'error'
 
 
+IMPACT = {
+    'database': '数据库不可用时，任务、库存和设置都无法读写。',
+    'worker': '网页仍可查看，但自动整理、同步、频道检查、库存治理和通知会暂停。',
+    'commands': '手动任务可能排队更久；已入队的任务不会丢失。',
+    'disk_data': '数据目录空间不足会阻止任务继续写入。',
+    'disk_strm': 'STRM 目录不足会阻止新的播放文件发布，已有 STRM 不受影响。',
+    'tmdb': '新文件识别和季集核对会暂停；已有 STRM 与播放不受影响。',
+    'cloud115': '转存、离线、整理和取链会暂停；已有 STRM 仍可由 Emby 读取。',
+    'emby': '整理与 STRM 生成可继续，入库核对和媒体库刷新会延后。',
+    'backup': '自动升级备份不新鲜时，恢复点可能较旧。',
+}
+
+
 def _check(key, title, status, message, detail='', action=''):
     return {'key': key, 'title': title, 'status': status,
-            'message': message, 'detail': detail, 'action': action}
+            'message': message, 'detail': detail, 'action': action,
+            'impact': IMPACT.get(key, '')}
 
 
 def _human_size(value):

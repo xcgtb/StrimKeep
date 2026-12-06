@@ -6,7 +6,7 @@ import {useVisiblePolling} from './pageActivity'
 const props=defineProps<{api:(path:string,method?:string,body?:unknown)=>Promise<any>}>()
 const emit=defineEmits<{navigate:[page:string]}>()
 type CheckStatus = 'ok'|'warn'|'error'
-type HealthCheck = {key:string;title:string;status:CheckStatus;message:string;detail:string;action:string}
+type HealthCheck = {key:string;title:string;status:CheckStatus;message:string;detail:string;action:string;impact?:string}
 type HealthSnapshot = {overall:CheckStatus;generated_at:number;checks:HealthCheck[]}
 const data=ref<HealthSnapshot|null>(null),loading=ref(false),error=ref('')
 async function load(){if(loading.value)return;loading.value=true;error.value='';try{data.value=await props.api('/system/health')}catch(e){error.value=(e as Error).message}finally{loading.value=false}}
@@ -63,6 +63,7 @@ function focusCheck(key:string){
         <strong>{{check.title}}</strong>
         <p>{{check.message}}</p>
         <small v-if="check.detail">{{check.detail}}</small>
+        <small v-if="check.impact" class="health-impact">影响：{{check.impact}}</small>
       </div>
       <el-button v-if="check.action" link type="primary" :aria-label="'处理'+check.title"
         @click="emit('navigate',check.action)">去处理</el-button>
@@ -105,6 +106,7 @@ function focusCheck(key:string){
 .health-copy strong,.health-details summary{font-size:14px}
 .health-copy p{margin:3px 0 0;font-size:13px;overflow-wrap:anywhere}
 .health-copy small{display:block;margin-top:3px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.health-copy .health-impact{color:var(--el-text-color-regular)}
 .health-details{border-top:1px solid var(--line)}
 .health-details summary{list-style:none;cursor:pointer;padding:13px 0}
 .health-details summary::-webkit-details-marker{display:none}
