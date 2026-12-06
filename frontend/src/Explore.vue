@@ -206,6 +206,7 @@ const visibleResources = computed(() => resourceItems.value.filter(item =>
   resourceFilter.value === 'all' || (resourceFilter.value === 'share') === (item.link_type === 'share')))
 
 import type {Subscription, SubscriptionSettings, ResourceCandidate} from './api/types'
+import SubscriptionEditorForm from './SubscriptionEditorForm.vue'
 import {defaultSubscriptionSettings, subscriptionEndpoint, subscriptionSettingsFor as settingsFor,
   subscriptionStateLabel as subscriptionLabel, subscriptionSeasonLabel as seasonLabel} from './api/subscriptions'
 
@@ -650,38 +651,9 @@ onUnmounted(() => {
 <el-dialog v-model="subscriptionDialog" class="discovery-dialog" width="min(660px, 96vw)"
   :title="subscriptionEditor?.title || '追更订阅'">
   <el-alert v-if="subscriptionError" :title="subscriptionError" type="error" :closable="false" show-icon/>
-  <el-form v-if="subscriptionEditor" v-loading="subscriptionBusy" label-position="top" class="subscription-editor">
-    <el-form-item v-if="subscriptionEditor.kind==='tv'" label="订阅季">
-      <el-select v-if="!subscriptionEditor.edit" v-model="subscriptionSeason" placeholder="选择季" @change="loadSeasonSettings">
-        <el-option v-for="season in subscriptionEditor.seasons" :key="season.number" :value="season.number"
-          :label="`${seasonLabel(season.number)} · ${season.name || '第 ' + season.number + ' 季'}`"/>
-      </el-select>
-      <span v-else>{{ seasonLabel(subscriptionSeason || 1) }}</span>
-    </el-form-item>
-    <el-form-item label="115 分享入库方式">
-      <el-radio-group v-model="subscriptionSettings.share_action">
-        <el-radio value="share">生成分享 STRM</el-radio>
-        <el-radio value="transfer">转存到 115</el-radio>
-      </el-radio-group>
-      <p class="hint">磁力和 ED2K 使用资源入库中已配置的离线目录。</p>
-    </el-form-item>
-    <el-form-item v-if="subscriptionEditor.kind==='tv'">
-      <el-checkbox v-model="subscriptionSettings.backfill">补齐已有集数之前的缺集</el-checkbox>
-    </el-form-item>
-    <el-form-item label="资源策略">
-      <el-checkbox v-model="subscriptionSettings.auto_switch">已确认失效时尝试其他来源</el-checkbox>
-      <el-select v-model="subscriptionSettings.minimum_resolution" aria-label="最低分辨率">
-        <el-option :value="0" label="不限分辨率" />
-        <el-option v-for="quality in [720,1080,2160]" :key="quality" :value="quality" :label="quality+'p 或更高'" />
-      </el-select>
-      <el-select v-model="subscriptionSettings.preferred_sources" multiple filterable allow-create default-first-option
-        aria-label="优先来源" placeholder="按顺序填写站点或频道名称" />
-    </el-form-item>
-    <div class="subscription-actions">
-      <el-button @click="showSubscriptions">订阅列表</el-button>
-      <el-button type="primary" :disabled="subscriptionEditor.kind==='tv' && !subscriptionSeason" :loading="subscriptionBusy" @click="saveSubscription">保存订阅</el-button>
-    </div>
-  </el-form>
+  <SubscriptionEditorForm v-if="subscriptionEditor" v-model:settings="subscriptionSettings"
+    v-model:season="subscriptionSeason" :editor="subscriptionEditor" :busy="subscriptionBusy"
+    @season-change="loadSeasonSettings" @save="saveSubscription" @show-list="showSubscriptions"/>
   <div v-else v-loading="subscriptionBusy" class="subscription-list">
     <div class="subscription-actions"><el-button :icon="Refresh" :disabled="subscriptionBusy" @click="doSubscription(refreshSubscriptions)">刷新</el-button></div>
     <el-empty v-if="!subscriptions.length && !subscriptionBusy" description="从电影或剧集卡片添加订阅"/>
