@@ -5,9 +5,20 @@ import pytest
 from fastapi.testclient import TestClient
 
 from strimkeep.main import create_app
-from strimkeep.resource_discovery import merge_results, resource_items, validate_base
+from strimkeep.resource_discovery import merge_results, relevant_items, resource_items, validate_base
 from strimkeep.store import Store
 from test_app import FakeCloud
+
+
+def test_relevant_items_drops_cross_title_noise():
+    items = [
+        {'title': '🎬 奥德赛 (2026) 2160p', 'remark': ''},
+        {'title': '🎬 街头霸王 (2026) 1080p', 'remark': '格斗游戏改编'},
+        {'title': 'The Odyssey 2026 REMUX', 'remark': ''},
+    ]
+    assert [item['title'] for item in relevant_items(items, '奥德赛')] == [
+        '🎬 奥德赛 (2026) 2160p']
+    assert len(relevant_items(items, 'The Odyssey')) == 1
 
 
 def test_search_normalizes_links_and_keeps_their_origins():
@@ -49,7 +60,7 @@ def test_aggregation_and_legacy_token_removal(tmp_path, monkeypatch):
         if request.url.host == 'broken.example':
             return httpx.Response(302, headers={'Location': 'https://elsewhere.example'})
         return httpx.Response(200, json={'code': 0, 'data': {'total': 2, 'merged_by_type': {
-            '115': [{'url': 'https://115.com/s/example', 'password': 'abcd', 'note': '4K 版本'}],
+            '115': [{'url': 'https://115.com/s/example', 'password': 'abcd', 'note': '示例片名 4K 版本'}],
             'magnet': [{'url': 'magnet:?xt=urn:btih:' + 'a' * 40}],
         }}})
 

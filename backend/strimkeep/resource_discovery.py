@@ -13,6 +13,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .channel_monitor import normalize_channel
+from .media import normal_title
 from .resource_inbox import candidates
 from .telegram_session import SessionError
 from .transfer import shares
@@ -130,6 +131,29 @@ def resource_items(text, title, source, *, kind=None, published_at=''):
     return out[:20]
 
 
+def relevant_items(items, title):
+    """Drop obvious cross-title noise returned by fuzzy site/channel searches.
+
+    TTD is excluded by its caller because its result is already resolved by TMDB
+    ID.  For PanSou/Prowlarr/Telegram, the title or message must contain the
+    normalized query (or a meaningful query token); otherwise a search for
+    "奥德赛" would surface unrelated channel posts such as "街头霸王".
+    """
+    query = normal_title(title)
+    if not query:
+        return items
+    tokens = [normal_title(part) for part in re.split(r'[\s:：·\-—_/]+', title)
+              if len(normal_title(part)) >= 3 and normal_title(part) not in
+              ('the', 'and', 'for', 'with')]
+    kept = []
+    for item in items:
+        haystack = normal_title(' '.join(str(item.get(key) or '') for key in
+                                         ('title', 'remark')))
+        if query in haystack or any(token in haystack for token in tokens):
+            kept.append(item)
+    return kept
+
+
 async def read_response(http, method, url, *, timeout=SEARCH_TIMEOUT, **kwargs):
     async with http.stream(method, url, **kwargs,
                            timeout=timeout, follow_redirects=False) as response:
@@ -170,7 +194,7 @@ async def search_pansou(http, site, title):
             label = str(entry.get('note') or title)
             items.extend(resource_items(text, label, site.name, kind=kind,
                                         published_at=str(entry.get('datetime') or '')))
-    return items
+    return relevant_items(items, title)
 
 
 async def search_prowlarr(http, site, title, year=''):
@@ -208,7 +232,7 @@ async def search_prowlarr(http, site, title, year=''):
         items.extend(resource_items(
             link, label, site.name, kind='magnet',
             published_at=str(release.get('publishDate') or release.get('publish_date') or '')))
-    return items
+    return relevant_items(items, title)
 
 
 def _ttd_text(item, *keys):
@@ -372,7 +396,7 @@ async def search_channel(telegram, channel, source, title):
         # Some channel posts only have an inline button or an embedded text link.
         content = '\n'.join([text, *message['links']])
         items.extend(resource_items(content, label, source, published_at=message['published_at']))
-    return items
+    return relevant_items(items, title)
 
 
 async def search_source(name, search):
