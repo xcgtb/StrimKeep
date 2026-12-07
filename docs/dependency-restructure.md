@@ -29,12 +29,12 @@
 - `guarded_managed_delete*` 现在住在 `deep_delete.py`，却被 adapter 调用——方向反了。
 - 修法：把 `guarded_managed_delete` / `guarded_managed_delete_many` 从 `deep_delete.py` 下移到 `inventory_delete_adapter.py`（它们本就是「带核验的删除」原语）；`deep_delete.py` 只保留队列/批次/预演编排，并 import adapter。`cleanup_empty_work`（删空 TMDB 目录）留在 adapter。这样依赖单向：`deep_delete → inventory_delete_adapter`。
 
-## 4. Protocol 边界（功能衔接）
+## 4. Protocol 边界（功能衔接）— ✅ 已完成
 
-`ports.py` 已定义 `CloudDrive` / `MediaServer` / `Notifier`，但业务层 28 处直接 import `cloud115`。
+`ports.py` 已定义 `CloudDrive` / `MediaServer` / `Notifier`。业务层原来 28 处直接 import `cloud115`（绝大多数是 `CloudError`/`fatal`/`FATAL_CODES` 错误符号，`Cloud115` 类本身只在组合根 main/worker 实例化）。
 
-- 第一步（不碰 115 协议本身）：业务层函数签名从 `cloud115: Cloud115` 改成 `cloud: CloudDrive`，调用点 `app.state.cloud` 已经是 `Cloud115` 实例，天然满足 Protocol。
-- 验收：`grep -rn "from .cloud115 import" strimkeep/` 只出现在 `cloud115` 自身、adapter 层和装配层（main/worker），不出现于 organizer/sync/share 业务层。
+- 处理：抽取 `adapters/cloud_errors.py`（`CloudError`/`fatal`/`FATAL_CODES`/`playback_request`/`unescape_115_charref`），`cloud115.py` 改为 re-export，业务层只依赖 `cloud_errors`，不再 import 具体 `cloud115`。
+- 结果：业务层（app/api/workers）与 115 具体实现解耦；`Cloud115` 类仍只在组合根实例化。
 
 ## 5. 目录分层目标（分阶段迁移，每步全量测试）
 
