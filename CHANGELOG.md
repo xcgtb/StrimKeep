@@ -2,6 +2,10 @@
 
 每个版本的完整说明在 [`docs/releases/`](docs/releases/)。GitHub Release 使用同一份内容。
 
+## 3.7.14
+
+- 移除系统设置顶部的重复“设置索引”。进入系统设置后直接看到现有标签页和设置内容，不再多一层入口列表。
+
 ## 3.7.13
 
 - 恢复 TTD 直连来源，支持 TgtoDrive `/api/media/resources/search` 和 `copy-link`。

@@ -2,7 +2,6 @@
 import {saveTransferChanges} from './transferConfig'
 import PageHeader from './PageHeader.vue'
 import SettingCard from './SettingCard.vue'
-import SettingsIndex from './SettingsIndex.vue'
 import {computed,onMounted,ref,watch} from 'vue'
 import {ElMessage} from 'element-plus'
 import {useRoute} from 'vue-router'
@@ -154,7 +153,7 @@ onMounted(()=>{if(tab.value==='resource')void loadResource();run(async()=>{
  void loadApiToken();void loadAutoBackups()
  });void loadTransferBot();void loadBotCommands()})
 </script>
-<template><PageHeader title="系统设置"/><SettingsIndex/><el-alert v-if="error" :title="error" type="error"/><el-tabs v-model="tab" class="settings-tabs workspace-tabs"><el-tab-pane label="服务连接" name="services"/><el-tab-pane label="资源来源" name="resource"/><el-tab-pane label="Telegram 通知" name="telegram"/><el-tab-pane label="网络代理" name="network"/><el-tab-pane label="API 与备份" name="system"/><el-tab-pane label="外观" name="appearance"/><el-tab-pane label="侧边栏" name="sidebar"/></el-tabs>
+<template><PageHeader title="系统设置"/><el-alert v-if="error" :title="error" type="error"/><el-tabs v-model="tab" class="settings-tabs workspace-tabs"><el-tab-pane label="服务连接" name="services"/><el-tab-pane label="资源来源" name="resource"/><el-tab-pane label="Telegram 通知" name="telegram"/><el-tab-pane label="网络代理" name="network"/><el-tab-pane label="API 与备份" name="system"/><el-tab-pane label="外观" name="appearance"/><el-tab-pane label="侧边栏" name="sidebar"/></el-tabs>
 <template v-if="tab==='services'"><section class="panel settings-panel"><div class="section-head"><h2>TMDB</h2><RouterLink :to="{name:'health'}">检查服务与挂载 →</RouterLink></div><el-form label-position="top" :disabled="busy"><el-form-item label="TMDB API Key"><el-input v-model="connections.tmdb_key" type="password" autocomplete="new-password" show-password :placeholder="mask.tmdb_key_configured?'已保存，留空保留原值':'填写 API Key'"/></el-form-item></el-form><el-button :loading="busy" @click="check('tmdb')">检查连接</el-button><span class="hint">{{checks.tmdb}}</span></section><section class="panel settings-panel"><h2>115 请求节奏</h2><el-form label-position="top" :disabled="busy"><el-form-item label="读接口最小间隔（毫秒）"><el-input-number v-model="throttle.read_ms" :min="0" :max="5000" :step="50"/></el-form-item><el-form-item label="写接口最小间隔（移动/重命名/删除，毫秒）"><el-input-number v-model="throttle.write_ms" :min="0" :max="15000" :step="500"/></el-form-item></el-form><p class="hint">后台请求按设置的读写间隔执行；115 返回限流时会自动放慢并冷却。批量整理不再按固定写入次数额外暂停。</p><el-button :loading="busy" @click="saveThrottle">保存请求节奏</el-button></section><div class="save-bar"><el-button type="primary" :loading="busy" @click="saveConnections">保存服务连接</el-button></div></template>
 <section v-if="tab==='resource'" class="panel settings-panel">
   <h2>资源来源</h2>
