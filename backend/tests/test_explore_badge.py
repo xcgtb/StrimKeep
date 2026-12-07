@@ -14,6 +14,11 @@ def test_catalog_endpoint_normalizes_ttd_rankings(tmp_path, monkeypatch):
     app = create_app(tmp_path / 'data', tmp_path / 'strm', MemoryCloud)
 
     def handler(request):
+        if request.url.path.endswith('/Items') and request.url.host == 'emby.local':
+            return httpx.Response(200, json={
+                'Items': [{'Id': 'M1', 'ProviderIds': {'Tmdb': '12345'}}],
+                'TotalRecordCount': 1,
+            })
         assert request.url.path.endswith('/api/media/rankings/douban')
         assert request.headers['authorization'] == 'Bearer ttd-token'
         return httpx.Response(200, json={'success': True, 'data': {
@@ -34,14 +39,14 @@ def test_catalog_endpoint_normalizes_ttd_rankings(tmp_path, monkeypatch):
             'sites': [{'kind': 'ttd', 'name': 'TTD', 'base_url': 'https://ttd.local',
                        'api_key': 'ttd-token', 'enabled': True}],
             'telegram_channels': [],
-        }})
+        }, 'emby_url': 'http://emby.local', 'emby_key': 'e'})
         app.state.http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
         data = client.get('/api/v1/explore/catalog',
                           params={'source': 'douban', 'kind': 'movie'}).json()
         assert data['items'] == [{
             'id': 12345, 'kind': 'movie', 'title': '目录条目',
             'poster': 'https://image.example/p.jpg', 'rating': 8.6,
-            'year': '2026', 'badge': '可订阅', 'ratio': None,
+            'year': '2026', 'badge': '已入库', 'ratio': None,
             'source': 'douban', 'source_label': '豆瓣',
         }]
 

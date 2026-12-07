@@ -523,5 +523,34 @@ def install_explore(app, store, admin):
                 'source_label': data.get('provider_label') or source,
             })
         has_more = len(raw_items) >= 20
+        # External catalog rows carry TMDB ids, so reuse the same Emby truth as
+        # the TMDB grid instead of showing a misleading "可订阅" badge.
+        emby_idx, emby_complete = await emby_tmdb_index()
+        org_idx = organized_totals()
+        tv_sids = [(item['id'], emby_idx.get(('tv', item['id'])))
+                   for item in items if item['kind'] == 'tv']
+        tv_sids = [(tid, sid) for tid, sid in tv_sids if isinstance(sid, str) and sid]
+        counts = await asyncio.gather(*(series_episode_count(sid) for _, sid in tv_sids))
+        tv_counts = {tid: count for (tid, _), count in zip(tv_sids, counts)}
+        for item in items:
+            tid, item_kind = item['id'], item['kind']
+            in_emby = (item_kind, tid) in emby_idx
+            if not in_emby:
+                item['badge'] = '未入库' if item_kind in emby_complete else '状态未知'
+            elif item_kind == 'movie':
+                item['badge'] = '已入库'
+            else:
+                count = tv_counts.get(tid) or (org_idx.get(tid) or {}).get('count') or 0
+                total = (org_idx.get(tid) or {}).get('total') or 0
+                if total and count >= total:
+                    item['badge'] = '已完整'
+                    item['ratio'] = ('%d/%d' % (count, total)) if count <= total else ('%d 集' % count)
+                elif total and count:
+                    item['badge'] = '连载中'
+                    item['ratio'] = '%d/%d' % (count, total)
+                elif count:
+                    item['badge'] = '已入库'
+                else:
+                    item['badge'] = '在库'
         return {'items': items, 'page': page, 'total_pages': page + (1 if has_more else 0),
                 'has_more': has_more, 'source': source, 'catalog_type': selected_type}
