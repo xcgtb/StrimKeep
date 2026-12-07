@@ -24,10 +24,14 @@ def test_share_wash_defers_old_removal_and_uses_unknown_fallback(tmp_path):
     assert result=='publish' and len(retiring)==1
     assert old.read_text()=='old'
     assert store.db.execute("SELECT revoked FROM share_strms WHERE id='old'").fetchone()[0]==0
-    # A same-resolution tie keeps the existing entry.
+    # A same-resolution tie keeps the existing entry by default.
     same={**new,'resolution':1080};retiring=[]
     assert share_service._wash(engine,jid,row,directory,directory/'new.strm','new',hint,same,p,True,retiring)=='skip'
     assert not retiring and old.exists()
+    # The same tie can explicitly keep the new version instead.
+    keep_new={**p,'tie_policy':'keep_new'};retiring=[]
+    assert share_service._wash(engine,jid,row,directory,directory/'new.strm','new',hint,same,keep_new,True,retiring)=='publish'
+    assert len(retiring)==1
     import asyncio
     asyncio.run(http.aclose());store.close()
 

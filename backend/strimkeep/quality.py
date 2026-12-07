@@ -124,6 +124,7 @@ class UpgradePolicy(BaseModel):
     coexist_version: int = Field(default=0, ge=0, le=1)
     mode: Literal['pending', 'skip', 'upgrade'] = 'pending'
     deduplicate_identical: bool = True
+    tie_policy: Literal['keep_old', 'keep_new'] = 'keep_old'
     # 以下四项是旧配置的兼容字段：读入后一律归零，不再影响分组。
     resolution_groups: bool = False
     dynamic_groups: Literal['off', 'three', 'dovi'] = 'off'

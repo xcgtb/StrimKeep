@@ -39,6 +39,7 @@ function step(offset:number) {
   if (items.length) spotlightKey.value = endpoint(items[(slide.value + offset + items.length) % items.length])
 }
 function progress(row:Row) {
+  if (row.media_type === 'movie') return label(row)
   const missing = row.details.missing?.length || 0
   return missing ? `${label(row)} · 待补 ${missing} 集` : label(row)
 }
@@ -56,6 +57,28 @@ async function fetchRows(){
   const sequence = ++request
   const data = await props.api('/explore/subscriptions')
   if (sequence === request) rows.value = data.items || []
+}
+const scheduleOpen = ref(false), scheduleBusy = ref(false)
+const schedule = ref({mode: 'interval', minutes: 30, cron: '0 3 * * *', timezone: 'Asia/Shanghai'})
+async function openSchedule() {
+  scheduleBusy.value = true
+  try {
+    const data = await props.api('/explore/subscriptions/schedule')
+    schedule.value = {...schedule.value, ...(data.config || {})}
+    scheduleOpen.value = true
+  } catch (e) { error.value = (e as Error).message }
+  finally { scheduleBusy.value = false }
+}
+async function saveSchedule() {
+  scheduleBusy.value = true
+  try {
+    const data = await props.api('/explore/subscriptions/schedule', 'PUT', schedule.value)
+    schedule.value = {...schedule.value, ...(data.config || {})}
+    scheduleOpen.value = false
+    ElMessage.success('检查计划已保存，已重新安排下次检查')
+    await fetchRows()
+  } catch (e) { error.value = (e as Error).message }
+  finally { scheduleBusy.value = false }
 }
 async function load(){if(busy.value)return;busy.value=true;error.value='';try{await fetchRows()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
 async function run(row:Row, fn:()=>Promise<void>){
@@ -86,6 +109,7 @@ useVisiblePolling(load,15000)
 <PageHeader title="追更订阅">
   <template #actions>
     <el-button :icon="Refresh" :loading="busy" @click="refresh">刷新</el-button>
+    <el-button :loading="scheduleBusy" @click="openSchedule">检查计划</el-button>
     <el-button type="primary" @click="emit('navigate','explore')">添加订阅</el-button>
   </template>
 </PageHeader>
@@ -136,10 +160,12 @@ useVisiblePolling(load,15000)
       <div v-if="selected.enabled && selected.next_check"><dt>下次检查</dt><dd>{{fmt(selected.next_check)}}</dd></div>
     </dl>
     <p v-if="selected.message" class="hint">{{selected.message}}</p>
-    <p v-if="selected.details.present?.length" class="hint">已入库 {{episodes(selected.details.present)}}</p>
-    <p v-if="selected.details.missing?.length" class="hint">待补 {{episodes(selected.details.missing)}}</p>
-    <p v-if="selected.details.submitted?.length" class="hint">已提交 {{episodes(selected.details.submitted)}}</p>
-    <p v-if="selected.details.needs_review?.length" class="hint">待核查 {{episodes(selected.details.needs_review)}}</p>
+    <template v-if="selected.media_type==='tv'">
+      <p v-if="selected.details.present?.length" class="hint">已入库 {{episodes(selected.details.present)}}</p>
+      <p v-if="selected.details.missing?.length" class="hint">待补 {{episodes(selected.details.missing)}}</p>
+      <p v-if="selected.details.submitted?.length" class="hint">已提交 {{episodes(selected.details.submitted)}}</p>
+      <p v-if="selected.details.needs_review?.length" class="hint">待核查 {{episodes(selected.details.needs_review)}}</p>
+    </template>
     <p v-if="selected.details.sources?.some(s=>s.error)" class="hint">搜索失败 {{selected.details.sources.filter(s=>s.error).map(s=>s.name).join('、')}}</p>
     <div class="subscription-actions">
       <el-button v-if="['review','error'].includes(selected.state)" size="small" type="warning" plain :disabled="pending.has(endpoint(selected))" @click="retry(selected)">重试</el-button>
@@ -149,6 +175,41 @@ useVisiblePolling(load,15000)
     </div>
   </section>
 </el-drawer>
+<el-dialog v-model="scheduleOpen" title="订阅检查计划" width="min(520px, 94vw)" :close-on-click-modal="false">
+  <el-form label-position="top" :disabled="scheduleBusy">
+    <el-form-item label="检查方式">
+      <el-radio-group v-model="schedule.mode">
+        <el-radio-button value="interval">固定间隔</el-radio-button>
+        <el-radio-button value="cron">Cron 定时</el-radio-button>
+      </el-radio-group>
+    </el-form-item>
+    <el-form-item v-if="schedule.mode === 'interval'" label="检查间隔">
+      <el-input-number v-model="schedule.minutes" :min="5" :max="10080" :step="5"/>
+      <span class="hint">分钟（最短 5 分钟，最长 7 天）</span>
+    </el-form-item>
+    <template v-else>
+      <el-form-item label="Cron 表达式（分 时 日 月 周）">
+        <el-input v-model="schedule.cron" placeholder="0 3 * * *" maxlength="100"/>
+      </el-form-item>
+      <div class="button-row">
+        <el-button size="small" @click="schedule.cron='0 3 * * *'">每天 03:00</el-button>
+        <el-button size="small" @click="schedule.cron='0 0 * * *'">每天 00:00</el-button>
+        <el-button size="small" @click="schedule.cron='0 */6 * * *'">每 6 小时</el-button>
+      </div>
+    </template>
+    <el-form-item label="时区">
+      <el-select v-model="schedule.timezone">
+        <el-option label="北京时间 Asia/Shanghai" value="Asia/Shanghai"/>
+        <el-option label="UTC" value="UTC"/>
+      </el-select>
+    </el-form-item>
+    <p class="hint">保存后会重新安排所有启用订阅的下次检查时间。固定间隔只作用于常规检查；等待开播或已追齐的订阅仍使用较长的等待间隔，Cron 模式会统一安排所有检查。</p>
+  </el-form>
+  <template #footer>
+    <el-button :disabled="scheduleBusy" @click="scheduleOpen=false">取消</el-button>
+    <el-button type="primary" :loading="scheduleBusy" @click="saveSchedule">保存计划</el-button>
+  </template>
+</el-dialog>
 </template>
 
 <style scoped>

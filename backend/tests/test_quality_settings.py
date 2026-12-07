@@ -27,7 +27,14 @@ def test_nine_rules_only_and_defaults_are_off():
     assert len(KEYS) == 9 and 'revision' not in KEYS
     assert value['dynamic_groups'] == 'off' and value['season_layout'] == 'standard'
     assert not value['resolution_groups'] and not value['fps_groups']
+    assert value['tie_policy'] == 'keep_old'
     assert not any(r['enabled'] for r in value['rules'])
+
+
+def test_tie_policy_can_switch_to_new_version():
+    value = policy('size')
+    value['tie_policy'] = 'keep_new'
+    assert public_policy(value)['tie_policy'] == 'keep_new'
 
 
 @pytest.mark.parametrize('feature', ['resolution', 'fps', 'three', 'spec', 'revision'])

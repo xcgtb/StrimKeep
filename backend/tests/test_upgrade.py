@@ -209,6 +209,28 @@ def test_five_decisions_real_pipeline(tmp_path,outcome):
     asyncio.run(scenario())
 
 
+def test_tie_can_keep_new_version_when_configured(tmp_path):
+    async def scenario():
+        store,cloud,http,engine,_,_=await seed(tmp_path)
+        old=cloud.nodes['1000'].copy()
+        old_file=next((tmp_path/'strm').rglob('*.strm'))
+        old_url=old_file.read_text()
+        cloud.add_video('2000')
+        selected=policy('size')
+        selected['tie_policy']='keep_new'
+        jid=new_job(store,{**CONFIG,'upgrade_policy':selected})
+        await engine.run_job(jid)
+        row=store.db.execute('SELECT * FROM organize_items WHERE job_id=?',(jid,)).fetchone()
+        assert row['state']=='done',dict(engine.job(jid))
+        assert '1000' not in cloud.nodes and '2000' in cloud.nodes
+        assert cloud.nodes['2000']['name']==old['name'] and cloud.nodes['2000']['parent_id']==old['parent_id']
+        assert cloud.bin['1000']['name']==old['name']
+        assert old_file.read_text()!=old_url
+        assert json.loads(row['plan'])['wash']['reason']=='equal_rules_keep_new'
+        await http.aclose();store.close()
+    asyncio.run(scenario())
+
+
 def test_dovi_and_non_dovi_coexist_without_recycling(tmp_path):
     async def scenario():
         store,cloud,http,engine,_,media=await seed(tmp_path)

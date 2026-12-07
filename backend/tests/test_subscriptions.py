@@ -328,6 +328,17 @@ def test_subscription_http_routes_save_options_without_running_worker(tmp_path, 
         rows = {row['media_type']: row for row in client.get(URL).json()['items']}
         assert rows['movie']['season'] == 0 and not rows['movie']['backfill']
         assert rows['tv']['season'] == 1 and rows['tv']['backfill']
+        schedule = client.get(URL + '/schedule')
+        assert schedule.status_code == 200
+        assert schedule.json()['config']['minutes'] == 30
+        saved_schedule = client.put(URL + '/schedule', json={
+            'mode': 'cron', 'minutes': 45, 'cron': '30 4 * * *', 'timezone': 'Asia/Shanghai'})
+        assert saved_schedule.status_code == 200
+        assert saved_schedule.json()['config']['cron'] == '30 4 * * *'
+        assert client.put(URL + '/schedule', json={
+            'mode': 'cron', 'cron': 'not cron', 'timezone': 'Asia/Shanghai'}).status_code == 422
+        assert client.put(URL + '/schedule', json={
+            'mode': 'interval', 'minutes': 15, 'timezone': 'Mars/Base'}).status_code == 422
         with app.state.store.db:
             app.state.store.db.execute(
                 """INSERT INTO resource_inbox(dedupe_key,source,text,status,created,updated)

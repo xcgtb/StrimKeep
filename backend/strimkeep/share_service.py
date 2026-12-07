@@ -1140,9 +1140,9 @@ def _wash(engine, job_id, row, org_dir, dest, target_stem, hint, new_facts, poli
                 store.event('share_wash', '分享洗版跳过未知项：' + '、'.join(skipped))
         except NeedsReview:
             continue  # 无有效比较规则时不淘汰旧版。
-        if result <= 0:
-            return 'skip'  # 新版本不优于已有。
-        if result > 0:
+        if result < 0 or (result == 0 and (unknown_new or policy.get('tie_policy', 'keep_old') == 'keep_old')):
+            return 'skip'  # 新版本不优于已有；同分默认保留旧版。
+        if result > 0 or (result == 0 and policy.get('tie_policy') == 'keep_new'):
             worse.append(old)
     if dest.exists() and not any((root / old['strm_path']) == dest for old in worse):
         return 'hold'

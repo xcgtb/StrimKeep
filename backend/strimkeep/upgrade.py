@@ -141,6 +141,7 @@ class Upgrader:
                 'rule_version': hashlib.sha256(encoded(policy).encode()).hexdigest()[:16],
                 'new_facts': new_facts, 'comparisons': [], 'old': [], 'actions': {}}
         winner = None
+        tie_new = False
         for entry, current in candidates:
             hint = plan['hint']
             if hint['media_type'] == 'tv' and (entry['episode'], entry['end_episode']) != (hint['episode'], hint['end_episode']):
@@ -171,6 +172,7 @@ class Upgrader:
             except NeedsReview as exc:
                 # 把比对的另一方写进消息：只报「动态范围缺失」无法判断是哪一边。
                 raise NeedsReview(f'{exc}（比较对象：{raw_name}）') from None
+            unknown = any(rule.get('result') == 'unknown' for rule in evidence)
             wash['comparisons'].append({'file_id': current['id'], 'result': result, 'old_group': old_group, 'rules': evidence})
             saved = {k: current[k] for k in ('id', 'name', 'parent_id', 'size', 'sha1') if k in current}
             old = {'source': saved, 'facts': old_facts, 'subtitles': [], 'local_files': {}, 'playback_id': ''}
@@ -182,7 +184,7 @@ class Upgrader:
                         saved_output.get('sha1', '').upper() == current.get('sha1', '').upper()):
                     old['local_files'] = json.loads(output['files'])
                     old['playback_id'] = output['playback_id']
-            if managed and result > 0:
+            if managed and (result > 0 or (result == 0 and not unknown)):
                 old['local_files'] = self.owned_files(managed)
                 old['playback_id'] = old_plan.get('playback_id', '')
                 for sub in old_plan.get('subtitles', []):
@@ -196,9 +198,11 @@ class Upgrader:
                             break
                     if not shared:
                         old['subtitles'].append({**sub['source'], 'name': sub['target_name'], 'parent_id': old_plan['dest']})
-            if result <= 0:
+            if result < 0 or (result == 0 and (unknown or policy['tie_policy'] == 'keep_old')):
                 winner = old
             else:
+                if result == 0:
+                    tie_new = True
                 wash['old'].append(old)
         if winner:
             wash.update(decision='discard', winner=winner)
@@ -208,6 +212,8 @@ class Upgrader:
             wash['old'] = []
         elif wash['old']:
             wash['decision'] = 'replace'
+            if tie_new:
+                wash['reason'] = 'equal_rules_keep_new'
             suffix = Path(plan['target_name']).suffix
             wash['stage_name'] = Path(plan['target_name']).stem + '.sknew-' + original['id'] + suffix
             if len(wash['stage_name'].encode()) > 250:

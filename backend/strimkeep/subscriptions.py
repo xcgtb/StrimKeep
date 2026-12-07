@@ -10,8 +10,9 @@ from typing import Literal
 from urllib.parse import parse_qs, unquote, urlsplit
 from zoneinfo import ZoneInfo
 
+from croniter import croniter
 from fastapi import Depends, HTTPException, Path
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import inventory, inventory_fs, share_service
 from .cloud115 import CloudError
@@ -31,6 +32,31 @@ TITLE_CUT = re.compile(r'^[^\w\[\(【（]+', re.UNICODE)
 SECOND_EPISODE = re.compile(r'(?i)(?<![a-z0-9])E(?:P)?[ ._-]?(\d{1,4})(?![a-z0-9])|第\s*(\d{1,4})\s*[集话話]')
 MOVIE_PREVIEW = re.compile(r'(?i)枪版|槍版|预告|預告|试看片|'
                            r'\b(?:HD[ ._-]?(?:CAM|TS|TC)|CAM(?:RIP)?|TELESYNC|TELECINE|TRAILER|SAMPLE)\b')
+
+
+class SubscriptionSchedule(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    mode: Literal['interval', 'cron'] = 'interval'
+    minutes: int = Field(default=30, ge=5, le=10080)
+    cron: str = Field(default='0 3 * * *', max_length=100)
+    timezone: str = Field(default='Asia/Shanghai', max_length=64)
+
+    @field_validator('cron')
+    @classmethod
+    def valid_cron(cls, value):
+        expression = str(value or '').strip()
+        if len(expression.split()) != 5 or not croniter.is_valid(expression):
+            raise ValueError('Cron 需要 5 段表达式，例如 0 3 * * *')
+        return expression
+
+    @field_validator('timezone')
+    @classmethod
+    def valid_timezone(cls, value):
+        try:
+            ZoneInfo(value)
+        except Exception:
+            raise ValueError('时区无效。') from None
+        return value
 
 
 class SubscriptionInput(BaseModel):
@@ -185,6 +211,25 @@ class MediaSubscriptions:
         self.engine = engine
         self.store = engine.store
 
+    def schedule(self):
+        saved = self.store.get('subscription_schedule', {}) or {}
+        return SubscriptionSchedule.model_validate(saved).model_dump()
+
+    def next_due(self, now, fallback):
+        try:
+            config = self.schedule()
+        except ValueError:
+            return now + fallback
+        if config['mode'] == 'cron':
+            try:
+                zone = ZoneInfo(config['timezone'])
+                return croniter(config['cron'], datetime.fromtimestamp(now, zone)).get_next(datetime).timestamp()
+            except (ValueError, TypeError, OverflowError):
+                return now + fallback
+        if fallback >= WAIT_INTERVAL:
+            return now + fallback
+        return now + max(300, int(config['minutes']) * 60)
+
     def update(self, row, state, message, *, interval=CHECK_INTERVAL, details=None):
         now = time.time()
         finished = state == 'completed'
@@ -199,7 +244,7 @@ class MediaSubscriptions:
                      details=COALESCE(?,details)
                    WHERE media_type=? AND tmdb_id=? AND season=? AND enabled=1
                      AND share_action=? AND backfill=? AND next_check=?""",
-                (state, message, now, 0 if finished else now + interval, not finished,
+                (state, message, now, 0 if finished else self.next_due(now, interval), not finished,
                  json.dumps(details) if details is not None else None,
                  row['media_type'], row['tmdb_id'], row['season'], row['share_action'], row['backfill'],
                  row['next_check'])).rowcount
@@ -564,6 +609,26 @@ class MediaSubscriptions:
 
 def install_subscriptions(app, store, admin):
     path = '/api/v1/explore/subscriptions'
+
+    @app.get(path + '/schedule', dependencies=[Depends(admin)])
+    async def get_schedule():
+        service = app.state.organizer.subscriptions
+        return {'config': service.schedule()}
+
+    @app.put(path + '/schedule', dependencies=[Depends(admin)])
+    async def save_schedule(body: SubscriptionSchedule):
+        service = app.state.organizer.subscriptions
+        config = body.model_dump()
+        now = time.time()
+        with store.transaction():
+            store.set_many({'subscription_schedule': config})
+            for row in store.db.execute(
+                    'SELECT media_type,tmdb_id,season,state FROM media_subscriptions WHERE enabled=1').fetchall():
+                interval = WAIT_INTERVAL if row['state'] == 'waiting' else CHECK_INTERVAL
+                store.db.execute(
+                    'UPDATE media_subscriptions SET next_check=? WHERE media_type=? AND tmdb_id=? AND season=?',
+                    (service.next_due(now, interval), row['media_type'], row['tmdb_id'], row['season']))
+        return {'config': config, 'next_check': service.next_due(now, CHECK_INTERVAL)}
 
     @app.get(path, dependencies=[Depends(admin)])
     async def list_subscriptions():
