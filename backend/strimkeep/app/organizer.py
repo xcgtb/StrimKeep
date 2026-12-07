@@ -17,7 +17,7 @@ from pathlib import Path
 
 import httpx
 
-from strimkeep.adapters.cloud115 import CloudError, fatal
+from strimkeep.adapters.cloud_errors import CloudError, fatal
 from strimkeep.domain.recognition_scorer import RecognitionScorer
 from strimkeep.adapters.tmdb_client import (TmdbClient, cache_key as _tmdb_cache_key,
                           missing_error as _tmdb_missing_error)

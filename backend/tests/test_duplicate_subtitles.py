@@ -9,7 +9,7 @@ import pytest
 from strimkeep.app.organizer import Organizer
 from strimkeep.persistence.store import Store
 from test_duplicate import NAME, seed_copy as seed_current, job_for, item
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 
 async def seed_copy(tmp_path):

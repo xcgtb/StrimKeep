@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.adapters.cloud115 import CloudError, classify_rejection
+from strimkeep.adapters.cloud_errors import CloudError
+from strimkeep.adapters.cloud115 import classify_rejection
 from strimkeep.adapters.emby import EmbyDelivery
 from strimkeep.domain.media import media_from_filename, technical_name, parse_name, NeedsReview
 from strimkeep.domain.playaddr import display_slug, play_url, parse_play_path

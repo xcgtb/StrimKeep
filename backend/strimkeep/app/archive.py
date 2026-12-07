@@ -4,7 +4,7 @@ import re
 import time
 from pathlib import Path
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.domain.media import (
     ANIMATED_MOVIE, CATEGORIES, REGIONS, KNOWN_VIDEOS as VIDEOS, NeedsReview, choose_match, parse_name,
 )

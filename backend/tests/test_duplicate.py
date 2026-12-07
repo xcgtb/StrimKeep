@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.app.organizer import Organizer
 from strimkeep.domain.quality import SUGGESTED_ORDER, UpgradePolicy
 from strimkeep.persistence.store import Store

@@ -324,7 +324,7 @@ def install_share(app, store, admin):
                 if not attempts:
                     app.state.play_limits.pop(stale, None)
         # P02：分享播放接入与网盘播放相同的优先取链通道（独立闸门与节流）。
-        from strimkeep.adapters.cloud115 import playback_request
+        from strimkeep.adapters.cloud_errors import playback_request
         play_token = playback_request.set(True)
         started = time.monotonic()
         outcome = 'error'   # 0.9.58：分享取链结果同样进 /metrics（以前只有事件）

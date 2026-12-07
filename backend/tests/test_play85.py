@@ -2,7 +2,8 @@
 import asyncio
 import time
 
-from strimkeep.adapters.cloud115 import Cloud115, _probe_user_agent, playback_request
+from strimkeep.adapters.cloud_errors import playback_request
+from strimkeep.adapters.cloud115 import Cloud115, _probe_user_agent
 from strimkeep.domain.playaddr import ua_label
 from strimkeep.persistence.store import Store
 

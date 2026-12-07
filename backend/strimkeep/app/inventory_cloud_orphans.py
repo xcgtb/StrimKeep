@@ -5,7 +5,7 @@ import json
 import time
 from pathlib import Path
 
-from strimkeep.adapters.cloud115 import CloudError, fatal, unescape_115_charref
+from strimkeep.adapters.cloud_errors import CloudError, fatal, unescape_115_charref
 from strimkeep.app.inventory_orphans import MEDIA_DIR, ProtectedContent, inventory
 from strimkeep.domain.media import KNOWN_VIDEOS, METADATA, SUBTITLES
 from strimkeep.app.recycle import match_record

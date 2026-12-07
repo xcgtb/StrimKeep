@@ -13,7 +13,7 @@ from urllib.parse import unquote, unquote_plus
 from fastapi import Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.domain.intake_policy import offline_identity, offline_kind
 from strimkeep.domain.message_templates import offline_completed, offline_stalled
 

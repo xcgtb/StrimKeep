@@ -4,7 +4,8 @@ import httpx
 import pytest
 
 from strimkeep.app import share_service
-from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.adapters.cloud_errors import CloudError
+from strimkeep.adapters.cloud115 import Cloud115
 from strimkeep.persistence.store import Store
 from test_phase2_share_pipeline import share_setup
 

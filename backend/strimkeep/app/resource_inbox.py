@@ -20,7 +20,7 @@ from urllib.parse import urljoin, urlsplit
 from fastapi import Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.domain.intake_policy import offline_identity, offline_kind
 from strimkeep.api.offline_api import directory_config, offline_target, organize_flag_for
 from strimkeep.app.transfer import shares

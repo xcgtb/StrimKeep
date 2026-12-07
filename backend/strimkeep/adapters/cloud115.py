@@ -28,8 +28,7 @@ except ImportError:  # 老版本 SDK 只在类上暴露这个静态方法
     to_id = P115Client.to_id
 
 from strimkeep.app.login_clients import CLIENT_LABELS
-
-playback_request = ContextVar('115_playback_request', default=False)
+from strimkeep.adapters.cloud_errors import CloudError, FATAL_CODES, fatal, playback_request  # noqa: F401  兼容旧引用
 
 # Emby/Plex/Jellyfin 的探测与转码会在一轮扫描里反复请求同一集，
 # 这类 UA 给更长的直链 TTL；真实播放仍用短 TTL，撤销能尽快生效。
@@ -39,21 +38,6 @@ _PROBE_UA_MARKERS = ('lavf/', 'ffprobe', 'ffmpeg', 'emby', 'plex', 'jellyfin')
 def _probe_user_agent(value: str) -> bool:
     text = str(value or '').casefold()
     return any(marker in text for marker in _PROBE_UA_MARKERS)
-
-
-class CloudError(Exception):
-    def __init__(self, message: str, code: str = 'CLOUD_UNAVAILABLE', status: int = 502, errno=None):
-        super().__init__(message)
-        self.code, self.status, self.errno = code, status, errno
-
-
-# 任务级信号：登录失效与限流必须上抛。下面那些「先吞掉错误、再按目录核对结果」的地方
-# 一旦把它们也吞了，真实原因会被核对失败盖成「结果不一致」，还会继续对着 115 撞墙。
-FATAL_CODES = ('LOGIN_REQUIRED', 'LOGIN_INVALID', 'RATE_LIMITED')
-
-
-def fatal(exc):
-    return isinstance(exc, CloudError) and exc.code in FATAL_CODES
 
 
 # 错误分类（B01/B08）：

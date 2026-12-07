@@ -5,7 +5,8 @@ from http.cookiejar import CookieJar
 import httpx
 import pytest
 
-from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.adapters.cloud_errors import CloudError
+from strimkeep.adapters.cloud115 import Cloud115
 from strimkeep.persistence.store import Store
 
 

@@ -4,7 +4,7 @@ import json
 import time
 from pathlib import Path
 
-from strimkeep.adapters.cloud115 import CloudError, fatal
+from strimkeep.adapters.cloud_errors import CloudError, fatal
 from strimkeep.domain.media import METADATA, SUBTITLES
 from strimkeep.domain.organize_options import library_root
 from strimkeep.app.recycle import match_record

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.app.inventory_cloud_orphans import scan, clean_one
 from strimkeep.persistence.store import Store
 

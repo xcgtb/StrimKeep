@@ -4,7 +4,7 @@ import logging
 import sqlite3
 import time
 
-from strimkeep.adapters.cloud115 import CloudError, fatal
+from strimkeep.adapters.cloud_errors import CloudError, fatal
 
 
 INTERVAL = 90

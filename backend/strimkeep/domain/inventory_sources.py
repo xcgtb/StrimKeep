@@ -9,7 +9,7 @@ These hashes are inputs for plan revalidation, not deletion authority.
 import hashlib
 import json
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.app.inventory_fs import is_synthetic
 
 

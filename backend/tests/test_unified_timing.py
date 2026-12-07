@@ -6,7 +6,8 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 from strimkeep.app import share_service
-from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.adapters.cloud_errors import CloudError
+from strimkeep.adapters.cloud115 import Cloud115
 from strimkeep.api.main import create_app
 from strimkeep.api.offline_api import OfflinePostProcess
 from strimkeep.persistence.store import Store

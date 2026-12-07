@@ -5,7 +5,7 @@ import json
 import re
 import time
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 
 MAGNET_HASH = re.compile(r'(?i)[?&]xt=urn:btih:([a-z0-9]+)(?:&|$)')

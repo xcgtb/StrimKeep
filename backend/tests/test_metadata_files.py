@@ -2,7 +2,7 @@
 import asyncio
 import json
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.app.metadata_files import build_nfo, build_tvshow_nfo, write_sidecars
 from strimkeep.domain.probe import PROBE_REVISION
 from test_organize import CONFIG, MEDIA, MOVIE, TV, new_job, setup

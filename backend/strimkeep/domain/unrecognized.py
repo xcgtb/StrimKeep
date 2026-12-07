@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 from strimkeep.domain.media import KNOWN_VIDEOS, SEASON_DIR, folder_context, parse_name, normal, NeedsReview
-from strimkeep.adapters.cloud115 import CloudError, fatal
+from strimkeep.adapters.cloud_errors import CloudError, fatal
 
 
 class Unrecognized:

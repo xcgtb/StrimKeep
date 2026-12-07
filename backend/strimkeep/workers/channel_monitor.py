@@ -23,7 +23,7 @@ from datetime import datetime
 
 from croniter import croniter
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.app import share_service
 from strimkeep.app.share_service import enqueue_organize
 from strimkeep.app.transfer import shares as parse_shares

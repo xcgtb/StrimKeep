@@ -1,7 +1,7 @@
 import asyncio
 import pytest
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from test_organize import setup
 
 

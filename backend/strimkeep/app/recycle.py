@@ -1,7 +1,7 @@
 """Bind original file intents to recycle records, whose IDs are different."""
 from datetime import datetime, timedelta, timezone
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 
 def deletion_time(value):

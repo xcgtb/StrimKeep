@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from test_organize import CONFIG, new_job
 from test_upgrade import upgraded_setup, policy
 

@@ -87,7 +87,7 @@ def test_queue_notification_and_share_gauges(tmp_path):
 def test_check_alive_records_last_run_for_metrics(tmp_path):
     """存活检测跑完要把结果落到 meta，否则 /metrics 永远是空的。"""
     from strimkeep.app import share_service
-    from strimkeep.adapters.cloud115 import CloudError
+    from strimkeep.adapters.cloud_errors import CloudError
     from test_phase2_share_pipeline import share_setup
 
     async def run():

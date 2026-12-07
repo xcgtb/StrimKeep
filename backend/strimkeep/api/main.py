@@ -24,7 +24,8 @@ from pydantic import BaseModel, Field, ConfigDict
 
 from strimkeep import __version__
 from strimkeep.workers import commands
-from strimkeep.adapters.cloud115 import Cloud115, CloudError, playback_request
+from strimkeep.adapters.cloud_errors import CloudError, playback_request
+from strimkeep.adapters.cloud115 import Cloud115
 from strimkeep.app.login_clients import LOGIN_CLIENTS, CLIENT_LABELS
 from strimkeep.domain.playaddr import play115_candidates, play_url, ua_label
 from strimkeep.app import deep_delete

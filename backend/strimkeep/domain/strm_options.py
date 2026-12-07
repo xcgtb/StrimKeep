@@ -104,7 +104,7 @@ def write_new(path,data,root):
 
 async def copy_cloud_metadata(engine,jid,entries,destination):
     import httpx
-    from strimkeep.adapters.cloud115 import CloudError
+    from strimkeep.adapters.cloud_errors import CloudError
     from strimkeep.domain.media import component
     for source in entries:
         engine.boundary(jid)

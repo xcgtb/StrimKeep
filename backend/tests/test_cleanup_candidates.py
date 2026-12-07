@@ -4,7 +4,7 @@ import json
 from types import SimpleNamespace
 
 from strimkeep.app.cleanup import EmptyDirectoryCleanup
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 
 class FakeCloud:

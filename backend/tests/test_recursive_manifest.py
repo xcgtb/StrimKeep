@@ -2,7 +2,7 @@ import asyncio, json
 import pytest
 from test_organize import setup, new_job
 from test_phase5 import sync_config
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 # Cloud115 没有实现递归清单（download_tree / recursive_files_verified），
 # sync.py 用 getattr 门控，缺了就一直走逐目录扫描。这两组用例是「将来要做」的规格，

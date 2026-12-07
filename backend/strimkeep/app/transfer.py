@@ -4,7 +4,7 @@ import re
 import time
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit,parse_qs
-from strimkeep.adapters.cloud115 import CloudError, fatal
+from strimkeep.adapters.cloud_errors import CloudError, fatal
 from strimkeep.domain.intake_policy import (log_reused, matching_job, matching_legacy_job, share_identity,
                             verify_credential, verify_existing)
 

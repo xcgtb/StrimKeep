@@ -4,7 +4,8 @@ import asyncio
 import httpx
 import pytest
 
-from strimkeep.adapters.cloud115 import Cloud115, CloudError, classify_rejection, fatal
+from strimkeep.adapters.cloud_errors import CloudError, fatal
+from strimkeep.adapters.cloud115 import Cloud115, classify_rejection
 from strimkeep.app.organizer import Organizer, dumps
 from strimkeep.persistence.store import Store
 from test_organize import MemoryCloud, handler as tmdb_handler, good_probe

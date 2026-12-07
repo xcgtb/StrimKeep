@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
 import httpx
-from strimkeep.adapters.cloud115 import CloudError, FATAL_CODES
+from strimkeep.adapters.cloud_errors import CloudError, FATAL_CODES
 from strimkeep.domain.media import SUBTITLES, VIDEOS, component, bind_subtitles, subtitle_suffix
 from strimkeep.domain.strm_options import StrmOptions, skip_reason, sync_path_keyword, sync_path_skip_reason, write_new
 from strimkeep.domain.organize_options import library_root

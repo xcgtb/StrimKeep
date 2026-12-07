@@ -3,7 +3,8 @@ import json
 
 import pytest
 
-from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.adapters.cloud_errors import CloudError
+from strimkeep.adapters.cloud115 import Cloud115
 from strimkeep.workers.cloud_activity import STATE
 from test_organize import setup
 

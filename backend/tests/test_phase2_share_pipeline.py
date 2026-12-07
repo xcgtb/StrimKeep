@@ -347,7 +347,7 @@ def test_unidentified_collision_keeps_both_and_scheduled_retry_is_deferred(tmp_p
 
 
 def test_share_tmdb_outage_preserves_pending_for_retry(tmp_path):
-    from strimkeep.adapters.cloud115 import CloudError
+    from strimkeep.adapters.cloud_errors import CloudError
     async def scenario():
         store, cloud, http, engine, _ = share_setup(tmp_path)
         share_service.generate(store, engine.root, {'share_code':'network','receive_code':''}, [
@@ -415,7 +415,7 @@ def test_share_media_cache_requires_live_sha_and_size(tmp_path, case):
 
 
 def test_share_cache_lookup_rate_limit_halts_without_guessing(tmp_path):
-    from strimkeep.adapters.cloud115 import CloudError
+    from strimkeep.adapters.cloud_errors import CloudError
     async def scenario():
         store,cloud,http,engine,_=share_setup(tmp_path)
         secret={'share_code':'rate','receive_code':''};name='测试剧集 (2024) S01E01.mkv'

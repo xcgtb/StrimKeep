@@ -4,7 +4,7 @@ This module owns the pure decision rules for evidence-backed year matching and
 candidate ranking. Network access remains on the Organizer/TmdbClient instance,
 so retries, caching and diagnostics keep their existing behaviour.
 """
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.domain.media import NeedsReview, choose_match, pick_best, scored_candidates, match_threshold, has_cjk
 
 

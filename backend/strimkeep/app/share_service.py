@@ -23,7 +23,7 @@ from pathlib import Path, PurePosixPath
 
 from strimkeep.domain.media import PROBE_UA
 
-from strimkeep.adapters.cloud115 import CloudError, fatal
+from strimkeep.adapters.cloud_errors import CloudError, fatal
 from strimkeep.domain.fsops import purge_strm
 from strimkeep.domain.fsutil import atomic_write
 from strimkeep.domain.media import component, media_from_filename, naming, parse_name, require_single_episode, require_work_identity, work_parts, normal, NeedsReview

@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from strimkeep.domain import inventory
 from strimkeep.app import inventory_fs
 from strimkeep.app import share_service
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.domain.media import EPISODE_TAG, IDENTITY, KNOWN_VIDEOS, NeedsReview, episode_range, media_from_filename, normal_title, parse_name, source_of
 from strimkeep.api.offline_api import directory_config, offline_target
 from strimkeep.app.resource_discovery import discover_resources

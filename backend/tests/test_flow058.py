@@ -6,7 +6,8 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.adapters.cloud_errors import CloudError
+from strimkeep.adapters.cloud115 import Cloud115
 from strimkeep.app.organizer import Organizer
 from strimkeep.persistence.store import Store
 from strimkeep.api.main import create_app
@@ -181,7 +182,7 @@ def test_delayed_transfer_listing_recovers_and_enqueues_organization_once(tmp_pa
 
 
 def test_playback_request_runs_while_background_request_is_still_in_flight(tmp_path):
-    from strimkeep.adapters.cloud115 import playback_request
+    from strimkeep.adapters.cloud_errors import playback_request
     async def run():
         store=Store(tmp_path,'admin','test-password-1234')
         cloud=Cloud115(store);started=asyncio.Event();release=asyncio.Event();sessions=[]
@@ -207,7 +208,7 @@ def test_playback_link_reuse_is_isolated_by_session_and_ua(tmp_path):
     用 Emby/Lavf/空 UA 取 403（0.9.59 去掉 UA 后现场立刻出现 Emby 播放 500）。
     所以换 UA 必须重取；换账号更不能借用别人的链接。
     """
-    from strimkeep.adapters.cloud115 import playback_request
+    from strimkeep.adapters.cloud_errors import playback_request
     async def run():
         store=Store(tmp_path,'admin','test-password-1234');store.set_many({'cookie':'UID=1_A1; CID=one; SEID=x'})
         cloud=Cloud115(store);calls=[]
@@ -255,7 +256,7 @@ def test_optional_unidentified_directory_saves_and_enqueues_without_a_third_root
 
 def test_playback_route_uses_independent_channel_and_does_not_depend_on_worker_queue(tmp_path, monkeypatch):
     from test_app import FakeCloud, sample
-    from strimkeep.adapters.cloud115 import playback_request
+    from strimkeep.adapters.cloud_errors import playback_request
     from urllib.parse import urlsplit
     monkeypatch.setenv('ADMIN_USERNAME','admin');monkeypatch.setenv('ADMIN_PASSWORD','test-password-1234')
     monkeypatch.setattr(Organizer,'start',lambda self:None)

@@ -31,7 +31,7 @@ from starlette.websockets import WebSocketDisconnect, WebSocketState
 from websockets.asyncio.client import connect as websocket_connect
 from websockets.exceptions import ConnectionClosed, InvalidHandshake
 
-from strimkeep.adapters.cloud115 import CloudError, playback_request
+from strimkeep.adapters.cloud_errors import CloudError, playback_request
 from strimkeep.domain.playaddr import ua_label
 
 DEFAULT_PORT = 9001

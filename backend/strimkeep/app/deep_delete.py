@@ -207,7 +207,7 @@ async def prune_cloud_empty_chain(engine, cid, notes):
     每层只需 `children` 非空即停；`recycle_empty_directory` 自身还会再核位置与空目录，
     所以这里不做任何猜测，失败只记 note，不影响已确认的源文件删除结论。
     """
-    from strimkeep.adapters.cloud115 import CloudError
+    from strimkeep.adapters.cloud_errors import CloudError
     cloud = engine.cloud
     if not hasattr(cloud, 'recycle_empty_directory'):
         return

@@ -2,7 +2,7 @@ import asyncio
 import json
 from fractions import Fraction
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 # 事实口径变化时递增：旧缓存里的「未知」会因此重新探测一次。
 PROBE_REVISION = 3

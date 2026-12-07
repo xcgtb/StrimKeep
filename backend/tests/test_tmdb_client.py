@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from strimkeep.adapters import tmdb_client
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 
 class Store:

@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Annotated, Literal
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.domain.inventory import missing_season, project, registered_rows, work_complete
 from strimkeep.domain.inventory_config import InventoryConfig, inventory_config_value
 from strimkeep.workers import commands
@@ -211,7 +211,7 @@ def install_inventory(app, store, admin):
         return {'items': result}
     @app.post('/api/v1/inventory/cloud-orphans/scan', dependencies=[Depends(admin)])
     async def scan_cloud_orphans():
-        from strimkeep.adapters.cloud115 import CloudError
+        from strimkeep.adapters.cloud_errors import CloudError
         from strimkeep.app.inventory_cloud_orphans import scan as scan_cloud
         engine = app.state.organizer
         try:
@@ -223,7 +223,7 @@ def install_inventory(app, store, admin):
             raise HTTPException(409, f'网盘残留扫描未完成：{exc}') from None
 
     async def run_cloud_orphans(body: CloudOrphanSelection, progress=None):
-        from strimkeep.adapters.cloud115 import CloudError
+        from strimkeep.adapters.cloud_errors import CloudError
         from strimkeep.app.inventory_cloud_orphans import clean_one as clean_cloud
         engine = app.state.organizer
         if len({item.id for item in body.items}) != len(body.items): raise HTTPException(422, '不能重复选择同一目录。')

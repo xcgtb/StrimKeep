@@ -1,7 +1,7 @@
 import asyncio,json
 import pytest
 from test_organize import setup,new_job,CONFIG
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 
 def package(cloud):

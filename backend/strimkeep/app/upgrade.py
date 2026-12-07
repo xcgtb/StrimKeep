@@ -8,7 +8,7 @@ from pathlib import Path
 
 import httpx
 
-from strimkeep.adapters.cloud115 import CloudError, fatal
+from strimkeep.adapters.cloud_errors import CloudError, fatal
 from strimkeep.domain.media import NeedsReview, SUBTITLES, VIDEOS, media_from_filename, subtitle_suffix
 from strimkeep.domain.playaddr import candidates
 from strimkeep.domain.quality import UpgradePolicy, compare, facts, group_key, version_layout

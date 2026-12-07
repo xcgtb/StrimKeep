@@ -1,7 +1,7 @@
 import asyncio
 from types import SimpleNamespace
 from test_organize import setup, new_job
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 
 def test_fresh_organization_does_not_inventory_unrelated_archive(tmp_path):

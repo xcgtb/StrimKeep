@@ -4,7 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.adapters.cloud_errors import CloudError
+from strimkeep.adapters.cloud115 import Cloud115
 
 PARENT = '3551775428337206921'
 DIR_ROW = {'fid': '3551775542304835573', 'fn': 'Season 1', 'pc': 'akucmnby2n164h9ib',

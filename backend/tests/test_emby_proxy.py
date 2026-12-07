@@ -14,7 +14,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.adapters.emby_proxy import (Config, EmbyProxyManager, ProxyServer, inject_direct_links,
                                   play_identity, resolve_direct)
 from strimkeep.api.emby_proxy_api import install_emby_proxy

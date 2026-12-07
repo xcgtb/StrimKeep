@@ -1,7 +1,8 @@
 import asyncio,json,copy,time
 import httpx,pytest
 from test_organize import setup,CONFIG,new_job
-from strimkeep.adapters.cloud115 import CloudError,Cloud115
+from strimkeep.adapters.cloud_errors import CloudError
+from strimkeep.adapters.cloud115 import Cloud115
 from strimkeep.app.transfer import shares
 
 

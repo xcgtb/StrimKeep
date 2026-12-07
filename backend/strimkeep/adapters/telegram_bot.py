@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 import time
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 from strimkeep.api.offline_api import links_in, directory_config, offline_target, organize_flag_for, OFFLINE_MAX_LINKS
 from strimkeep.domain.intake_policy import offline_kind
 from strimkeep.app.transfer import LINK, shares as parse_shares

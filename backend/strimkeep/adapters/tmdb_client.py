@@ -10,7 +10,7 @@ import time
 
 import httpx
 
-from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.cloud_errors import CloudError
 
 SEARCH_TTL = 86400
 DETAIL_TTL = 7 * 86400

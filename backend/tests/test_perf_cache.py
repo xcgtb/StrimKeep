@@ -3,7 +3,8 @@ import asyncio
 
 import httpx
 
-from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.adapters.cloud_errors import CloudError
+from strimkeep.adapters.cloud115 import Cloud115
 from strimkeep.app.organizer import Organizer
 from strimkeep.persistence.store import Store
 from test_organize import MemoryCloud
