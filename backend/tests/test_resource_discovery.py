@@ -14,6 +14,7 @@ def test_relevant_items_drops_cross_title_noise():
     items = [
         {'title': '🎬 奥德赛 (2026) 2160p', 'remark': ''},
         {'title': '🎬 街头霸王 (2026) 1080p', 'remark': '格斗游戏改编'},
+        {'title': '🎬 狂野时代 (2025) 4K', 'remark': '正文里提到了奥德赛'},
         {'title': 'The Odyssey 2026 REMUX', 'remark': ''},
     ]
     assert [item['title'] for item in relevant_items(items, '奥德赛')] == [

@@ -147,8 +147,7 @@ def relevant_items(items, title):
               ('the', 'and', 'for', 'with')]
     kept = []
     for item in items:
-        haystack = normal_title(' '.join(str(item.get(key) or '') for key in
-                                         ('title', 'remark')))
+        haystack = normal_title(str(item.get('title') or ''))
         if query in haystack or any(token in haystack for token in tokens):
             kept.append(item)
     return kept
