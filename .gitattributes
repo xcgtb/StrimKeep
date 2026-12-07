@@ -1,4 +1,57 @@
-# 统一 LF，避免 Windows 上编辑过的脚本在 Linux 里报 $'\r' 语法错误
-*.sh text eol=lf
-*.yml text eol=lf
-*.yaml text eol=lf
+# 统一换行符：所有文本源码/文档一律 LF，避免 Windows 上编辑过的文件
+# 在 Linux 里报 $'\r' 语法错误，或 CRLF/LF 来回切换造成整文件 diff。
+# Windows 批处理/脚本必须保持 CRLF 才能正常运行，单独声明。
+
+# --- 文本源码：强制 LF ---
+*.py        text eol=lf
+*.ts        text eol=lf
+*.vue       text eol=lf
+*.js        text eol=lf
+*.mjs       text eol=lf
+*.cjs       text eol=lf
+*.json      text eol=lf
+*.css       text eol=lf
+*.scss      text eol=lf
+*.html      text eol=lf
+*.md        text eol=lf
+*.txt       text eol=lf
+*.toml      text eol=lf
+*.ini       text eol=lf
+*.cfg       text eol=lf
+*.lock      text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.sh        text eol=lf
+*.svg       text eol=lf
+
+# 根目录无扩展名文本文件
+Dockerfile       text eol=lf
+.dockerignore    text eol=lf
+.gitignore       text eol=lf
+.gitattributes   text eol=lf
+.editorconfig    text eol=lf
+LICENSE          text eol=lf
+
+# --- Windows 脚本：强制 CRLF ---
+*.bat        text eol=crlf
+*.cmd        text eol=crlf
+*.ps1        text eol=crlf
+
+# --- 二进制文件：不做换行/合并处理 ---
+*.png        binary
+*.jpg        binary
+*.jpeg       binary
+*.gif        binary
+*.ico        binary
+*.webp       binary
+*.woff       binary
+*.woff2      binary
+*.ttf        binary
+*.eot        binary
+*.db         binary
+*.db-*       binary
+*.key        binary
+*.zip        binary
+*.gz         binary
+*.tar        binary
+

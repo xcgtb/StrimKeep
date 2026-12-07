@@ -53,7 +53,7 @@ def test_existing_sidecar_counts_as_kept_not_skipped(tmp_path):
     import json
     from test_organize import setup, new_job, CONFIG
     store, cloud, http, engine, _ = setup(tmp_path)
-    jid = new_job(store, {**CONFIG, 'job_kind': 'strm_sync'})
+    jid = new_job(store, {**CONFIG, 'job_kind': 'strm_sync'})
     store.db.execute("UPDATE organize_jobs SET state='running' WHERE id=?", (jid,))
     local = engine.root / '媒体库' / '剧' / 'x.ass'
     local.parent.mkdir(parents=True, exist_ok=True)
