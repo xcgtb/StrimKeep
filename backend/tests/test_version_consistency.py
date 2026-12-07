@@ -61,7 +61,7 @@ def test_version_script_reports_no_drift():
 
 
 def test_webhook_token_is_generated_server_side():
-    backend = (ROOT / 'backend/strimkeep/phase5_api.py').read_text(encoding='utf-8')
+    backend = (ROOT / 'backend/strimkeep/api/phase5_api.py').read_text(encoding='utf-8')
     frontend = (ROOT / 'frontend/src/Sync.vue').read_text(encoding='utf-8')
     assert 'secrets.token_urlsafe(24)' in backend
     assert 'Math.random' not in frontend

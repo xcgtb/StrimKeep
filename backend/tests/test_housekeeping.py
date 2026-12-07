@@ -104,7 +104,7 @@ def test_no_module_reads_dead_settings():
 
     root = Path(__file__).resolve().parents[1] / 'strimkeep'
     hits = {}
-    for path in root.glob('*.py'):
+    for path in root.rglob('*.py'):
         text = path.read_text(encoding='utf-8')
         for key in ('media_info_extract', 'media_info_inject_minutes'):
             assert "get('%s'" % key not in text, '%s 仍在读 %s' % (path.name, key)
@@ -113,7 +113,7 @@ def test_no_module_reads_dead_settings():
             hits[path.name] = count
     # 只有迁移函数读这四个老键（enabled/port/upstream/api_key），别处一律不许。
     assert hits == {'emby_proxy.py': 4}
-    text = (root / 'emby_proxy.py').read_text(encoding='utf-8')
+    text = (root / 'adapters' / 'emby_proxy.py').read_text(encoding='utf-8')
     head, _, rest = text.partition('def _migrate_legacy')
     tail = rest.partition('\n    def ')[2]
     for chunk in (head, tail):

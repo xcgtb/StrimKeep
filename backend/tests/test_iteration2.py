@@ -285,7 +285,7 @@ def test_prune_only_clears_old_finished_item_rows(tmp_path):
 
 def test_share_organize_no_longer_triggers_full_library_refresh():
     """分享整理要跟整理/同步一样走路径通知，不再整库重扫。"""
-    source = (Path(__file__).resolve().parents[1] / 'strimkeep' / 'share_service.py').read_text(encoding='utf-8')
+    source = (Path(__file__).resolve().parents[1] / 'strimkeep' / 'app' / 'share_service.py').read_text(encoding='utf-8')
     assert "'/Library/Refresh'" not in source      # 不再拼接全库刷新地址
     assert 'emby.enqueue(job_id)' in source
 

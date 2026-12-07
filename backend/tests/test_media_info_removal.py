@@ -12,8 +12,9 @@ def test_media_info_modules_and_runtime_wiring_are_removed():
     for name in ('native_media_info.py', 'media_info_api.py', 'media_info_log.py',
                  'media_info_policy.py', 'emby_media_inject.py'):
         assert not (root / 'strimkeep' / name).exists()
-    for name in ('main.py', 'worker.py', 'emby.py', 'sync.py', 'organizer.py'):
-        text = (root / 'strimkeep' / name).read_text(encoding='utf-8')
+    for name, subdir in (('main.py', 'api'), ('worker.py', 'workers'),
+                         ('emby.py', 'adapters'), ('sync.py', 'app'), ('organizer.py', 'app')):
+        text = (root / 'strimkeep' / subdir / name).read_text(encoding='utf-8')
         assert 'NativeMediaInfo' not in text
         assert 'inject_loop' not in text
         assert 'media_info_api' not in text
