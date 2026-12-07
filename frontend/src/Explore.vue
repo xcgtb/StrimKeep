@@ -10,8 +10,44 @@ const props=defineProps<{api:(path:string,method?:string,body?:unknown)=>Promise
 const kind = ref<'movie' | 'tv'>('movie'), sort = ref('popular'), page = ref(1)
 const genreIds = ref<number[]>([]), regions = ref<string[]>([])
 const browseYear = ref<number>(), searchYear = ref<number>()
+type CatalogSource = 'tmdb' | 'douban' | 'maoyan' | 'tencent'
+const source = ref<CatalogSource>('tmdb')
+const sourceOptions: {value: CatalogSource; label: string}[] = [
+  {value: 'tmdb', label: 'TMDB'}, {value: 'douban', label: '豆瓣'},
+  {value: 'maoyan', label: '猫眼'}, {value: 'tencent', label: '腾讯视频'},
+]
+const catalogTypes: Record<Exclude<CatalogSource, 'tmdb'>, Record<'movie' | 'tv', {v: string; t: string}[]>> = {
+  douban: {
+    movie: [{v: 'movie_hot', t: '热门电影'}, {v: 'movie_new', t: '新片榜'},
+      {v: 'movie_coming', t: '即将上映'}, {v: 'movie_playing', t: '正在上映'},
+      {v: 'movie_later', t: '近期热门'}, {v: 'movie_realtime', t: '实时热门'},
+      {v: 'movie_weekly', t: '一周口碑'}, {v: 'movie_top250', t: 'Top 250'}],
+    tv: [{v: 'tv_domestic', t: '国产剧'}, {v: 'tv_coming', t: '近期热门剧集'},
+      {v: 'tv_variety_show', t: '综艺'}, {v: 'tv_korean', t: '韩剧'},
+      {v: 'tv_japanese', t: '日剧'}, {v: 'tv_american', t: '欧美剧'},
+      {v: 'tv_realtime', t: '实时热门'}, {v: 'tv_animation', t: '动画'},
+      {v: 'tv_documentary', t: '纪录片'}],
+  },
+  maoyan: {
+    movie: [{v: 'movie', t: '网络电影'}],
+    tv: [{v: 'tv', t: '电视剧'}, {v: 'web_tv', t: '网络剧'}, {v: 'variety', t: '综艺'}],
+  },
+  tencent: {
+    movie: [{v: 'movie', t: '电影'}],
+    tv: [{v: 'tv', t: '电视剧'}, {v: 'hot', t: '热播'},
+      {v: 'child', t: '少儿'}, {v: 'cartoon', t: '动漫'}, {v: 'doco', t: '纪录片'}],
+  },
+}
+const catalogType = ref('movie_hot')
+const catalogOptions = computed(() => {
+  const value = source.value
+  return value === 'tmdb' ? [] : catalogTypes[value][kind.value]
+})
+function defaultCatalogType(value: Exclude<CatalogSource, 'tmdb'>, media: 'movie' | 'tv') {
+  return catalogTypes[value][media][0]?.v || ''
+}
 type ExploreItem = { id: number; kind: 'movie' | 'tv'; title: string; poster: string; rating: number;
-  year: string; badge: string; ratio?: string }
+  year: string; badge: string; ratio?: string; source?: string; source_label?: string }
 const moviesOnMobile = window.matchMedia('(max-width: 640px)')
 const perPage = ref(moviesOnMobile.matches ? 30 : 45)
 const resultHeading = ref<HTMLElement>()
@@ -30,7 +66,7 @@ watch(() => route.query.q, value => {
   page.value = 1
   void load()
 })
-const badgeClass:Record<string,string>={'已入库':'badge-ok','已完整':'badge-ok','连载中':'badge-partial','未入库':'badge-none','状态未知':'badge-unknown'}
+const badgeClass:Record<string,string>={'已入库':'badge-ok','已完整':'badge-ok','连载中':'badge-partial','未入库':'badge-none','状态未知':'badge-unknown','可订阅':'badge-none','待匹配':'badge-unknown'}
 
 let requestVersion=0
 let filterTimer: number | undefined
@@ -39,15 +75,23 @@ async function load(scroll = false){
   window.clearTimeout(filterTimer)
   const version=++requestVersion;busy.value=true;error.value=''
   try{
-    const q=new URLSearchParams({kind:kind.value,sort:activeQuery.value?'popular':sort.value,page:String(page.value),per_page:String(perPage.value)})
-    if (browsing.value) {
-      for (const genre of genreIds.value) q.append('genre', String(genre))
-      for (const region of regions.value) q.append('region', region)
+    let r: any
+    if (source.value !== 'tmdb') {
+      const q=new URLSearchParams({source:source.value,kind:kind.value,page:String(page.value)})
+      if (catalogType.value) q.set('catalog_type', catalogType.value)
+      r=await props.api('/explore/catalog?'+q.toString())
+      exploreCursor = undefined
+    } else {
+      const q=new URLSearchParams({kind:kind.value,sort:activeQuery.value?'popular':sort.value,page:String(page.value),per_page:String(perPage.value)})
+      if (browsing.value) {
+        for (const genre of genreIds.value) q.append('genre', String(genre))
+        for (const region of regions.value) q.append('region', region)
+      }
+      if ((browsing.value || activeQuery.value) && year.value) q.set('year', String(year.value))
+      if(activeQuery.value)q.set('q',activeQuery.value)
+      if (scroll && exploreCursor) q.set('cursor', exploreCursor)
+      r=await props.api('/explore/list?'+q.toString())
     }
-    if ((browsing.value || activeQuery.value) && year.value) q.set('year', String(year.value))
-    if(activeQuery.value)q.set('q',activeQuery.value)
-    if (scroll && exploreCursor) q.set('cursor', exploreCursor)
-    const r=await props.api('/explore/list?'+q.toString())
     if(version!==requestVersion)return
     items.value = r.items || []
     missingPosters.value.clear()
@@ -55,7 +99,7 @@ async function load(scroll = false){
     totalPages.value = r.total_pages || 1
     hasMore.value = r.has_more ?? page.value < totalPages.value
     relaxedYear.value = Boolean(r.relaxed_year)
-    exploreCursor = r.cursor || undefined
+    exploreCursor = source.value === 'tmdb' ? (r.cursor || undefined) : undefined
     if (r.restarted) ElMessage.info('浏览结果已过期，已更新至第一页')
     if (scroll && version === requestVersion) {
       await nextTick()
@@ -67,11 +111,29 @@ async function loadGenres(){
   const requested=kind.value
   try{const r=await props.api('/explore/genres?kind='+requested);if(kind.value===requested)genres.value=r.genres||[]}catch{}
 }
+function setSource(value: CatalogSource) {
+  if (source.value === value) return
+  source.value = value
+  clearSearchQuery()
+  genreIds.value = []
+  regions.value = []
+  browseYear.value = undefined
+  page.value = 1
+  if (value !== 'tmdb') catalogType.value = defaultCatalogType(value, kind.value)
+  void load()
+}
+function setCatalogType(value: string) {
+  if (catalogType.value === value) return
+  catalogType.value = value
+  page.value = 1
+  void load()
+}
 function pick(value: 'movie' | 'tv') {
   if (kind.value === value) return
   kind.value = value
   genreIds.value = []
   genres.value = []
+  if (source.value !== 'tmdb') catalogType.value = defaultCatalogType(source.value, value)
   if (['now_playing', 'upcoming', 'on_the_air', 'airing_today'].includes(sort.value)) sort.value = 'popular'
   page.value = 1
   void loadGenres()
@@ -139,6 +201,10 @@ function go(value: number) {
 function doSearch(){
   let text = searchInput.value.trim()
   if (!text) { clearSearch(); return }
+  if (source.value !== 'tmdb') {
+    source.value = 'tmdb'
+    void loadGenres()
+  }
   const match = text.match(/[\(（\[]?\s*((?:19|20)\d{2})\s*[\)）\]]?$/)
   const title = match && text.slice(0, match.index).trim()
   if (match && title) {
@@ -592,7 +658,7 @@ async function copyResource(item: ResourceItem) {
     ElMessage.success('链接已复制')
   } catch (e) { ElMessage.error((e as Error).message) }
 }
-const poster=(p:string)=>p?`https://image.tmdb.org/t/p/w500${p}`:''
+const poster=(p:string)=>p ? (p.startsWith('http') ? p : `https://image.tmdb.org/t/p/w500${p}`) : ''
 function updatePageSize(event: MediaQueryListEvent) {
   perPage.value = event.matches ? 30 : 45
   page.value = 1
@@ -640,14 +706,26 @@ onUnmounted(() => {
       <button type="button" :aria-pressed="kind==='movie'" @click="pick('movie')">电影</button>
       <button type="button" :aria-pressed="kind==='tv'" @click="pick('tv')">剧集</button>
     </div>
+    <div class="source-switch" role="group" aria-label="目录来源">
+      <button v-for="option in sourceOptions" :key="option.value" type="button"
+        :aria-pressed="source===option.value" @click="setSource(option.value)">{{option.label}}</button>
+    </div>
   </div>
 
-  <div v-if="!activeQuery" class="sort-options" role="group" aria-label="浏览排序">
+  <div v-if="!activeQuery && source==='tmdb'" class="sort-options" role="group" aria-label="浏览排序">
     <button v-for="option in sortOptions" :key="option.v" type="button"
       :aria-pressed="sort===option.v" @click="setSort(option.v)">{{option.t}}</button>
   </div>
 
-  <div v-if="browsing || activeQuery" class="browse-filters">
+  <div v-if="source!=='tmdb'" class="catalog-filters">
+    <span class="filter-label">榜单</span>
+    <el-select :model-value="catalogType" aria-label="目录榜单" @update:model-value="setCatalogType">
+      <el-option v-for="option in catalogOptions" :key="option.v" :label="option.t" :value="option.v"/>
+    </el-select>
+    <span class="hint">目录来自 TgtoDrive；条目映射到 TMDB 后，查找资源仍使用现有搜索。</span>
+  </div>
+
+  <div v-if="source==='tmdb' && (browsing || activeQuery)" class="browse-filters">
     <template v-if="browsing">
       <div class="filter-row wide-filters" role="group" aria-label="影视类型">
         <span class="filter-label">类型</span>
@@ -719,7 +797,7 @@ onUnmounted(() => {
 </div>
 <div class="explore-info">
 <h3 :title="it.title">{{it.title}}</h3>
-<p class="muted card-year">{{it.year}}</p>
+<p class="muted card-year">{{it.year}}<span v-if="it.source_label"> · {{it.source_label}}</span></p>
 <div class="card-actions">
 <el-button size="small" @click="findResources(it)">查找资源</el-button>
 <el-button class="subscribe-card-button" size="small" @click="subscribeTo(it)">
@@ -886,6 +964,37 @@ onUnmounted(() => {
   cursor: pointer;
 }
 .kind-switch button[aria-pressed='true'] { background: var(--el-color-primary-light-9); color: var(--accent); font-weight: 700; }
+.source-switch {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.source-switch button {
+  min-width: 56px;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.source-switch button[aria-pressed='true'] { background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 1px 3px rgb(24 40 62 / 12%); }
+.catalog-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.catalog-filters :deep(.el-select) { width: min(260px, 100%); }
+.catalog-filters .hint { margin: 0; }
 .filter-bar {
   margin-bottom: 18px;
   border: 1px solid var(--line);
@@ -1072,6 +1181,8 @@ onUnmounted(() => {
   .kind-switch { justify-self: stretch; background: var(--surface-soft); }
   .kind-switch button { flex: 1; min-height: 40px; }
   .kind-switch button[aria-pressed='true'] { background: var(--surface); box-shadow: 0 1px 3px rgb(24 40 62 / 14%); }
+  .source-switch { justify-self: stretch; overflow-x: auto; }
+  .source-switch button { flex: 1; min-width: 0; min-height: 38px; }
   .search-row { max-width: none; }
   .sort-options { gap: 2px 3px; margin-top: 5px; }
   .sort-options button { min-height: 34px; padding-inline: 6px; }

@@ -8,7 +8,43 @@ from strimkeep.organizer import Organizer
 from test_organize import MemoryCloud
 
 
-def test_tv_badge_keeps_series_when_movie_shares_tmdb_id(tmp_path, monkeypatch):
+def test_catalog_endpoint_normalizes_ttd_rankings(tmp_path, monkeypatch):
+    monkeypatch.setenv('ADMIN_USERNAME', 'admin')
+    monkeypatch.setenv('ADMIN_PASSWORD', 'test-password-1234')
+    app = create_app(tmp_path / 'data', tmp_path / 'strm', MemoryCloud)
+
+    def handler(request):
+        assert request.url.path.endswith('/api/media/rankings/douban')
+        assert request.headers['authorization'] == 'Bearer ttd-token'
+        return httpx.Response(200, json={'success': True, 'data': {
+            'provider_label': '豆瓣',
+            'items': [{
+                'title': '目录条目', 'tmdb_id': 12345, 'media_type': 'movie',
+                'year': '2026', 'poster_url': 'https://image.example/p.jpg',
+                'score': 8.6, 'subscribable': True,
+            }],
+        }})
+
+    with TestClient(app) as client:
+        login = client.post('/api/v1/auth/login',
+                            json={'username': 'admin', 'password': 'test-password-1234'})
+        assert login.status_code == 200
+        client.headers['X-CSRF-Token'] = login.json()['csrf']
+        app.state.store.set_many({'resource_search_sources': {
+            'sites': [{'kind': 'ttd', 'name': 'TTD', 'base_url': 'https://ttd.local',
+                       'api_key': 'ttd-token', 'enabled': True}],
+            'telegram_channels': [],
+        }})
+        app.state.http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        data = client.get('/api/v1/explore/catalog',
+                          params={'source': 'douban', 'kind': 'movie'}).json()
+        assert data['items'] == [{
+            'id': 12345, 'kind': 'movie', 'title': '目录条目',
+            'poster': 'https://image.example/p.jpg', 'rating': 8.6,
+            'year': '2026', 'badge': '可订阅', 'ratio': None,
+            'source': 'douban', 'source_label': '豆瓣',
+        }]
+
     monkeypatch.setenv('ADMIN_USERNAME', 'admin')
     monkeypatch.setenv('ADMIN_PASSWORD', 'test-password-1234')
     monkeypatch.setattr(Organizer, 'start', lambda self: None)

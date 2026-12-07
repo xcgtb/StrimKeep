@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from collections import OrderedDict
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import Depends, HTTPException, Query
@@ -452,3 +452,76 @@ def install_explore(app, store, admin):
                 'badge': badge, 'ratio': ratio,
             })
         return {**pagination, 'items': items}
+
+    @app.get('/api/v1/explore/catalog', dependencies=[Depends(admin)])
+    async def explore_catalog(
+        source: Literal['douban', 'maoyan', 'tencent'] = Query(...),
+        kind: Literal['movie', 'tv'] = Query('movie'),
+        page: int = Query(1, ge=1, le=100),
+        catalog_type: str = Query('', max_length=80),
+    ):
+        """Normalize TgtoDrive's Douban/Maoyan/Tencent ranking feeds.
+
+        The catalog only supplies discovery metadata.  Every retained item must
+        carry a TMDB id, so the existing resource search and subscriptions stay
+        unchanged.
+        """
+        from .resource_discovery import discovery_config
+        cfg = discovery_config(store)
+        site = next((item for item in cfg.sites if item.kind == 'ttd' and item.enabled), None)
+        if site is None or not site.api_key:
+            raise HTTPException(409, '请先在「系统设置 → 资源来源」配置 TTD OpenAPI。')
+        defaults = {'douban': {'movie': 'movie_hot', 'tv': 'tv_domestic'},
+                    'maoyan': {'movie': 'movie', 'tv': 'tv'},
+                    'tencent': {'movie': 'movie', 'tv': 'tv'}}
+        selected_type = (catalog_type or defaults[source][kind]).strip()
+        try:
+            response = await app.state.http.get(
+                site.base_url.rstrip('/') + '/api/media/rankings/' + source,
+                params={'media_type': selected_type, 'region': 'CN', 'page': page},
+                headers={'Authorization': 'Bearer ' + site.api_key,
+                         'Accept': 'application/json'},
+                timeout=30)
+            response.raise_for_status()
+            data = response.json().get('data') or {}
+        except Exception as exc:
+            raise HTTPException(502, '目录来源暂时不可用：%s' % type(exc).__name__) from None
+        raw_items = data.get('items') or []
+        items = []
+        for raw in raw_items:
+            if not isinstance(raw, dict):
+                continue
+            try:
+                tid = int(raw.get('tmdb_id') or 0)
+            except (TypeError, ValueError):
+                continue
+            media_type = str(raw.get('media_type') or '').lower()
+            if media_type in ('web_tv', 'variety'):
+                media_type = 'tv'
+            if not tid or media_type not in ('movie', 'tv') or media_type != kind:
+                continue
+            raw_year = str(raw.get('year') or '')
+            if not raw_year:
+                raw_year = str(raw.get('release_date') or '')[:4]
+            rating = raw.get('vote_average')
+            if rating in (None, '', 0):
+                rating = raw.get('score') or raw.get('douban_rating') or 0
+            try:
+                rating = round(float(rating or 0), 1)
+            except (TypeError, ValueError):
+                rating = 0
+            items.append({
+                'id': tid,
+                'kind': kind,
+                'title': str(raw.get('title') or raw.get('original_title') or '未命名')[:200],
+                'poster': str(raw.get('poster_url') or ''),
+                'rating': rating,
+                'year': raw_year,
+                'badge': '可订阅' if raw.get('subscribable') else '待匹配',
+                'ratio': None,
+                'source': source,
+                'source_label': data.get('provider_label') or source,
+            })
+        has_more = len(raw_items) >= 20
+        return {'items': items, 'page': page, 'total_pages': page + (1 if has_more else 0),
+                'has_more': has_more, 'source': source, 'catalog_type': selected_type}
