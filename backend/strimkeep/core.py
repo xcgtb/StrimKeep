@@ -14,6 +14,11 @@ from pathlib import Path
 from .fsutil import UnsafePath, atomic_write as _write_atomic
 
 
+# 转存任务的分享码/提取码在 settings 里的键前缀（原在 store.py；搬到叶子模块，
+# 避免 jobs.py 为了拿它 import store，与 store.jobs 的惰性 import 形成循环依赖）。
+TRANSFER_SECRET = 'transfer-secret:'
+
+
 class Stopped(Exception):
     """任务被暂停或取消：向上冒泡，由流水线收尾。"""
 

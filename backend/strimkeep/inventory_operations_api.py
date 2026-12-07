@@ -7,7 +7,7 @@ from fastapi import Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from .inventory import project, registered_rows
-from .inventory_api import inventory_config_value
+from .inventory_config import inventory_config_value
 from .inventory_delete_adapter import delete_many, delete_one, recover_missing_delete
 from .inventory_executor import execute_simulated
 from .inventory_operations import dual_actions, manual_actions, single_actions

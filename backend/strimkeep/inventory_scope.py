@@ -36,7 +36,7 @@ def _work_name(relative):
 
 def verify_work(engine, expected, action, work_paths=None, *, missing_target=False):
     """Check plan targets, retained evidence and STRM membership for this work."""
-    from .inventory_api import inventory_config_value
+    from .inventory_config import inventory_config_value
     store, root = engine.store, Path(engine.root)
     roots = resolve_roots(root, store)
     policy = {'upgrade': public_policy(store.get('upgrade_policy')),

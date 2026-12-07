@@ -312,7 +312,7 @@ class Jobs:
         原实现是 `Store.settle_terminal_job`；搬到这里是为了让「进终态」和「收口」
         在同一个模块里，没有第二条路可以只改状态不收口。
         """
-        from .store import TRANSFER_SECRET
+        from .core import TRANSFER_SECRET
         marks = ','.join('?' for _ in SETTLE_STATES)
         with self._atomic():
             settled = self.store.db.execute(

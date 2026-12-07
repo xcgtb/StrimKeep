@@ -47,7 +47,8 @@ SESSION_SECONDS = 30 * 24 * 60 * 60
 # 避免「任务结束了、条目还停在 discovered」的行永远留在库里污染统计。
 TERMINAL_JOB_STATES = ('completed', 'partial', 'cancelled')
 # 转存任务的分享码/提取码在 settings 里的键前缀（值经 Fernet 加密）。
-TRANSFER_SECRET = 'transfer-secret:'
+# 定义已移到 core.py（叶子模块）；这里保留 re-export 兼容旧的 from .store import。
+from .core import TRANSFER_SECRET  # noqa: F401
 TRANSFER_UPDATE = 'transfer-update:'
 
 # 0.9.55：事件表按 kind 单独封顶。全局 2 万 FIFO 时，高频低价值事件稳定占掉一半名额
