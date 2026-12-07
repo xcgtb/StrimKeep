@@ -24,7 +24,7 @@ MAX_CHANNELS = 8
 MAX_RESULTS = 100
 MAX_RESPONSE_BYTES = 1024 * 1024
 SEARCH_TIMEOUT = 10
-TTD_SOURCES = ('re0', 'guanying', 'seedhub')
+TTD_SOURCES = ('re0',)
 PAN_TYPES = {'115': 'share', 'magnet': 'magnet', 'ed2k': 'ed2k'}
 LABELS = {'share': '115 网盘', 'magnet': '磁力', 'ed2k': 'ED2K'}
 

@@ -206,7 +206,7 @@ def test_ttd_provider_search_resolve_and_masked_token(tmp_path, monkeypatch):
             assert request.headers['authorization'] == 'Bearer ttd-token'
             assert json.loads(request.content) == {
                 'title': '示例片名', 'tmdb_id': 42, 'media_type': 'movie',
-                'year': '2026', 'sources': ['re0', 'guanying', 'seedhub'],
+                'year': '2026', 'sources': ['re0'],
                 'aliases': [], 'provider': '', 'preferences': {},
             }
             return httpx.Response(200, json={'success': True, 'data': {'items': [{
