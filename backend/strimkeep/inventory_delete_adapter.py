@@ -7,43 +7,12 @@ also verifies the exact target and its source identity before deletion.
 来源可核实性决定删除范围：分享侧只要本地文件（缺登记也删，删不掉登记就跳过
 revoked 更新）；网盘侧必须有登记，否则拒绝——不能凭文件名猜 115 上删哪个文件。
 """
-import os
 from pathlib import Path, PurePosixPath
 
 from .inventory_fs import is_synthetic, resolve_roots
+from .inventory_orphans import cleanup_empty_work
 from .inventory_snapshot import _fingerprint
 from .inventory_sources import optional_account, source_fingerprints
-
-
-def cleanup_empty_work(engine, relative):
-    """After a confirmed deletion, remove an empty TMDB work directory."""
-    from .inventory_orphans import MEDIA_DIR, _within_scope, clean_one, fingerprint, inventory
-    try:
-        roots = list(resolve_roots(engine.root, engine.store).values())
-        if not _within_scope(PurePosixPath(relative), roots):
-            return
-        parts = PurePosixPath(relative).parts
-        candidates = [i for i, name in enumerate(parts[:-1]) if MEDIA_DIR.search(name)]
-        if len(candidates) != 1:
-            return
-        work = PurePosixPath(*parts[:candidates[0] + 1]).as_posix()
-        # 目录是事实：作品目录里还有任何 STRM 就留着。以前查台账，未登记的
-        # 残留文件会被当成「已经空了」而被清掉侧车。
-        base = Path(engine.root).joinpath(*PurePosixPath(work).parts)
-        if not base.is_dir():
-            return
-        for _current, _dirs, files in os.walk(base, followlinks=False):
-            if any(name.lower().endswith('.strm') for name in files):
-                return
-        entries = inventory(engine.root, work, roots)
-        result = clean_one(engine.root, roots, work, fingerprint(entries), engine.store.root / 'cleanup' / 'orphans')
-        if hasattr(engine.store, 'event'):
-            engine.store.event('inventory', '作品残留清理：%s；文件 %d，目录 %d%s' %
-                               (work, result['files_removed'], result['dirs_removed'],
-                                '；部分未完成' if result['errors'] else ''))
-    except Exception:
-        # Other episodes, unknown files and unreadable paths must be retained.
-        return
 
 
 async def delete_many(engine, evidences):

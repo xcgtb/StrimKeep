@@ -21,7 +21,7 @@
 |---|---|---|
 | ~~`jobs ↔ store`~~ | jobs 为拿 `TRANSFER_SECRET` import store；store.jobs 惰性 import Jobs | ✅ 常量移到 `core.py`（叶子），环断开 |
 | ~~`inventory_api ↔ inventory_operations_api`~~ | 互相取 `inventory_config_value` / `PlanRequest` | ✅ `InventoryConfig`+`inventory_config_value` 抽到新叶子 `inventory_config.py` |
-| `deep_delete ↔ inventory_delete_adapter` | `cleanup_empty_work`（adapter）与 `guarded_managed_delete*`（deep_delete）互相调用 | ⏳ 待修，见 §3 |
+| `deep_delete ↔ inventory_delete_adapter` | `cleanup_empty_work`（adapter）与 `guarded_managed_delete*`（deep_delete）互相调用 | ✅ `cleanup_empty_work` 移回它的家 `inventory_orphans.py`，`deep_delete`/`adapter` 都从 orphans import，环断开 |
 
 ## 3. 剩余环的修法（`deep_delete ↔ inventory_delete_adapter`）
 

@@ -453,7 +453,7 @@ async def guarded_managed_delete_many(engine, targets):
         works.add(info['relative'].rsplit('/', 1)[0] if '/' in info['relative'] else info['relative'])
     # 整部作品删空后，把空的 TMDB 目录一起收掉（单条路径里由 cleanup_empty_work 负责）。
     if works:
-        from .inventory_delete_adapter import cleanup_empty_work
+        from .inventory_orphans import cleanup_empty_work
         for relative in works:
             try:
                 await asyncio.to_thread(cleanup_empty_work, engine, relative)

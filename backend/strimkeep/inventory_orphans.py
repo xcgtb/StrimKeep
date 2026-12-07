@@ -10,11 +10,41 @@ import secrets
 from pathlib import Path, PurePosixPath
 
 from .fsops import SIDECAR_EXT
-from .inventory_fs import SHARE_ROOT, library_path
+from .inventory_fs import SHARE_ROOT, library_path, resolve_roots
 from .media import KNOWN_VIDEOS
 
 MEDIA_DIR = re.compile(r'(?i)\{tmdb-[1-9]\d*\}')
 MAX_ITEMS = 1000
+
+
+def cleanup_empty_work(engine, relative):
+    """After a confirmed deletion, remove an empty TMDB work directory."""
+    try:
+        roots = list(resolve_roots(engine.root, engine.store).values())
+        if not _within_scope(PurePosixPath(relative), roots):
+            return
+        parts = PurePosixPath(relative).parts
+        candidates = [i for i, name in enumerate(parts[:-1]) if MEDIA_DIR.search(name)]
+        if len(candidates) != 1:
+            return
+        work = PurePosixPath(*parts[:candidates[0] + 1]).as_posix()
+        # 目录是事实：作品目录里还有任何 STRM 就留着。以前查台账，未登记的
+        # 残留文件会被当成「已经空了」而被清掉侧车。
+        base = Path(engine.root).joinpath(*PurePosixPath(work).parts)
+        if not base.is_dir():
+            return
+        for _current, _dirs, files in os.walk(base, followlinks=False):
+            if any(name.lower().endswith('.strm') for name in files):
+                return
+        entries = inventory(engine.root, work, roots)
+        result = clean_one(engine.root, roots, work, fingerprint(entries), engine.store.root / 'cleanup' / 'orphans')
+        if hasattr(engine.store, 'event'):
+            engine.store.event('inventory', '作品残留清理：%s；文件 %d，目录 %d%s' %
+                               (work, result['files_removed'], result['dirs_removed'],
+                                '；部分未完成' if result['errors'] else ''))
+    except Exception:
+        # Other episodes, unknown files and unreadable paths must be retained.
+        return
 
 
 class ProtectedContent(ValueError):
