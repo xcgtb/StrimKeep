@@ -739,6 +739,12 @@ class Notifications:
         elif kind=='share_organize':
             title={'completed':'✅ 分享 STRM 整理完成','partial':'⚠️ 分享 STRM 部分待处理','needs_review':'⚠️ 分享 STRM 待核查','waiting_login':'🔑 分享 STRM 等待登录'}.get(state,title)
             if state=='completed' and row['stage']=='分享 STRM 已生成':title='✅ 分享 STRM 已生成，等待整理'
+        if kind in ('share_organize', 'transfer') and state=='needs_review' and ('CLOUD_UNAVAILABLE' in str(row['stage'] or '')
+                                      or '115 请求未完成' in str(row['message'] or '')):
+            title = '⏳ 分享 STRM 等待自动重试' if kind=='share_organize' else '⏳ 网盘转存等待自动重试'
+        if kind in ('share_organize', 'transfer') and state=='needs_review' and ('CLOUD_UNAVAILABLE' in str(row['stage'] or '')
+                                      or '115 请求未完成' in str(row['message'] or '')):
+            title = '⏳ 分享 STRM 等待自动重试' if kind=='share_organize' else '⏳ 网盘转存等待自动重试'
         if kind=='strm_sync' and json.loads(row['config']).get('sync_mode')=='sweep':
             await self.publish(f'strm:{row["id"]}:summary','🧹 STRM 本地巡检',row['message'] or '',
                                'success' if state=='completed' else 'warning',row['id'],category='strm_summary')

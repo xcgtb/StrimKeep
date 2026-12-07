@@ -573,7 +573,15 @@ class Cloud115:
                         self.next_request = max(self.next_request, self.clock() + self.interval(_kind))
 
     async def status(self):
-        ok = await self.call(self.client().login_status)
+        for attempt in range(2):
+            try:
+                ok = await self.call(self.client().login_status)
+                break
+            except CloudError as exc:
+                if exc.code == 'CLOUD_UNAVAILABLE' and attempt == 0:
+                    await self.sleep(2)
+                    continue
+                raise
         if not ok:
             raise CloudError('115 登录已失效，请重新登录。', 'LOGIN_INVALID', 401)
         return {'connected': True}

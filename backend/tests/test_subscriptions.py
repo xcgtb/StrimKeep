@@ -59,6 +59,7 @@ def follow(tmp_path):
             'pilot': ['海岸线.2025.S01E01.1080p.mkv'],
             'movieexample': ['远山来信.2025.1080p.WEB-DL.mkv'],
             'badmovie': ['远山来信.2025.1080p.CAM.mkv'],
+            **{f'ep{n}': [f'海岸线.2025.S01E{n:02d}.1080p.mkv'] for n in range(2, 9)},
         }
         assert cid == '0'
         return [{'id': str(index), 'name': name, 'size': 1000, 'is_dir': False}
@@ -136,6 +137,24 @@ def test_worker_uses_both_libraries_and_holds_packs_then_confirms_inventory(foll
     asyncio.run(service.tick())
     assert current(service)['state'] == 'caught_up'
     assert current(service)['details']['present'] == [1, 3, 4]
+
+
+def test_one_check_can_submit_more_than_four_missing_episodes(follow, monkeypatch):
+    service, metadata = follow
+    insert(service)
+    media(service, 1)
+    metadata['tv/78/season/1']['episodes'] = [
+        {'episode_number': n, 'air_date': f'2025-04-{n:02d}'} for n in range(1, 9)
+    ]
+    monkeypatch.setattr(subscriptions, 'discover_resources', source([
+        item(f'ep{n}', f'海岸线.2025.S01E{n:02d}.1080p') for n in range(2, 9)
+    ]))
+    asyncio.run(service.tick())
+    row = current(service)
+    assert row['details']['missing'] == list(range(2, 9))
+    assert row['details']['submitted'] == list(range(2, 9))
+    assert service.store.db.execute(
+        'SELECT count(*) FROM media_subscription_attempts').fetchone()[0] == 7
 
 
 def test_premiere_waits_then_enqueues_share_job_and_can_pause(follow, monkeypatch):

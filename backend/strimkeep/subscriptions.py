@@ -26,6 +26,9 @@ from .transfer import shares
 CHECK_INTERVAL = 1800
 WAIT_INTERVAL = 21600
 REVIEW_AFTER = 86400
+# 一轮订阅检查最多核对多少个候选。太小会让多集缺失剧集需要反复手动检查；
+# 太大则可能在短时间内连续读取大量 115 分享。12 个通常可覆盖一季新增集。
+VERIFY_LIMIT = 12
 PACK = re.compile(r'全\s*\d+\s*[集话話]|全集|全季|合集|剧集包|\b(?:complete|pack)\b|'
                   r'(?:[EePp]|\d)[\s]*[-–~～至到][\s]*(?:[EePp]\s*)?\d{1,3}(?![\d.pP])', re.I)
 TITLE_CUT = re.compile(r'^[^\w\[\(【（]+', re.UNICODE)
@@ -499,7 +502,7 @@ class MediaSubscriptions:
                                             for name in item.get('source_names', [])), default=len(priorities)))
         offset = json.loads(row['details']).get('search_offset', 0) % max(1, len(items))
         for index, item in enumerate(items[offset:] + items[:offset], offset):
-            if checked >= 4:
+            if checked >= VERIFY_LIMIT:
                 progress['search_offset'] = index % len(items)
                 break
             hint = release_hint(item['title'], details, media_type, season, years)
@@ -568,7 +571,7 @@ class MediaSubscriptions:
 
         for row in rows:
             try:
-                async with asyncio.timeout(90):
+                async with asyncio.timeout(180):
                     await self.check(row, snapshot)
             except NeedsReview as exc:
                 self.update(row, 'review', str(exc), details={})
