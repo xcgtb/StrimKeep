@@ -2,6 +2,10 @@
 
 每个版本的完整说明在 [`docs/releases/`](docs/releases/)。GitHub Release 使用同一份内容。
 
+## 3.7.24
+
+- 外部目录没有 `poster_url` 时按 TMDB ID 回退到 StrimKeep 海报接口，和 TMDB 目录一致。
+
 ## 3.7.23
 
 - 外部目录（豆瓣/猫眼/腾讯）卡片补齐 Emby 入库状态和集数比例。

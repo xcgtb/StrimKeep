@@ -659,6 +659,8 @@ async function copyResource(item: ResourceItem) {
   } catch (e) { ElMessage.error((e as Error).message) }
 }
 const poster=(p:string)=>p ? (p.startsWith('http') ? p : `https://image.tmdb.org/t/p/w500${p}`) : ''
+const cardPoster=(item:ExploreItem)=>item.poster ? poster(item.poster)
+  : item.id ? `/api/v1/dashboard/tmdb-poster/${item.kind}/${item.id}` : ''
 function updatePageSize(event: MediaQueryListEvent) {
   perPage.value = event.matches ? 30 : 45
   page.value = 1
@@ -789,7 +791,7 @@ onUnmounted(() => {
 <div v-else class="explore-grid" :aria-busy="busy">
 <article v-for="it in items" :key="it.kind+':'+it.id" class="explore-card">
 <div class="poster-image">
-<img v-if="it.poster && !missingPosters.has(it.id)" :src="poster(it.poster)" loading="lazy" decoding="async"
+<img v-if="cardPoster(it) && !missingPosters.has(it.id)" :src="cardPoster(it)" loading="lazy" decoding="async"
   :alt="it.title" @error="missingPosters.add(it.id)"/>
 <div v-else class="poster-placeholder" aria-label="暂无海报" role="img"><el-icon><Film/></el-icon></div>
 <span v-if="it.rating" class="ov rating" aria-label="评分">{{it.rating.toFixed(1)}}</span>
