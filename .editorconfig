@@ -1,0 +1,26 @@
+# EditorConfig：让不同编辑器/系统下缩进、编码、换行保持一致。
+# 根目录生效，优先级低于更内层的 .editorconfig。
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# 前端：两空格缩进
+[*.{js,mjs,cjs,ts,vue,json,css,scss,html,md}]
+indent_style = space
+indent_size = 2
+
+# 后端：四空格缩进（PEP 8）
+[*.py]
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[Makefile]
+indent_style = tab
