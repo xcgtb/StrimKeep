@@ -70,6 +70,7 @@ class SubscriptionInput(BaseModel):
     auto_switch: bool = True
     minimum_resolution: Literal[0, 720, 1080, 2160] = 0
     preferred_sources: list[str] = Field(default_factory=list, max_length=16)
+    ttd_sources: list[Literal['re0', 'guanying', 'seedhub']] = Field(default_factory=list, max_length=3)
 
 
 def meets_resolution(name, minimum):
@@ -489,7 +490,8 @@ class MediaSubscriptions:
         result = await discover_resources(self.store, engine.http, engine.telegram,
                                           details['title' if movie else 'name'],
                                           tmdb_id=int(row['tmdb_id']),
-                                          media_type=row['media_type'])
+                                          media_type=row['media_type'],
+                                          ttd_sources=json.loads(row['ttd_sources'] or '[]'))
         progress['sources'] = result['sources']
         if not result['sources'] or all(source.get('error') for source in result['sources']):
             self.update(row, 'error', '暂无可用搜索来源，请检查 PanSou 和 Telegram 搜索频道。', details=progress)
@@ -601,6 +603,10 @@ class MediaSubscriptions:
             data['preferred_sources'] = json.loads(data['preferred_sources'] or '[]')
         except (TypeError, ValueError):
             data['preferred_sources'] = []
+        try:
+            data['ttd_sources'] = json.loads(data.get('ttd_sources') or '[]')
+        except (TypeError, ValueError):
+            data['ttd_sources'] = []
         fields = ('episode', 'job_id', 'inbox_id', 'created', 'job_state', 'inbox_state')
         data['attempts'] = [{key: attempt[key] for key in fields} for attempt in self.attempts(row)[-12:]]
         data['rejected_attempts'] = [dict(attempt) for attempt in self.store.db.execute(
@@ -674,17 +680,23 @@ def install_subscriptions(app, store, admin):
             title = details['title' if media_type == 'movie' else 'name']
         backfill = media_type == 'tv' and body.backfill
         preferred = list(dict.fromkeys(s.strip()[:60] for s in body.preferred_sources if s.strip()))
+        ttd_sources = list(dict.fromkeys(body.ttd_sources))
         try:
             old_preferred = json.loads(row['preferred_sources'] or '[]') if row else []
         except (TypeError, ValueError):
             old_preferred = []
+        try:
+            old_ttd_sources = json.loads(row['ttd_sources'] or '[]') if row else []
+        except (TypeError, ValueError):
+            old_ttd_sources = []
         reset = bool(row) and (
             row['state'] in ('review', 'error', 'completed')
             or row['share_action'] != body.share_action
             or bool(row['backfill']) != backfill
             or bool(row['auto_switch']) != body.auto_switch
             or int(row['minimum_resolution'] or 0) != body.minimum_resolution
-            or old_preferred != preferred)
+            or old_preferred != preferred
+            or old_ttd_sources != ttd_sources)
         # The revision used by a running check changes even if the same settings are saved twice.
         next_check = time.time()
         with store.transaction():
@@ -698,14 +710,15 @@ def install_subscriptions(app, store, admin):
             store.db.execute(
                 """INSERT INTO media_subscriptions
                    (media_type,tmdb_id,season,title,enabled,share_action,backfill,next_check,
-                    auto_switch,minimum_resolution,preferred_sources)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(media_type,tmdb_id,season) DO UPDATE SET
+                    auto_switch,minimum_resolution,preferred_sources,ttd_sources)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(media_type,tmdb_id,season) DO UPDATE SET
                      enabled=excluded.enabled,share_action=excluded.share_action,backfill=excluded.backfill,
                      next_check=excluded.next_check,state='pending',message='',auto_switch=excluded.auto_switch,
-                     minimum_resolution=excluded.minimum_resolution,preferred_sources=excluded.preferred_sources""",
+                     minimum_resolution=excluded.minimum_resolution,preferred_sources=excluded.preferred_sources,
+                     ttd_sources=excluded.ttd_sources""",
                 (*key, title, body.enabled, body.share_action, backfill, next_check,
                  body.auto_switch, body.minimum_resolution,
-                 json.dumps(preferred, ensure_ascii=False)))
+                 json.dumps(preferred, ensure_ascii=False), json.dumps(ttd_sources, ensure_ascii=False)))
         return {'saved': True}
 
     def retry_work(media_type, tmdb_id, season):

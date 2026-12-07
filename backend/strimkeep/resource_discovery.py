@@ -25,7 +25,8 @@ MAX_CHANNELS = 8
 MAX_RESULTS = 100
 MAX_RESPONSE_BYTES = 1024 * 1024
 SEARCH_TIMEOUT = 10
-TTD_SOURCES = ('re0',)
+TTD_SOURCES = ('re0', 'guanying', 'seedhub')
+TTD_DEFAULT_SOURCES = ('re0',)
 PAN_TYPES = {'115': 'share', 'magnet': 'magnet', 'ed2k': 'ed2k'}
 LABELS = {'share': '115 网盘', 'magnet': '磁力', 'ed2k': 'ED2K'}
 
@@ -338,20 +339,24 @@ def _ttd_item(raw, site, title, default_source='re0'):
     }
 
 
-async def search_ttd(http, site, title, year='', tmdb_id=0, media_type='movie'):
+async def search_ttd(http, site, title, year='', tmdb_id=0, media_type='movie', sources=None):
     """Search TgtoDrive's TTD OpenAPI.
 
     TTD returns metadata and a slug; the 115 share link is only obtained through
-    the explicit copy-link endpoint because it may consume account points.
+    the explicit copy-link endpoint because it may consume account points.  The
+    selected upstream sources are a hard filter: only those TTD providers are
+    queried, so the same choice applies to both follow and backfill checks.
     """
     if not site.api_key:
         raise SourceError('TTD OpenAPI 令牌未配置。')
     if not tmdb_id:
         raise SourceError('TTD 搜索需要 TMDB ID。')
+    selected = tuple(source for source in (sources or TTD_DEFAULT_SOURCES)
+                     if source in TTD_SOURCES) or TTD_DEFAULT_SOURCES
     payload = {
         'title': title.strip(), 'tmdb_id': int(tmdb_id),
         'media_type': media_type if media_type in ('movie', 'tv') else 'movie',
-        'year': year, 'sources': list(TTD_SOURCES), 'aliases': [],
+        'year': year, 'sources': list(selected), 'aliases': [],
         'provider': '', 'preferences': {},
     }
     data = json.loads(await read_response(
@@ -378,11 +383,11 @@ async def search_ttd(http, site, title, year='', tmdb_id=0, media_type='movie'):
     return items
 
 
-async def search_site(http, site, title, year='', tmdb_id=0, media_type='movie'):
+async def search_site(http, site, title, year='', tmdb_id=0, media_type='movie', ttd_sources=None):
     if site.kind == 'prowlarr':
         return await search_prowlarr(http, site, title, year)
     if site.kind == 'ttd':
-        return await search_ttd(http, site, title, year, tmdb_id, media_type)
+        return await search_ttd(http, site, title, year, tmdb_id, media_type, ttd_sources)
     return await search_pansou(http, site, title)
 
 
@@ -437,7 +442,7 @@ def discovery_config(store):
 
 
 async def resource_snapshots(store, http, telegram, title, *, year='', tmdb_id=0,
-                             media_type='movie'):
+                             media_type='movie', ttd_sources=None):
     cfg = discovery_config(store)
     titles = {row['name']: row['title'] for row in
               store.db.execute('SELECT name,title FROM channel_state')}
@@ -445,7 +450,7 @@ async def resource_snapshots(store, http, telegram, title, *, year='', tmdb_id=0
     async def indexed(index, name, search, *args):
         return index, await search_source(name, search(*args))
 
-    sources = [(site.name, search_site, (http, site, title, year, tmdb_id, media_type))
+    sources = [(site.name, search_site, (http, site, title, year, tmdb_id, media_type, ttd_sources))
                for site in cfg.sites if site.enabled]
     for channel in cfg.telegram_channels:
         label = titles.get(channel) or channel
@@ -468,9 +473,10 @@ async def resource_snapshots(store, http, telegram, title, *, year='', tmdb_id=0
 
 
 async def discover_resources(store, http, telegram, title, year='', *, tmdb_id=0,
-                             media_type='movie'):
+                             media_type='movie', ttd_sources=None):
     snapshots = resource_snapshots(store, http, telegram, title, year=year,
-                                   tmdb_id=tmdb_id, media_type=media_type)
+                                   tmdb_id=tmdb_id, media_type=media_type,
+                                   ttd_sources=ttd_sources)
     final = {'items': [], 'sources': [], 'truncated': False}
     async for final in snapshots:
         pass

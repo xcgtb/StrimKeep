@@ -53,6 +53,7 @@ export interface SubscriptionSettings {
   auto_switch: boolean
   minimum_resolution: number
   preferred_sources: string[]
+  ttd_sources: ('re0' | 'guanying' | 'seedhub')[]
 }
 
 export interface ResourceCandidate {

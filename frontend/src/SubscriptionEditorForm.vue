@@ -44,6 +44,15 @@ const emit = defineEmits<{
       <el-select v-model="settings.preferred_sources" multiple filterable allow-create default-first-option
         aria-label="优先来源" placeholder="按顺序填写站点或频道名称"/>
     </el-form-item>
+    <el-form-item label="TTD 上游来源">
+      <el-select v-model="settings.ttd_sources" multiple clearable
+        aria-label="TTD 上游来源" placeholder="不选则沿用默认 RE0">
+        <el-option label="RE0" value="re0"/>
+        <el-option label="观影" value="guanying"/>
+        <el-option label="SeedHub" value="seedhub"/>
+      </el-select>
+      <p class="hint">只对 TTD 生效；勾选后只向这些上游搜索，追更和补齐都会使用该条件。</p>
+    </el-form-item>
     <div class="subscription-actions">
       <el-button @click="emit('show-list')">订阅列表</el-button>
       <el-button type="primary" :disabled="editor.kind === 'tv' && !season" :loading="busy"

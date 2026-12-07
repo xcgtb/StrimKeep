@@ -139,6 +139,25 @@ def test_worker_uses_both_libraries_and_holds_packs_then_confirms_inventory(foll
     assert current(service)['details']['present'] == [1, 3, 4]
 
 
+def test_subscription_passes_selected_ttd_sources_to_search(follow, monkeypatch):
+    service, _ = follow
+    insert(service)
+    media(service, 1)
+    with service.store.db:
+        service.store.db.execute(
+            "UPDATE media_subscriptions SET ttd_sources=?",
+            (json.dumps(['guanying', 'seedhub']),))
+    seen = {}
+
+    async def discover(*args, **kwargs):
+        seen.update(kwargs)
+        return {'items': [], 'sources': [{'name': 'TTD', 'found': 0}]}
+
+    monkeypatch.setattr(subscriptions, 'discover_resources', discover)
+    asyncio.run(service.tick())
+    assert seen['ttd_sources'] == ['guanying', 'seedhub']
+
+
 def test_one_check_can_submit_more_than_four_missing_episodes(follow, monkeypatch):
     service, metadata = follow
     insert(service)
@@ -336,11 +355,12 @@ def test_subscription_http_routes_save_options_without_running_worker(tmp_path, 
 
         monkeypatch.setattr(app.state.organizer, 'tmdb', tmdb)
         assert client.get(URL + '/seasons/78').json()['seasons'][0]['number'] == 1
-        config = {'share_action': 'share', 'backfill': True}
+        config = {'share_action': 'share', 'backfill': True, 'ttd_sources': ['guanying']}
         assert client.put(URL + '/78/2', json=config).status_code == 422
         assert client.put(URL + '/78/1', json=config).status_code == 200
         [saved] = client.get(URL).json()['items']
         assert (saved['tmdb_id'], saved['enabled'], saved['backfill']) == (78, 1, 1)
+        assert saved['ttd_sources'] == ['guanying']
         assert client.put(URL + '/78/1', json={**config, 'enabled': False}).status_code == 200
         assert client.get(URL).json()['items'][0]['enabled'] == 0
         assert client.put(URL + '/movie/78', json=config).status_code == 200

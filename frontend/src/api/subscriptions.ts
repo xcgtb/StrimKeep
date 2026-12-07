@@ -2,7 +2,7 @@ import type {Subscription, SubscriptionSettings} from './types'
 
 export const defaultSubscriptionSettings = (): SubscriptionSettings => ({
   share_action: 'share', backfill: false, enabled: true, auto_switch: true,
-  minimum_resolution: 0, preferred_sources: [],
+  minimum_resolution: 0, preferred_sources: [], ttd_sources: [],
 })
 
 export function subscriptionEndpoint(kind: 'movie' | 'tv', id: number, season = 0) {
@@ -22,6 +22,7 @@ export function subscriptionSettingsFor(row: Subscription): SubscriptionSettings
     auto_switch: row.auto_switch !== false,
     minimum_resolution: row.minimum_resolution || 0,
     preferred_sources: [...(row.preferred_sources || [])],
+    ttd_sources: [...(row.ttd_sources || [])],
   }
 }
 

@@ -99,7 +99,8 @@ MIGRATIONS = [
 COLUMN_PATCHES = {
     'media_subscriptions': [('auto_switch', ' INTEGER NOT NULL DEFAULT 1'),
                             ('minimum_resolution', ' INTEGER NOT NULL DEFAULT 0'),
-                            ('preferred_sources', " TEXT NOT NULL DEFAULT '[]'")],
+                            ('preferred_sources', " TEXT NOT NULL DEFAULT '[]'"),
+                            ('ttd_sources', " TEXT NOT NULL DEFAULT '[]'")],
     'channel_state': [('peer_id', " TEXT NOT NULL DEFAULT ''")],
     'events': [('level', " TEXT NOT NULL DEFAULT ''"), ('job_id', ' INTEGER'),
                ('error_code', " TEXT NOT NULL DEFAULT ''")],
