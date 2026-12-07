@@ -2,6 +2,13 @@
 
 每个版本的完整说明在 [`docs/releases/`](docs/releases/)。GitHub Release 使用同一份内容。
 
+## 3.7.13
+
+- 恢复 TTD 直连来源，支持 TgtoDrive `/api/media/resources/search` 和 `copy-link`。
+- TTD 作为独立资源站点配置，API 令牌加密保存；取链前明确提示可能消耗账号积分。
+- 资源发现会把 TMDB ID、媒体类型和年份传给 TTD，并支持在资源弹窗中直接取链后分享入库或转存。
+- 保留 PanSou、Prowlarr 和 Telegram 来源，不改变现有搜索合并逻辑。
+
 ## 3.7.5
 
 - 影视探索新增 Prowlarr 来源，API Key 加密保存，只接收磁力结果并按年份搜索。

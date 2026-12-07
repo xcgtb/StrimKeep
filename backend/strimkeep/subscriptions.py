@@ -439,7 +439,9 @@ class MediaSubscriptions:
             return
 
         result = await discover_resources(self.store, engine.http, engine.telegram,
-                                          details['title' if movie else 'name'])
+                                          details['title' if movie else 'name'],
+                                          tmdb_id=int(row['tmdb_id']),
+                                          media_type=row['media_type'])
         progress['sources'] = result['sources']
         if not result['sources'] or all(source.get('error') for source in result['sources']):
             self.update(row, 'error', '暂无可用搜索来源，请检查 PanSou 和 Telegram 搜索频道。', details=progress)

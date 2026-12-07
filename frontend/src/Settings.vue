@@ -79,7 +79,7 @@ async function saveAppearance(){await run(async()=>{
 })}
 async function saveThrottle(){await run(async()=>{requireLoaded('services');mask.value=await props.api('/settings','PUT',{cloud_throttle:throttle.value});ElMessage.success('请求节奏已保存')})}
 async function saveNetwork(){await run(async()=>{requireLoaded('network');networkMask.value=await props.api('/network/config','PUT',network.value);network.value.proxy_url='';ElMessage.success('网络代理已保存并生效')})}
-type ResourceSite = { kind: 'pansou' | 'prowlarr'; name: string; base_url: string; api_key: string; api_key_configured: boolean; enabled: boolean }
+type ResourceSite = { kind: 'pansou' | 'prowlarr' | 'ttd'; name: string; base_url: string; api_key: string; api_key_configured: boolean; enabled: boolean }
 type ResourceChannel = { name: string; title: string }
 type TelegramDialog = { id: string; username: string; title: string; kind: string }
 const resource = ref<{ sites: ResourceSite[]; telegram_channels: string[] }>({sites: [], telegram_channels: []})
@@ -98,7 +98,7 @@ function updateResource(data: any) {
   const sites = data.sites || []
   resource.value = {
     sites: sites.map((site: ResourceSite) => ({
-      kind: site.kind === 'prowlarr' ? 'prowlarr' : 'pansou',
+      kind: site.kind === 'prowlarr' || site.kind === 'ttd' ? site.kind : 'pansou',
       name: site.name, base_url: site.base_url, api_key: '',
       api_key_configured: !!site.api_key_configured, enabled: site.enabled
     })),
@@ -135,7 +135,7 @@ async function saveResource() {
     ElMessage.success('资源来源已保存')
   })
 }
-function addResourceSite(kind: 'pansou' | 'prowlarr' = 'pansou') {
+function addResourceSite(kind: 'pansou' | 'prowlarr' | 'ttd' = 'pansou') {
   resource.value.sites.push({kind, name: '', base_url: '', api_key: '',
     api_key_configured: false, enabled: true})
 }
@@ -177,18 +177,20 @@ onMounted(()=>{if(tab.value==='resource')void loadResource();run(async()=>{
           <el-select v-model="site.kind" aria-label="站点类型">
             <el-option label="PanSou" value="pansou"/>
             <el-option label="Prowlarr" value="prowlarr"/>
+            <el-option label="TTD" value="ttd"/>
           </el-select>
         </el-form-item>
         <el-form-item label="站点名称">
           <el-input v-model="site.name" maxlength="60"/>
         </el-form-item>
-        <el-form-item :label="site.kind==='prowlarr' ? 'Prowlarr 服务地址' : 'PanSou 服务地址'">
+        <el-form-item :label="site.kind==='prowlarr' ? 'Prowlarr 服务地址' : site.kind==='ttd' ? 'TTD / TgtoDrive 服务地址' : 'PanSou 服务地址'">
           <el-input v-model="site.base_url" maxlength="300"/>
         </el-form-item>
-        <el-form-item v-if="site.kind==='prowlarr'" label="Prowlarr API Key">
+        <el-form-item v-if="site.kind==='prowlarr' || site.kind==='ttd'" :label="site.kind==='ttd' ? 'TTD OpenAPI 令牌' : 'Prowlarr API Key'">
           <el-input v-model="site.api_key" type="password" autocomplete="new-password" show-password
-            maxlength="300" :placeholder="site.api_key_configured?'已保存，留空保留原值':'填写 Prowlarr API Key'"/>
+            maxlength="300" :placeholder="site.api_key_configured?'已保存，留空保留原值':(site.kind==='ttd'?'填写 TgtoDrive OpenAPI 令牌':'填写 Prowlarr API Key')"/>
         </el-form-item>
+        <p v-if="site.kind==='ttd'" class="hint">TgtoDrive 的 TTD OpenAPI，通常是 http://127.0.0.1:12366；取链可能消耗账号积分。</p>
         <div class="button-row">
           <el-switch v-model="site.enabled" active-text="启用" :aria-label="site.name || '启用站点'"/>
           <el-button text type="danger" @click="resource.sites.splice(index,1)">移除</el-button>
@@ -198,6 +200,7 @@ onMounted(()=>{if(tab.value==='resource')void loadResource();run(async()=>{
     <div class="button-row">
       <el-button :disabled="resource.sites.length>=8" @click="addResourceSite('pansou')">添加 PanSou</el-button>
       <el-button :disabled="resource.sites.length>=8" @click="addResourceSite('prowlarr')">添加 Prowlarr</el-button>
+      <el-button :disabled="resource.sites.length>=8" @click="addResourceSite('ttd')">添加 TTD</el-button>
     </div>
     <el-button type="primary" :loading="busy" @click="saveResource">保存资源来源</el-button>
   </el-form>

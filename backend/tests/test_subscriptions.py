@@ -30,7 +30,7 @@ def item(code, title, kind='share', link=None):
 
 
 def source(items):
-    async def discover(*_):
+    async def discover(*_, **__):
         return {'items': items, 'sources': [{'name': '盘搜', 'found': len(items)}]}
     return discover
 
@@ -146,7 +146,7 @@ def test_premiere_waits_then_enqueues_share_job_and_can_pause(follow, monkeypatc
     metadata['tv/78'] = series
     calls = []
 
-    async def discover(*_):
+    async def discover(*_, **__):
         calls.append(True)
         return {'sources': [{'name': '盘搜'}], 'items': [item('pilot', '海岸线.2025.S01E01.1080p')]}
 
@@ -245,7 +245,7 @@ def test_pause_during_search_stops_the_pending_submission(follow, monkeypatch):
     service, _ = follow
     insert(service, 'share')
 
-    async def discover(*_):
+    async def discover(*_, **__):
         with service.store.transaction():
             service.store.db.execute('UPDATE media_subscriptions SET enabled=0')
         return {'items': [item('pilot', '海岸线.2025.S01E01.1080p')], 'sources': [{'name': '盘搜'}]}
@@ -265,7 +265,7 @@ def test_movie_waits_for_release_then_completes_only_after_inventory(follow, mon
                                     VALUES('movie',78,0,'远山来信','share')""")
     calls = []
 
-    async def discover(*args):
+    async def discover(*args, **__):
         calls.append(args[-1])
         return {'sources': [{'name': '盘搜'}], 'items': [
             item('cam', '远山来信.2025.1080p.CAM'),

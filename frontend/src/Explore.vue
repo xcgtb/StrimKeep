@@ -177,6 +177,8 @@ type ResourceItem = {
   remark: string
   published_at: string
   review_reason?: string
+  tags?: string[]
+  resolve?: {site: string; slug: string; provider: '115'; source: string}
 }
 type ResourceSource = { name: string; found?: number; error?: string }
 type ResourceAction = 'transfer' | 'share' | 'offline'
@@ -396,7 +398,10 @@ async function searchResources() {
   resourceSources.value = []
   resourceTruncated.value = false
   closeResourceStream()
-  const stream = new EventSource('/api/v1/explore/resources/events?' + new URLSearchParams({title: movie.title, ...(/^\d{4}$/.test(movie.year) ? {year: String(movie.year)} : {})}))
+  const stream = new EventSource('/api/v1/explore/resources/events?' + new URLSearchParams({
+    title: movie.title, tmdb_id: String(movie.id), media_type: movie.kind,
+    ...(/^\d{4}$/.test(movie.year) ? {year: String(movie.year)} : {})
+  }))
   resourceStream = stream
 
   function finish() {
@@ -438,6 +443,9 @@ async function submitResource(item: ResourceItem, action: ResourceAction) {
     offline: { label: '离线下载', description: '使用资源入库中已设置的离线下载目录和整理规则。' },
   }
   const operation = actions[action]
+  if (item.resolve && !item.link && !operation.description.includes('TTD')) {
+    operation.description += ' 首次提交会先向 TTD 获取 115 分享链接，可能消耗账号积分。'
+  }
   const body: { text: string; action: ResourceAction; target_cid?: string } = { text: item.link, action }
   try {
     if (action === 'transfer') {
@@ -461,6 +469,7 @@ async function submitResource(item: ResourceItem, action: ResourceAction) {
     resourceError.value = ''
     resourceMessage.value = ''
     try {
+      body.text = await resolveResource(item)
       const result = await props.api('/intake', 'POST', body)
       if (action !== 'share' && result.errors?.length) throw new Error(result.errors.join('；'))
       resourceSubmissions.value[item.key] = 'submitted'
@@ -487,12 +496,27 @@ async function submitResource(item: ResourceItem, action: ResourceAction) {
   }
 }
 const searchOrSubmitBusy = () => submittingResource.value
+async function resolveResource(item: ResourceItem) {
+  if (item.link) return item.link
+  if (!item.resolve) throw new Error('该资源没有可获取的链接。')
+  const result = await props.api('/explore/resources/resolve', 'POST', item.resolve)
+  item.link = result.share_url
+  item.link_type = 'share'
+  return item.link
+}
 async function copyResource(item: ResourceItem) {
   try {
-    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(item.link)
+    if (!item.link && item.resolve) {
+      try {
+        await ElMessageBox.confirm('TTD 取链可能消耗账号积分，确认获取并复制链接？', '获取分享链接',
+          {confirmButtonText: '确认获取', cancelButtonText: '取消', type: 'warning'})
+      } catch { return }
+    }
+    const link = await resolveResource(item)
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(link)
     else {
       const input = document.createElement('textarea')
-      input.value = item.link
+      input.value = link
       input.style.position = 'fixed'
       input.style.opacity = '0'
       document.body.appendChild(input)
@@ -730,6 +754,9 @@ onUnmounted(() => {
       <span>{{ item.provider_label }}</span>
     </div>
     <h3>{{ item.title }}</h3>
+    <div v-if="item.tags?.length" class="resource-labels ttd-tags">
+      <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
+    </div>
     <p v-if="item.review_reason" class="resource-remark">{{ item.review_reason }}</p>
     <p v-if="item.remark && item.remark !== item.title" class="resource-remark" :title="item.remark">{{ item.remark }}</p>
     <span v-if="item.published_at" class="resource-meta">{{ item.published_at }}</span>

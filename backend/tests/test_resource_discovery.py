@@ -66,7 +66,10 @@ def test_aggregation_and_legacy_token_removal(tmp_path, monkeypatch):
         assert client.get(settings).status_code == 401
         login = client.post('/api/v1/auth/login', json={'username': 'admin', 'password': 'test-password-1234'})
         client.headers['X-CSRF-Token'] = login.json()['csrf']
-        assert client.post(search, json=body).status_code == 409
+        config = client.get(settings)
+        assert config.status_code == 200
+        assert [site['kind'] for site in config.json()['sites']] == ['ttd']
+        assert config.json()['sites'][0]['base_url'] == 'https://legacy.example'
         assert app.state.store.get('resource_discovery_token', None) is None
         assert app.state.store.get('resource_discovery_base', None) is None
         monitor = {'channels': [{'name': 'monitored_channel', 'enabled': False}]}
@@ -102,7 +105,7 @@ def test_aggregation_and_legacy_token_removal(tmp_path, monkeypatch):
         finally:
             app.state.http = original_http
             client.portal.call(mock_http.aclose)
-        assert client.post(search + '/resolve', json={}).status_code in (404, 405)
+        assert client.post(search + '/resolve', json={}).status_code == 422
 
 
 
@@ -189,3 +192,73 @@ def test_prowlarr_provider_keeps_key_and_accepts_only_magnets(tmp_path, monkeypa
         assert client.put(settings, json={'sites': [{**site, 'api_key': 'new-secret'}],
                                           'telegram_channels': []}).status_code == 200
         assert app.state.store.get('resource_search_sources')['sites'][0]['api_key'] == 'new-secret'
+
+
+def test_ttd_provider_search_resolve_and_masked_token(tmp_path, monkeypatch):
+    monkeypatch.setenv('ADMIN_USERNAME', 'admin')
+    monkeypatch.setenv('ADMIN_PASSWORD', 'test-password-1234')
+    app = create_app(tmp_path / 'data', tmp_path / 'strm', FakeCloud)
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        if request.url.path.endswith('/api/media/resources/search'):
+            assert request.headers['authorization'] == 'Bearer ttd-token'
+            assert json.loads(request.content) == {
+                'title': '示例片名', 'tmdb_id': 42, 'media_type': 'movie',
+                'year': '2026', 'sources': ['re0', 'guanying', 'seedhub'],
+                'aliases': [], 'provider': '', 'preferences': {},
+            }
+            return httpx.Response(200, json={'success': True, 'data': {'items': [{
+                'title': '示例片名 2160p', 'provider': '115', 'source': 're0',
+                'slug': 'ttd-slug', 'remark': '杜比视界版本', 'size': '20GB',
+                'resolution': '2160p', 'resource_spec_tags': ['杜比视界'],
+            }], 'errors': []}})
+        if request.url.path.endswith('/api/media/resources/copy-link'):
+            assert request.headers['authorization'] == 'Bearer ttd-token'
+            assert json.loads(request.content) == {
+                'source': 're0', 'provider': '115', 'slug': 'ttd-slug'}
+            return httpx.Response(200, json={'success': True, 'data': {
+                'share_url': 'https://115.com/s/ttdshare?password=abcd'}})
+        return httpx.Response(404)
+
+    settings = '/api/v1/explore/resource-config'
+    with TestClient(app) as client:
+        login = client.post('/api/v1/auth/login',
+                            json={'username': 'admin', 'password': 'test-password-1234'})
+        client.headers['X-CSRF-Token'] = login.json()['csrf']
+        site = {'kind': 'ttd', 'name': 'TTD', 'base_url': 'http://127.0.0.1:12366',
+                'api_key': 'ttd-token', 'enabled': True}
+        response = client.put(settings, json={'sites': [site], 'telegram_channels': []})
+        assert response.status_code == 200
+        public_site = response.json()['sites'][0]
+        assert public_site['api_key'] == '' and public_site['api_key_configured'] is True
+        assert app.state.store.get('resource_search_sources')['sites'][0]['api_key'] == 'ttd-token'
+        assert client.put(settings, json={'sites': [{**site, 'api_key': ''}],
+                                          'telegram_channels': []}).status_code == 200
+        assert app.state.store.get('resource_search_sources')['sites'][0]['api_key'] == 'ttd-token'
+        original_http = app.state.http
+        mock_http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        app.state.http = mock_http
+        try:
+            result = client.post('/api/v1/explore/resources', json={
+                'title': '示例片名', 'tmdb_id': 42, 'media_type': 'movie', 'year': '2026'})
+            assert result.status_code == 200
+            payload = result.json()
+            assert payload['sources'][0]['name'] == 'TTD'
+            item = payload['items'][0]
+            assert item['title'] == '示例片名 2160p'
+            assert item['link'] == '' and item['link_type'] == 'share'
+            assert item['resolve'] == {'site': 'TTD', 'slug': 'ttd-slug',
+                                       'provider': '115', 'source': 're0'}
+            assert item['tags'] == ['2160p', '20GB', '杜比视界']
+            resolved = client.post('/api/v1/explore/resources/resolve', json=item['resolve'])
+            assert resolved.status_code == 200
+            assert resolved.json() == {
+                'share_url': 'https://115.com/s/ttdshare?password=abcd'}
+        finally:
+            app.state.http = original_http
+            client.portal.call(mock_http.aclose)
+        assert [request.url.path for request in seen] == [
+            '/api/media/resources/search', '/api/media/resources/copy-link']
+
