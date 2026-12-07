@@ -213,6 +213,14 @@ def test_ttd_provider_search_resolve_and_masked_token(tmp_path, monkeypatch):
                 'title': '示例片名 2160p', 'provider': '115', 'source': 're0',
                 'slug': 'ttd-slug', 'remark': '杜比视界版本', 'size': '20GB',
                 'resolution': '2160p', 'resource_spec_tags': ['杜比视界'],
+                'validate_status': 'valid', 'validation_label': '有效',
+                'validate_message': '链接可用', 'unlock_points': 8,
+                'unlocked_users_known': True, 'unlocked_users_count': 144,
+                'sharer': '测试发布者', 'resource_specification': '2160p.REMUX.HDR',
+                'technical_tags': ['HDR'], 'subtitle_languages': ['简英双语'],
+                'subtitle_types': ['内封'], 'source_tags': ['蓝光原盘/REMUX'],
+                'release_group': 'TEST', 'channel_title': '测试频道',
+                'is_official': False, 'episode': {'season_num': 1, 'episode_num': 2},
             }], 'errors': []}})
         if request.url.path.endswith('/api/media/resources/copy-link'):
             assert request.headers['authorization'] == 'Bearer ttd-token'
@@ -251,7 +259,12 @@ def test_ttd_provider_search_resolve_and_masked_token(tmp_path, monkeypatch):
             assert item['link'] == '' and item['link_type'] == 'share'
             assert item['resolve'] == {'site': 'TTD', 'slug': 'ttd-slug',
                                        'provider': '115', 'source': 're0'}
-            assert item['tags'] == ['2160p', '20GB', '杜比视界']
+            assert item['tags'] == ['2160p', '20GB', '杜比视界', 'HDR', '简英双语', '内封',
+                                    '蓝光原盘/REMUX']
+            assert item['validate_status'] == 'valid' and item['validation_label'] == '有效'
+            assert item['unlock_points'] == 8 and item['unlocked_users_count'] == 144
+            assert item['sharer'] == '测试发布者' and item['release_group'] == 'TEST'
+            assert item['episode'] == {'season_num': 1, 'episode_num': 2}
             resolved = client.post('/api/v1/explore/resources/resolve', json=item['resolve'])
             assert resolved.status_code == 200
             assert resolved.json() == {

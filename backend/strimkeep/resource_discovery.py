@@ -233,6 +233,42 @@ def _ttd_tags(item):
     return list(dict.fromkeys(tags))[:10]
 
 
+def _ttd_list(item, key):
+    value = item.get(key)
+    if not isinstance(value, list):
+        return []
+    return [str(entry)[:80] for entry in value[:12] if isinstance(entry, str)]
+
+
+def _ttd_meta(item):
+    """Keep the TTD fields the old resource cards exposed, without trusting types."""
+    points = item.get('unlock_points')
+    unlocked = item.get('unlocked_users_count')
+    episode = item.get('episode') if isinstance(item.get('episode'), dict) else {}
+    return {
+        'validate_status': _ttd_text(item, 'validate_status')[:40],
+        'validation_label': _ttd_text(item, 'validation_label')[:80],
+        'validate_message': _ttd_text(item, 'validate_message')[:300],
+        'is_unlocked': item.get('is_unlocked') is True,
+        'unlocked_users_known': item.get('unlocked_users_known') is True,
+        'unlocked_users_count': unlocked if type(unlocked) is int and 0 <= unlocked <= 10000000 else None,
+        'unlock_points': points if type(points) in (int, float) and 0 <= points <= 100000 else None,
+        'resource_specification': _ttd_text(item, 'resource_specification')[:300],
+        'resource_spec_tags': _ttd_list(item, 'resource_spec_tags'),
+        'technical_tags': _ttd_list(item, 'technical_tags'),
+        'subtitle_languages': _ttd_list(item, 'subtitle_languages'),
+        'subtitle_types': _ttd_list(item, 'subtitle_types'),
+        'source_tags': _ttd_list(item, 'source_tags'),
+        'release_group': _ttd_text(item, 'release_group')[:80],
+        'channel_title': _ttd_text(item, 'channel_title')[:120],
+        'is_official': item.get('is_official') is True,
+        'episode': {
+            key: episode.get(key) for key in ('season_num', 'episode_num', 'end_episode_num')
+            if type(episode.get(key)) is int and 0 <= episode[key] <= 10000
+        },
+    }
+
+
 def _ttd_item(raw, site, title, default_source='re0'):
     if not isinstance(raw, dict):
         return None
@@ -258,6 +294,7 @@ def _ttd_item(raw, site, title, default_source='re0'):
         'resolution': str(raw.get('resolution') or '')[:80],
         'quality': str(raw.get('quality') or '')[:80],
         'sharer': str(raw.get('sharer') or '')[:80],
+        **_ttd_meta(raw),
     }
     if direct:
         item = dict(direct[0])

@@ -2,6 +2,11 @@
 
 每个版本的完整说明在 [`docs/releases/`](docs/releases/)。GitHub Release 使用同一份内容。
 
+## 3.7.16
+
+- 补齐 TTD 资源卡片的旧版信息：解锁状态、预计积分、有效标识、发布者、体积、发布组、规格、字幕、片源和资源详情。
+- TTD 取链确认会显示预计积分；成功后资源卡标记为“链接就绪”。
+
 ## 3.7.15
 
 - 修复 TTD 搜索默认请求多个上游来源导致 TgtoDrive 返回 `RESOURCE_SOURCE_UNAVAILABLE`（403）的问题。

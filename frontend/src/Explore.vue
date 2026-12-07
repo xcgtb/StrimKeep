@@ -178,6 +178,28 @@ type ResourceItem = {
   published_at: string
   review_reason?: string
   tags?: string[]
+  source?: string
+  sharer?: string
+  size?: string
+  resolution?: string
+  quality?: string
+  unlock_points?: number | null
+  is_unlocked?: boolean
+  unlocked_users_known?: boolean
+  unlocked_users_count?: number | null
+  validate_status?: string
+  validation_label?: string
+  validate_message?: string
+  resource_specification?: string
+  resource_spec_tags?: string[]
+  technical_tags?: string[]
+  subtitle_languages?: string[]
+  subtitle_types?: string[]
+  source_tags?: string[]
+  release_group?: string
+  channel_title?: string
+  is_official?: boolean
+  episode?: {season_num?: number; episode_num?: number; end_episode_num?: number}
   resolve?: {site: string; slug: string; provider: '115'; source: string}
 }
 type ResourceSource = { name: string; found?: number; error?: string }
@@ -206,6 +228,48 @@ let targetRequestVersion = 0
 const resourceFailures = computed(() => resourceSources.value.filter(source => source.error))
 const visibleResources = computed(() => resourceItems.value.filter(item =>
   resourceFilter.value === 'all' || (resourceFilter.value === 'share') === (item.link_type === 'share')))
+
+function sourceLabel(value?: string) {
+  return ({re0: 'RE0', guanying: '观影', seedhub: 'SeedHub'} as Record<string, string>)[value || ''] || value || '来源未知'
+}
+function resourceTags(item: ResourceItem) {
+  return [...new Set([...(item.tags || []), item.resolution, item.quality,
+    ...(item.resource_spec_tags || []), ...(item.technical_tags || []),
+    ...(item.subtitle_languages || [])].filter(Boolean))].slice(0, 10)
+}
+function resourceDetails(item: ResourceItem) {
+  const rows: [string, string][] = []
+  const push = (label: string, value: unknown) => {
+    const text = Array.isArray(value) ? value.filter(Boolean).join('、') : String(value ?? '').trim()
+    if (text) rows.push([label, text])
+  }
+  push('发布者', item.sharer)
+  push('发布时间', item.published_at)
+  push('规格', item.resource_specification)
+  push('字幕', [...(item.subtitle_types || []), ...(item.subtitle_languages || [])])
+  push('片源', item.source_tags)
+  push('校验', [item.validation_label, item.validate_message])
+  if (item.unlocked_users_known) push('已解锁', `${item.unlocked_users_count ?? 0} 人`)
+  const episode = item.episode || {}
+  push('分集', [episode.season_num ? `S${episode.season_num}` : '',
+    episode.episode_num ? `E${episode.episode_num}` : '',
+    episode.end_episode_num ? `-E${episode.end_episode_num}` : ''].join(''))
+  push('频道', item.channel_title)
+  push('官方', item.is_official ? '官方频道' : '')
+  return rows
+}
+function resourceCost(item: ResourceItem) {
+  if (item.link) return '链接就绪'
+  if (item.is_unlocked) return '已解锁'
+  if (item.unlock_points != null) return `预计 ${item.unlock_points} 积分`
+  return item.resolve ? '积分未知' : ''
+}
+function pointNotice(item: ResourceItem) {
+  if (item.link) return '分享链接已就绪，不需要再次获取。'
+  if (item.is_unlocked) return '资源显示为已解锁，实际状态以资源服务返回为准。'
+  if (item.unlock_points != null) return `预计消耗 ${item.unlock_points} 积分，实际费用以资源服务返回为准。`
+  return '积分费用未知，请先在资源服务中确认。'
+}
 
 import type {Subscription, SubscriptionSettings, ResourceCandidate} from './api/types'
 import SubscriptionEditorForm from './SubscriptionEditorForm.vue'
@@ -443,8 +507,8 @@ async function submitResource(item: ResourceItem, action: ResourceAction) {
     offline: { label: '离线下载', description: '使用资源入库中已设置的离线下载目录和整理规则。' },
   }
   const operation = actions[action]
-  if (item.resolve && !item.link && !operation.description.includes('TTD')) {
-    operation.description += ' 首次提交会先向 TTD 获取 115 分享链接，可能消耗账号积分。'
+  if (item.resolve && !item.link) {
+    operation.description += ` ${pointNotice(item)}`
   }
   const body: { text: string; action: ResourceAction; target_cid?: string } = { text: item.link, action }
   try {
@@ -508,7 +572,7 @@ async function copyResource(item: ResourceItem) {
   try {
     if (!item.link && item.resolve) {
       try {
-        await ElMessageBox.confirm('TTD 取链可能消耗账号积分，确认获取并复制链接？', '获取分享链接',
+        await ElMessageBox.confirm(pointNotice(item), '获取分享链接',
           {confirmButtonText: '确认获取', cancelButtonText: '取消', type: 'warning'})
       } catch { return }
     }
@@ -751,15 +815,31 @@ onUnmounted(() => {
   <article v-for="item in visibleResources" :key="item.key" class="resource-card">
     <div class="resource-labels">
       <span v-for="name in item.source_names" :key="name" class="source-badge">{{ name }}</span>
+      <span v-if="item.source" class="source-badge">{{ sourceLabel(item.source) }}</span>
       <span>{{ item.provider_label }}</span>
+      <span v-if="item.validate_status === 'valid'">有效</span>
+      <span v-if="resourceCost(item)">{{ resourceCost(item) }}</span>
     </div>
     <h3>{{ item.title }}</h3>
-    <div v-if="item.tags?.length" class="resource-labels ttd-tags">
-      <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
+    <div class="resource-meta">
+      <span v-if="item.sharer">发布者：{{ item.sharer }}</span>
+      <span v-if="item.size">{{ item.size }}</span>
+      <span v-if="item.release_group">发布组：{{ item.release_group }}</span>
+      <span v-if="item.published_at">{{ item.published_at }}</span>
     </div>
+    <div v-if="resourceTags(item).length" class="resource-labels ttd-tags">
+      <span v-for="tag in resourceTags(item)" :key="tag">{{ tag }}</span>
+    </div>
+    <details v-if="resourceDetails(item).length" class="resource-detail">
+      <summary>资源详情</summary>
+      <dl>
+        <template v-for="row in resourceDetails(item)" :key="row[0]">
+          <dt>{{ row[0] }}</dt><dd>{{ row[1] }}</dd>
+        </template>
+      </dl>
+    </details>
     <p v-if="item.review_reason" class="resource-remark">{{ item.review_reason }}</p>
     <p v-if="item.remark && item.remark !== item.title" class="resource-remark" :title="item.remark">{{ item.remark }}</p>
-    <span v-if="item.published_at" class="resource-meta">{{ item.published_at }}</span>
     <div class="resource-card-actions">
       <span v-if="resourceSubmissions[item.key]" class="resource-note">{{ resourceSubmissions[item.key] === 'submitted' ? '已提交 · 查看任务中心' : '结果需核查' }}</span>
       <div class="resource-buttons">
