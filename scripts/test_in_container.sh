@@ -35,6 +35,7 @@ set -f
 docker run --rm --cidfile "$work/cid" \
     -v "$PROJECT/backend/tests:/check/backend/tests:ro" \
     -v "$PROJECT/scripts/backup.sh:/check/scripts/backup.sh:ro" \
+    -v "$PROJECT/docker-compose.yml:/check/docker-compose.yml:ro" \
     -v sk_pylibs:/opt/pylibs:ro -v /data -v /strm \
     -e PYTHONPATH=/app -w /check/backend --entrypoint sh "$IMAGE" -ec '
         ln -s /app/strimkeep strimkeep
