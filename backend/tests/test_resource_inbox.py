@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from strimkeep.resource_inbox import ResourceInbox, _validate_url, candidates, feed_items
-from strimkeep.store import Store
+from strimkeep.app.resource_inbox import ResourceInbox, _validate_url, candidates, feed_items
+from strimkeep.persistence.store import Store
 
 
 def test_candidates_normalize_share_and_offline_links():

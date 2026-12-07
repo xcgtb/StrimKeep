@@ -1,6 +1,6 @@
 """动态范围口径：8-bit 无传输特性按 SDR，旧缓存里的「未知」需要重探一次。"""
-from strimkeep.cache import MediaCache
-from strimkeep.probe import PROBE_REVISION, summarize
+from strimkeep.persistence.cache import MediaCache
+from strimkeep.domain.probe import PROBE_REVISION, summarize
 
 BASE = {'width': 3840, 'height': 1608, 'codec_name': 'hevc', 'avg_frame_rate': '25/1'}
 

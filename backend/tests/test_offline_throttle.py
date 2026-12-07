@@ -4,8 +4,8 @@ import asyncio
 import pytest
 from fastapi import HTTPException
 from p115client.client import P115OpenClient
-from strimkeep.cloud115 import CloudError, playback_request
-from strimkeep.offline_api import ensure_link_count
+from strimkeep.adapters.cloud115 import CloudError, playback_request
+from strimkeep.api.offline_api import ensure_link_count
 from test_rate_limits import accepted, make_cloud
 
 

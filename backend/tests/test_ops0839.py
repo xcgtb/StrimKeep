@@ -1,9 +1,9 @@
 """0.8.39：播放延迟直方图、队列/通知/分享存活三个 gauge、httpx 四段超时。"""
 import asyncio
 
-from strimkeep import network
-from strimkeep.metrics import Metrics
-from strimkeep.store import Store
+from strimkeep.domain import network
+from strimkeep.domain.metrics import Metrics
+from strimkeep.persistence.store import Store
 
 
 class _FakeApp:
@@ -86,8 +86,8 @@ def test_queue_notification_and_share_gauges(tmp_path):
 
 def test_check_alive_records_last_run_for_metrics(tmp_path):
     """存活检测跑完要把结果落到 meta，否则 /metrics 永远是空的。"""
-    from strimkeep import share_service
-    from strimkeep.cloud115 import CloudError
+    from strimkeep.app import share_service
+    from strimkeep.adapters.cloud115 import CloudError
     from test_phase2_share_pipeline import share_setup
 
     async def run():

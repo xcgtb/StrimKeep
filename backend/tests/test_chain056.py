@@ -7,10 +7,10 @@ import time
 import httpx
 import pytest
 
-from strimkeep.audio import naming_track
-from strimkeep.media import technical_name, NeedsReview
-from strimkeep.organizer import Organizer
-from strimkeep.quality import facts, rule_value, version_layout
+from strimkeep.domain.audio import naming_track
+from strimkeep.domain.media import technical_name, NeedsReview
+from strimkeep.app.organizer import Organizer
+from strimkeep.domain.quality import facts, rule_value, version_layout
 from test_organize import setup, CONFIG, MEDIA, new_job
 from test_phase5 import sync_config
 from test_transfer import mock_share
@@ -238,7 +238,7 @@ def test_scheduled_sync_follows_the_cloud_manifest(tmp_path):
 
 
 def test_emby_same_strm_path_with_stale_playback_mapping_is_not_confirmation():
-    from strimkeep.emby import EmbyDelivery
+    from strimkeep.adapters.emby import EmbyDelivery
     target={'relative':'library/a.strm','pid':'a'*32}
     assert not EmbyDelivery.matches({'Path':'/media/library/a.strm','MediaSources':[{'Path':'http://play/play/'+'b'*32+'?token=hidden'}]},target)
     assert EmbyDelivery.matches({'Path':'/media/library/a.strm','MediaSources':[{'Path':'http://play/play/'+'a'*32+'?token=hidden'}]},target)
@@ -296,7 +296,7 @@ def test_emby_public_progress_hides_delivery_payload_and_credentials(tmp_path, m
 
 
 def test_compatible_table_addition_preserves_settings_history_and_key(tmp_path):
-    from strimkeep.store import Store
+    from strimkeep.persistence.store import Store
     store=Store(tmp_path,'admin','test-password-1234')
     store.set_many({'cookie':'UID=1_A1; CID=x; SEID=x','custom':'retain'})
     jid=new_job(store,CONFIG);key=(tmp_path/'config/master.key').read_bytes()

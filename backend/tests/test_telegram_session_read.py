@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 import pytest
 from telethon.tl.types import Channel, ChatPhotoEmpty, MessageEntityTextUrl
 
-from strimkeep.telegram_session import SessionError, TelegramSession
+from strimkeep.adapters.telegram_session import SessionError, TelegramSession
 
 
 class FakeEntity:

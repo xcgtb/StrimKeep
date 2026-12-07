@@ -1,9 +1,9 @@
 import time
 from types import SimpleNamespace
 
-from strimkeep.health_api import _cloud115
-from strimkeep.resource_inbox import ResourceInbox
-from strimkeep.store import Store
+from strimkeep.api.health_api import _cloud115
+from strimkeep.app.resource_inbox import ResourceInbox
+from strimkeep.persistence.store import Store
 
 
 def test_feed_backoff_and_inbox_prune(tmp_path):

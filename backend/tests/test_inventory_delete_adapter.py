@@ -6,9 +6,9 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from strimkeep.inventory_delete_adapter import delete_one
-from strimkeep.inventory_snapshot import _fingerprint
-from strimkeep.inventory_sources import source_fingerprints
+from strimkeep.app.inventory_delete_adapter import delete_one
+from strimkeep.domain.inventory_snapshot import _fingerprint
+from strimkeep.domain.inventory_sources import source_fingerprints
 
 
 def setup_share(root):
@@ -29,9 +29,9 @@ def setup_share(root):
 
 def test_share_deletion_requires_lock_and_ownership(tmp_path, monkeypatch):
     engine, item, source, path = setup_share(tmp_path)
-    share = ModuleType('strimkeep.share_service')
+    share = ModuleType('strimkeep.app.share_service')
     share._verified_share_strm = lambda root, relative, sid: root / relative if sid == 's1' else None
-    monkeypatch.setitem(sys.modules, 'strimkeep.share_service', share)
+    monkeypatch.setitem(sys.modules, 'strimkeep.app.share_service', share)
     with pytest.raises(RuntimeError):
         asyncio.run(delete_one(engine, item, source))
     async def run():

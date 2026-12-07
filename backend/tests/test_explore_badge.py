@@ -2,9 +2,9 @@
 import httpx
 from fastapi.testclient import TestClient
 
-from strimkeep import explore_api
-from strimkeep.main import create_app
-from strimkeep.organizer import Organizer
+from strimkeep.api import explore_api
+from strimkeep.api.main import create_app
+from strimkeep.app.organizer import Organizer
 from test_organize import MemoryCloud
 
 

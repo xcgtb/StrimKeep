@@ -21,7 +21,7 @@ class FakeStore:
 
 
 def test_prune_by_age_and_count(tmp_path):
-    from strimkeep.housekeeping import prune, stats
+    from strimkeep.workers.housekeeping import prune, stats
 
     store = FakeStore()
     now = time.time()
@@ -47,7 +47,7 @@ def test_prune_by_age_and_count(tmp_path):
 
 
 def test_prune_keeps_everything_when_limits_disabled():
-    from strimkeep.housekeeping import prune
+    from strimkeep.workers.housekeeping import prune
 
     store = FakeStore()
     store.values = {'events_keep_days': 0, 'events_keep_rows': 0}
@@ -82,7 +82,7 @@ class ForgetStore:
 
 def test_purge_dead_config_removes_only_dead_keys():
     """旧开关删掉；还在用的设置项一个都不能碰。"""
-    from strimkeep.housekeeping import purge_dead_config
+    from strimkeep.workers.housekeeping import purge_dead_config
 
     store = ForgetStore({'media_info_extract': True, 'media_info_inject_minutes': 5,
                          'media_info_master_enabled': True,

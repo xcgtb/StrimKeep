@@ -3,7 +3,7 @@ import json
 
 import httpx
 
-from strimkeep.webhook_notifier import WebhookNotifier
+from strimkeep.adapters.webhook_notifier import WebhookNotifier
 
 
 def test_webhook_notifier_posts_title_message_and_secret():

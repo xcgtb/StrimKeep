@@ -8,8 +8,8 @@ import asyncio
 import httpx
 import pytest
 
-from strimkeep.cloud115 import Cloud115, CloudError, playback_request
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115, CloudError, playback_request
+from strimkeep.persistence.store import Store
 
 
 def make(tmp_path):

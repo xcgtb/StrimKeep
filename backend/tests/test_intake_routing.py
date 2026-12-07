@@ -3,8 +3,8 @@ from types import SimpleNamespace
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from strimkeep.offline_api import install_offline
-from strimkeep.transfer import shares
+from strimkeep.api.offline_api import install_offline
+from strimkeep.app.transfer import shares
 
 
 def test_intake_separates_share_aliases_and_routes_each_offline_link():

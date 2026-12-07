@@ -7,10 +7,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep import share_service
-from strimkeep.main import create_app
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.app import share_service
+from strimkeep.api.main import create_app
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 from test_app import FakeCloud
 
 TABLES = ('mapping_entries', 'mapping_works', 'mapping_snapshots', 'governance_plans')

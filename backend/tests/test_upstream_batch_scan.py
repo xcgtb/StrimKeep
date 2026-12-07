@@ -2,8 +2,8 @@ from pathlib import Path
 import asyncio
 from types import SimpleNamespace
 import pytest
-import strimkeep.cloud115 as module
-from strimkeep.cloud115 import Cloud115,CloudError
+import strimkeep.adapters.cloud115 as module
+from strimkeep.adapters.cloud115 import Cloud115,CloudError
 from test_organize import setup,new_job
 from test_phase5 import sync_config
 import json

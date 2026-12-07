@@ -82,7 +82,7 @@ def test_sync_completion_waits_for_enabled_stale_check(tmp_path):
 def test_cancelled_sidecar_write_holds_gate_until_thread_finishes(tmp_path, monkeypatch):
     from test_organize import setup, new_job
     from test_phase5 import sync_config
-    import strimkeep.sync as sync_module
+    import strimkeep.app.sync as sync_module
     async def scenario():
         store, cloud, http, engine, _ = setup(tmp_path)
         data = b'metadata'
@@ -355,7 +355,7 @@ def test_card_updates_in_place_after_emby_confirmation(tmp_path,legacy):
         await engine.notifications.drain_media()
         assert not [x for x in sent if x[0].startswith('editMessage')]
         with store.db:store.db.execute('DELETE FROM emby_outbox WHERE job_id=?',(jid,))
-        from strimkeep.notifications import Notifications
+        from strimkeep.app.notifications import Notifications
         engine.notifications=Notifications(store,http)  # 模拟重启后从数据库恢复消息编号
         engine.notifications.send=send
         await engine.notifications.drain_media()

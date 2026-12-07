@@ -3,8 +3,8 @@ import asyncio
 import json
 from types import SimpleNamespace
 
-from strimkeep.cleanup import EmptyDirectoryCleanup
-from strimkeep.cloud115 import CloudError
+from strimkeep.app.cleanup import EmptyDirectoryCleanup
+from strimkeep.adapters.cloud115 import CloudError
 
 
 class FakeCloud:

@@ -9,7 +9,8 @@ import json
 
 import pytest
 
-from strimkeep import audio, core, media, organizer
+from strimkeep.domain import audio, core, media
+from strimkeep.app import organizer
 
 
 def test_exception_classes_are_single_objects():

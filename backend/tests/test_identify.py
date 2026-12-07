@@ -10,10 +10,10 @@ import asyncio
 import httpx
 import pytest
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.media import (NeedsReview, normal_title, parse_name, pick_best,
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.domain.media import (NeedsReview, normal_title, parse_name, pick_best,
                              query_variants, title_relation)
-from strimkeep.organizer import Organizer
+from strimkeep.app.organizer import Organizer
 from test_organize import setup
 
 

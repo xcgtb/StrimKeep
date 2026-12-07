@@ -6,9 +6,9 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from strimkeep.deep_delete import apply, drain, enqueue, guarded_managed_delete, history, match_targets, parse_event
-from strimkeep.store import Store
-from strimkeep.share_service import install as install_share
+from strimkeep.app.deep_delete import apply, drain, enqueue, guarded_managed_delete, history, match_targets, parse_event
+from strimkeep.persistence.store import Store
+from strimkeep.app.share_service import install as install_share
 
 
 class FakeCloud:
@@ -144,7 +144,7 @@ def test_event_without_path_or_tmdb_is_rejected(tmp_path):
 
 def test_selftest_is_readonly_and_reports_matches(tmp_path):
     """面板「链路自检」：只读、用真实台账路径、通用目录名必须为 0 命中。"""
-    from strimkeep.deep_delete import selftest
+    from strimkeep.app.deep_delete import selftest
     store = make_store(tmp_path)
     report = selftest(store)
     assert report['cases'], '台账里有条目时必须给出用例'
@@ -253,9 +253,9 @@ def test_guarded_delete_keeps_local_when_recycle_unconfirmed(tmp_path):
 
 
 def test_inventory_adapter_calls_guarded_cloud_recycle(tmp_path):
-    from strimkeep.inventory_delete_adapter import delete_one
-    from strimkeep.inventory_snapshot import _fingerprint
-    from strimkeep.inventory_sources import source_fingerprints
+    from strimkeep.app.inventory_delete_adapter import delete_one
+    from strimkeep.domain.inventory_snapshot import _fingerprint
+    from strimkeep.domain.inventory_sources import source_fingerprints
     async def run():
         store = make_store(tmp_path)
         source = add_managed_output(store)
@@ -277,9 +277,9 @@ def test_inventory_adapter_calls_guarded_cloud_recycle(tmp_path):
 
 
 def test_inventory_adapter_preserves_local_when_cloud_recycle_unconfirmed(tmp_path):
-    from strimkeep.inventory_delete_adapter import delete_one
-    from strimkeep.inventory_snapshot import _fingerprint
-    from strimkeep.inventory_sources import source_fingerprints
+    from strimkeep.app.inventory_delete_adapter import delete_one
+    from strimkeep.domain.inventory_snapshot import _fingerprint
+    from strimkeep.domain.inventory_sources import source_fingerprints
     async def run():
         store = make_store(tmp_path)
         source = add_managed_output(store)
@@ -485,7 +485,7 @@ def test_pathless_episode_and_generic_directories_never_authorize_delete(tmp_pat
 
 def test_pathless_webhook_reports_unsafe_and_never_queues(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
-    from strimkeep.main import create_app
+    from strimkeep.api.main import create_app
     monkeypatch.setenv('ADMIN_USERNAME', 'admin')
     monkeypatch.setenv('ADMIN_PASSWORD', 'test-password-1234')
     app = create_app(tmp_path / 'app-data', tmp_path / 'app-strm')
@@ -502,7 +502,7 @@ def test_pathless_webhook_reports_unsafe_and_never_queues(tmp_path, monkeypatch)
 
 def test_emby_folder_removal_is_ignored_during_organize(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
-    from strimkeep.main import create_app
+    from strimkeep.api.main import create_app
 
     monkeypatch.setenv('ADMIN_USERNAME', 'admin')
     monkeypatch.setenv('ADMIN_PASSWORD', 'test-password-1234')
@@ -604,7 +604,7 @@ def test_guarded_delete_keeps_cloud_directory_when_cloud_still_has_content(tmp_p
 
 def test_purge_history_removes_revoked_rows_under_work(tmp_path):
     """整部剧/整季删除时，历史 revoked 行也一起清掉，重新入库查不到旧痕迹。"""
-    from strimkeep.deep_delete import purge_history
+    from strimkeep.app.deep_delete import purge_history
     store = make_store(tmp_path)
     work = '分享影视库/电影/旧作品 (2026) {tmdb-9}'
     with store.db:

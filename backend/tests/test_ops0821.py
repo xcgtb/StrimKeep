@@ -14,8 +14,8 @@ import time
 
 from fastapi.testclient import TestClient
 
-from strimkeep.main import create_app
-from strimkeep.store import Store
+from strimkeep.api.main import create_app
+from strimkeep.persistence.store import Store
 from test_app import FakeCloud
 
 PASSWORD = 'test-password-1234'
@@ -80,7 +80,7 @@ def test_threaded_reads_see_committed_writes(tmp_path):
 
 def test_emby_play_ids_match_previous_semantics():
     """`play_ids()` 抽出来之后，`matches()` 的判定必须与 0.8.20 完全一致。"""
-    from strimkeep.emby import EmbyDelivery
+    from strimkeep.adapters.emby import EmbyDelivery
 
     # 分享库的入口是 /play115/share/<sid>/…（0.8.21 之后只有这个前缀会被认成
     # share/<sid>；/play/share/… 会被 parse_play_path 当成 id="share"）。

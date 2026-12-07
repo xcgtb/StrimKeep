@@ -8,8 +8,8 @@ import asyncio
 import sqlite3
 import time
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.offline_api import OfflinePostProcess
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.api.offline_api import OfflinePostProcess
 
 
 class Store:

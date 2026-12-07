@@ -7,12 +7,12 @@ from zoneinfo import ZoneInfo
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep import subscriptions
-from strimkeep.core import UncertainState
-from strimkeep.main import create_app
-from strimkeep.resource_inbox import ResourceInbox
-from strimkeep.store import Store
-from strimkeep.transfer import verify_subscription_video
+from strimkeep.app import subscriptions
+from strimkeep.domain.core import UncertainState
+from strimkeep.api.main import create_app
+from strimkeep.app.resource_inbox import ResourceInbox
+from strimkeep.persistence.store import Store
+from strimkeep.app.transfer import verify_subscription_video
 from test_app import FakeCloud
 
 

@@ -10,7 +10,7 @@ import asyncio
 import sqlite3
 import time
 
-from strimkeep.offline_api import OfflinePostProcess
+from strimkeep.api.offline_api import OfflinePostProcess
 
 
 class Store:
@@ -183,7 +183,7 @@ def test_task_parsing_uses_delete_file_id_as_the_product():
 
     现场就是因为把目录 ID 当产物 ID，所有离线任务都认领不到产物。
     """
-    from strimkeep.offline_api import _tasks
+    from strimkeep.api.offline_api import _tasks
     raw = {'tasks': [{
         'info_hash': 'abc', 'name': 'A.mkv', 'percentDone': 100, 'status_text': '下载成功',
         'display_status': 'finished', 'file_id': '3510832216693277696',
@@ -198,7 +198,7 @@ def test_task_parsing_uses_delete_file_id_as_the_product():
 
 
 def test_state_is_done_only_on_real_finished_evidence():
-    from strimkeep.offline_api import OfflinePostProcess as P
+    from strimkeep.api.offline_api import OfflinePostProcess as P
     assert P._state({'percent': 100, 'status': '', 'display': ''}) == 'done'
     assert P._state({'percent': 0, 'status': '下载成功', 'display': 'finished'}) == 'done'
     assert P._state({'percent': 42, 'status': '下载中', 'display': 'downloading'}) == 'running'

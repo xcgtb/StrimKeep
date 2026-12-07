@@ -3,11 +3,11 @@ import asyncio
 
 import pytest
 
-import strimkeep.channel_monitor as channel_monitor
-from strimkeep.channel_monitor import ChannelMonitor, normalize_channel, parse_channel
-from strimkeep.channels_api import ChannelOptions, ChannelRule
-from strimkeep.cloud115 import CloudError
-from strimkeep.store import Store
+import strimkeep.workers.channel_monitor as channel_monitor
+from strimkeep.workers.channel_monitor import ChannelMonitor, normalize_channel, parse_channel
+from strimkeep.api.channels_api import ChannelOptions, ChannelRule
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.persistence.store import Store
 
 SHARE = 'https://115.com/s/swabc123?password=abcd'
 

@@ -8,8 +8,8 @@
 import asyncio
 import time
 
-from strimkeep.deep_delete import _group_items, history, notify_batch
-from strimkeep.store import Store
+from strimkeep.app.deep_delete import _group_items, history, notify_batch
+from strimkeep.persistence.store import Store
 
 PASSWORD = 'test-password-1234'
 

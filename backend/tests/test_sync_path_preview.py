@@ -5,8 +5,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from strimkeep.phase5_api import install_phase5
-from strimkeep.sync import Sync
+from strimkeep.api.phase5_api import install_phase5
+from strimkeep.app.sync import Sync
 
 
 @pytest.mark.parametrize(('root', 'name', 'status', 'skipped', 'target', 'mount'), [

@@ -5,9 +5,9 @@ from datetime import datetime
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from strimkeep import organizer as organizer_module
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.app import organizer as organizer_module
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 from test_organize import setup
 
 
@@ -310,7 +310,7 @@ def test_share_check_records_failure_without_repeating_due_job(tmp_path, monkeyp
 
 def test_share_check_status_returns_legacy_summary_and_reschedules_edits(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
-    from strimkeep.main import create_app
+    from strimkeep.api.main import create_app
     monkeypatch.setenv('ADMIN_USERNAME', 'admin')
     monkeypatch.setenv('ADMIN_PASSWORD', 'test-password-1234')
     app = create_app(tmp_path / 'data', tmp_path / 'strm')
@@ -329,7 +329,7 @@ def test_share_check_status_returns_legacy_summary_and_reschedules_edits(tmp_pat
 
 def test_share_scope_settings_and_manual_route(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
-    from strimkeep.main import create_app
+    from strimkeep.api.main import create_app
     monkeypatch.setenv('ADMIN_USERNAME', 'admin')
     monkeypatch.setenv('ADMIN_PASSWORD', 'test-password-1234')
     app=create_app(tmp_path/'data',tmp_path/'strm')

@@ -1,7 +1,7 @@
 import asyncio
 from types import SimpleNamespace
 from test_organize import setup, new_job
-from strimkeep.cloud115 import CloudError
+from strimkeep.adapters.cloud115 import CloudError
 
 
 def test_fresh_organization_does_not_inventory_unrelated_archive(tmp_path):
@@ -75,7 +75,7 @@ def test_manual_move_back_and_deleted_cached_directory_recover(tmp_path):
 def test_low_disk_prevents_new_cloud_mutations(tmp_path,monkeypatch):
     async def run():
         store,cloud,http,engine,_=setup(tmp_path);cloud.add_video()
-        monkeypatch.setattr('strimkeep.organizer.shutil.disk_usage',lambda p:SimpleNamespace(free=1))
+        monkeypatch.setattr('strimkeep.app.organizer.shutil.disk_usage',lambda p:SimpleNamespace(free=1))
         jid=new_job(store);await engine.run_job(jid)
         assert engine.job(jid)['state']=='needs_review'
         assert not cloud.writes
@@ -89,14 +89,14 @@ def test_delay_uses_persisted_deadline_after_pause(tmp_path,monkeypatch):
     async def run():
         store,cloud,http,engine,_=setup(tmp_path);cloud.add_video()
         now=[1000000000.0];waits=[]
-        monkeypatch.setattr('strimkeep.organizer.time.time',lambda:now[0])
+        monkeypatch.setattr('strimkeep.app.organizer.time.time',lambda:now[0])
         jid=new_job(store,{**CONFIG,'strm_delay':3})
         async def pause(delay):
             if delay == 0:
                 return
             waits.append(delay);now[0]+=delay
             engine.update_job(jid,state='paused')
-        monkeypatch.setattr('strimkeep.organizer.asyncio.sleep',pause)
+        monkeypatch.setattr('strimkeep.app.organizer.asyncio.sleep',pause)
         await engine.run_job(jid)
         assert engine.job(jid)['state']=='paused'
         plan=json.loads(store.db.execute('SELECT plan FROM organize_items WHERE job_id=?',(jid,)).fetchone()[0])

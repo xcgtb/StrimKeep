@@ -1,6 +1,6 @@
 import pytest
 
-from strimkeep.inventory_audit import audit_roots
+from strimkeep.domain.inventory_audit import audit_roots
 
 
 def create(root, relative):

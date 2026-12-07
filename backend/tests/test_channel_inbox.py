@@ -1,8 +1,8 @@
 import asyncio
 from types import SimpleNamespace
 
-from strimkeep.channel_monitor import ChannelMonitor, normalize_rule
-from strimkeep.store import Store
+from strimkeep.workers.channel_monitor import ChannelMonitor, normalize_rule
+from strimkeep.persistence.store import Store
 
 
 def test_channel_rule_has_inbox_mode():

@@ -5,7 +5,7 @@ import time
 import httpx
 from fastapi.testclient import TestClient
 
-from strimkeep.main import create_app
+from strimkeep.api.main import create_app
 from test_app import FakeCloud
 
 
@@ -110,8 +110,8 @@ def test_changes_lists_outputs_registered_after_the_watermark(tmp_path, monkeypa
 
 def test_scheduled_sync_runs_incremental(tmp_path):
     """定时同步 = 枚举目录（发现外部放进去的资源）+ 只核对变化的文件。"""
-    from strimkeep.store import Store
-    from strimkeep.tasks import Tasks
+    from strimkeep.persistence.store import Store
+    from strimkeep.app.tasks import Tasks
 
     store = Store(tmp_path / 'data', 'admin', 'test-password-1234')
     store.set_many({'cookie': 'UID=1_A1; CID=t; SEID=t', 'playback_base': 'http://nas:9000',
@@ -135,8 +135,8 @@ def test_scheduled_sync_runs_incremental(tmp_path):
 
 
 def test_watermark_since_prefers_the_oldest_requested_root(tmp_path):
-    from strimkeep.store import Store
-    from strimkeep.tasks import Tasks
+    from strimkeep.persistence.store import Store
+    from strimkeep.app.tasks import Tasks
 
     store = Store(tmp_path / 'data', 'admin', 'test-password-1234')
     store.set_meta('sync_watermark', {'at': 100.0, 'roots': {'100': 400.0, '200': 300.0}})

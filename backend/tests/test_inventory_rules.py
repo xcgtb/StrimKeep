@@ -1,8 +1,8 @@
 import pytest
 
-from strimkeep.inventory_rules import compare_filenames, episode_gaps, season_decision, single_library_versions
-from strimkeep.media import NeedsReview
-from strimkeep.quality import public_policy
+from strimkeep.domain.inventory_rules import compare_filenames, episode_gaps, season_decision, single_library_versions
+from strimkeep.domain.media import NeedsReview
+from strimkeep.domain.quality import public_policy
 
 
 def policy(*keys):
@@ -64,7 +64,7 @@ def test_mixed_quality_and_unknown_follow_reference_tie_rule():
 
 
 def test_both_unknown_dimension_continues_to_framerate():
-    from strimkeep.inventory_rules import compare_outcome
+    from strimkeep.domain.inventory_rules import compare_outcome
     from reference_1212_quality import compare_cover, cover_default_strategy
     p = policy('resolution', 'dynamic_range', 'fps')
     left, right = 'x.1080p.60fps.strm', 'x.1080p.24fps.strm'
@@ -78,7 +78,7 @@ def test_both_unknown_dimension_continues_to_framerate():
 
 
 def test_vivid_and_eac3_follow_reference_tiers_and_user_order():
-    from strimkeep.inventory_rules import compare_outcome
+    from strimkeep.domain.inventory_rules import compare_outcome
     from reference_1212_quality import compare_cover, cover_default_strategy
     for dimension, old_dimension, order, pairs in [
         ('dynamic_range', 'dolby', ['hdr10plus', 'hdr10', 'sdr'],
@@ -96,14 +96,14 @@ def test_vivid_and_eac3_follow_reference_tiers_and_user_order():
 
 
 def test_user_explicit_vivid_order_is_preserved():
-    from strimkeep.inventory_rules import compare_outcome
+    from strimkeep.domain.inventory_rules import compare_outcome
     p = policy('dynamic_range')
     next(rule for rule in p['rules'] if rule['key'] == 'dynamic_range')['order'] = ['hdr10', 'hdrvivid']
     assert compare_outcome('x.HDR.Vivid.strm', 'x.HDR10.strm', p)[0] == -1
 
 
 def test_unconfigured_vivid_without_anchor_requires_review():
-    from strimkeep.inventory_rules import compare_outcome
+    from strimkeep.domain.inventory_rules import compare_outcome
     p = policy('dynamic_range')
     next(rule for rule in p['rules'] if rule['key'] == 'dynamic_range')['order'] = ['sdr']
     with pytest.raises(NeedsReview, match='HDR Vivid'):
@@ -115,7 +115,7 @@ def test_unconfigured_vivid_without_anchor_requires_review():
 
 
 def test_new_tiers_roundtrip_through_policy_and_filename_parser():
-    from strimkeep.media import media_from_filename
+    from strimkeep.domain.media import media_from_filename
     p = policy('dynamic_range', 'audio')
     next(rule for rule in p['rules'] if rule['key'] == 'dynamic_range')['order'] = ['hdrvivid', 'hdr10']
     next(rule for rule in p['rules'] if rule['key'] == 'audio')['order'] = ['av3a', 'eac3']
@@ -176,7 +176,7 @@ def test_sample_points_at_the_episode_that_decided():
 
 
 def test_residual_and_share_coverage_helpers():
-    from strimkeep.inventory_rules import residual_flags, share_covers_local
+    from strimkeep.domain.inventory_rules import residual_flags, share_covers_local
 
     assert share_covers_local({1, 2, 3}, {1, 2})
     assert not share_covers_local({1, 2}, {1, 2, 3})
@@ -185,7 +185,7 @@ def test_residual_and_share_coverage_helpers():
 
 
 def test_multi_season_modes_match_reference():
-    from strimkeep.inventory_rules import multi_protect_mode, protect_s00, share_protect_verdict
+    from strimkeep.domain.inventory_rules import multi_protect_mode, protect_s00, share_protect_verdict
 
     assert multi_protect_mode({1, 2, 3}, {1, 2}) == 'share_protect'
     assert multi_protect_mode({1, 2}, {1, 2}) == 'full'
@@ -202,7 +202,7 @@ def test_multi_season_modes_match_reference():
 
 
 def test_partial_share_reasons_list_every_cause():
-    from strimkeep.inventory_rules import partial_share_reasons
+    from strimkeep.domain.inventory_rules import partial_share_reasons
 
     p = policy('resolution')
     cloud = {ep: 'x.1080p.strm' for ep in range(1, 11)}
@@ -216,7 +216,7 @@ def test_partial_share_reasons_list_every_cause():
 
 def test_release_group_dimension_uses_the_shared_parser():
     """治理比较用的「发布组」必须和命名/通知同一份解析，否则组优先级永远匹配不上。"""
-    from strimkeep.legacy_1212_quality import recognize_dims
+    from strimkeep.domain.legacy_1212_quality import recognize_dims
 
     assert recognize_dims('剧名.S01E01.2160p.WEB-DL.DDP 5.1-SCDIY@HiveWeb.mkv')['release_group'] == 'HiveWeb'
     assert recognize_dims(

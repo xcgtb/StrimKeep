@@ -1,5 +1,5 @@
 """通知明细：STRM 后面跟同目录的 nfo / 媒体信息 json，海报不进明细。"""
-from strimkeep.notifications import sidecar_paths
+from strimkeep.app.notifications import sidecar_paths
 
 REL = '媒体库/金色 (2024)/Season 1/金色.S01E01.strm'
 STEM = REL[:-5]
@@ -29,7 +29,7 @@ def test_sidecar_paths_skips_missing_and_keeps_plain_entries(tmp_path):
 
 def test_detail_title_counts_entries_not_lines():
     """一集一个 nfo 时，计数按条目（集数），不按正文行数。"""
-    from strimkeep.notifications import strm_detail_titles, strm_entry_count, strm_tree
+    from strimkeep.app.notifications import strm_detail_titles, strm_entry_count, strm_tree
     paths = []
     for i in range(1, 4):
         stem = '剧集/一吻爆炸 (2025)/Season 1/一吻爆炸.S01E%02d.strm' % i
@@ -42,7 +42,7 @@ def test_detail_title_counts_entries_not_lines():
 
 def test_detail_title_total_is_entries_even_when_split():
     """分片后总数仍然是条目数（14 集），不是 28 行。"""
-    from strimkeep.notifications import strm_detail_titles, strm_entry_count, strm_tree
+    from strimkeep.app.notifications import strm_detail_titles, strm_entry_count, strm_tree
     paths = []
     for i in range(1, 15):
         stem = '剧集/一吻爆炸 (2025)/Season 1/一吻爆炸.S01E%02d.strm' % i

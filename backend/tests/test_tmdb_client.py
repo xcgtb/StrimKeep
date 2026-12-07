@@ -4,8 +4,8 @@ import sqlite3
 import httpx
 import pytest
 
-from strimkeep import tmdb_client
-from strimkeep.cloud115 import CloudError
+from strimkeep.adapters import tmdb_client
+from strimkeep.adapters.cloud115 import CloudError
 
 
 class Store:

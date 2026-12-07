@@ -4,9 +4,9 @@ import asyncio
 import pytest
 from pydantic import ValidationError
 
-from strimkeep.metrics import metrics_token
-from strimkeep.offline_api import OfflineConfig, directory_config
-from strimkeep.store import Store
+from strimkeep.domain.metrics import metrics_token
+from strimkeep.api.offline_api import OfflineConfig, directory_config
+from strimkeep.persistence.store import Store
 from test_organize import setup
 
 

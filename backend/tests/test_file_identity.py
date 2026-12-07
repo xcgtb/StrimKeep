@@ -6,9 +6,9 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.organizer import Organizer, UncertainState
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.app.organizer import Organizer, UncertainState
+from strimkeep.persistence.store import Store
 from test_organize import setup, new_job
 
 

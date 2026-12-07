@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from strimkeep.inventory import project
+from strimkeep.domain.inventory import project
 from strimkeep.domain.library_mapping import card, remember_status
 from test_inventory_mapping import Store, item, row, missing_reply
 from test_inventory_operations_api import setup_app
@@ -30,12 +30,12 @@ def test_ongoing_with_aired_episodes_present_is_complete():
 
 
 def test_gap_switch_rejects_direct_dual_request(tmp_path,monkeypatch):
-    import strimkeep.inventory_operations_api as api
-    from strimkeep.inventory import registered_rows
-    from strimkeep.inventory_api import inventory_config_value
+    import strimkeep.api.inventory_operations_api as api
+    from strimkeep.domain.inventory import registered_rows
+    from strimkeep.api.inventory_api import inventory_config_value
     from strimkeep.domain.inventory_revision import governance_revision
-    from strimkeep.inventory_sources import source_fingerprints
-    from strimkeep.quality import public_policy
+    from strimkeep.domain.inventory_sources import source_fingerprints
+    from strimkeep.domain.quality import public_policy
     app,admin,path,db=setup_app(tmp_path,monkeypatch); store=app.state.organizer.store
     projection=project(registered_rows(store),tmp_path)
     rev=governance_revision(projection,public_policy(),inventory_config_value({}),source_fingerprints(db,registered_rows(store),'account'))
@@ -49,8 +49,8 @@ def test_gap_switch_rejects_direct_dual_request(tmp_path,monkeypatch):
 
 
 def test_gap_switch_excludes_automatic_plan_until_enabled(tmp_path,monkeypatch):
-    import strimkeep.inventory_api as api
-    from strimkeep.inventory_api import install_inventory
+    import strimkeep.api.inventory_api as api
+    from strimkeep.api.inventory_api import install_inventory
     app,admin,path,db=setup_app(tmp_path,monkeypatch); store=app.state.organizer.store
     values={'organize_config':{'library_dir_name':'cloud'},'inventory_config':{'single_gaps':False}}
     store.get=lambda key,default=None:values.get(key,default)

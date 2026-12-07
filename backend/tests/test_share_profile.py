@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from strimkeep import share_service
-from strimkeep.strm_options import shared_settings, share_effective_settings
+from strimkeep.app import share_service
+from strimkeep.domain.strm_options import shared_settings, share_effective_settings
 from test_directory_readback import api_setup
 from test_phase2_share_pipeline import share_setup
 

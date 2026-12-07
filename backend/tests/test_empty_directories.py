@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from strimkeep.cloud115 import CloudError
+from strimkeep.adapters.cloud115 import CloudError
 from test_organize import CONFIG, new_job
 from test_upgrade import upgraded_setup, policy
 
@@ -342,7 +342,7 @@ def test_metadata_retry_confirms_uncertain_intent_without_repeating(tmp_path):
 
 
 def test_unreadable_candidate_has_retriable_marker_without_entries():
-    from strimkeep.cleanup import EmptyDirectoryCleanup
+    from strimkeep.app.cleanup import EmptyDirectoryCleanup
     job = {'state': 'partial', 'config': json.dumps({'empty_cleanup': {'entries': [], 'warning': '读取失败', 'retry_candidates': True}})}
     assert EmptyDirectoryCleanup.retryable(job)
     old = {'state': 'partial', 'config': json.dumps({'empty_cleanup': {'entries': [], 'warning': '1 个目录读取失败或删除状态未能确认，请检查任务日志及目录。'}})}

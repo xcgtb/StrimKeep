@@ -13,8 +13,8 @@ import json
 from test_organize import new_job, setup
 from test_phase5 import sync_config
 
-from strimkeep.library_roots import legacy_report, prune_legacy, restore_legacy
-from strimkeep.store import Store
+from strimkeep.app.library_roots import legacy_report, prune_legacy, restore_legacy
+from strimkeep.persistence.store import Store
 
 PASSWORD = 'test-password-1234'
 ARCHIVE = '3547068638915724608'

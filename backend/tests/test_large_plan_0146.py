@@ -1,6 +1,6 @@
 import asyncio, sqlite3
 import pytest
-from strimkeep.inventory_executor import execute_simulated
+from strimkeep.app.inventory_executor import execute_simulated
 from strimkeep.domain.inventory_plans import create_plan, _load, claim_plan, record_progress, PlanError
 
 def fixture(count):

@@ -6,7 +6,7 @@ from test_console060 import console_app,login
 from test_organize import setup,new_job
 from test_phase5 import sync_config
 from strimkeep.domain.library_name import migrate,OLD,NAME
-from strimkeep.emby_connection import probe
+from strimkeep.adapters.emby_connection import probe
 
 
 def test_emby_draft_test_uses_visible_url_and_does_not_overwrite_saved_connection(tmp_path,monkeypatch):

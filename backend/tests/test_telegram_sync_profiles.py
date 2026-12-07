@@ -3,9 +3,9 @@ import json
 import hashlib
 from types import SimpleNamespace
 
-from strimkeep.store import Store
-from strimkeep.tasks import Tasks
-from strimkeep.telegram_bot import TelegramBot, sync_profile_revision
+from strimkeep.persistence.store import Store
+from strimkeep.app.tasks import Tasks
+from strimkeep.adapters.telegram_bot import TelegramBot, sync_profile_revision
 
 
 class Response:

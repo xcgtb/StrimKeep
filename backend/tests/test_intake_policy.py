@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.share_service import enqueue_organize
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.app.share_service import enqueue_organize
 from test_organize import setup
 
 

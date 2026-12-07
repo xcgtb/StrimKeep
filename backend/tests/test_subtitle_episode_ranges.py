@@ -1,4 +1,4 @@
-from strimkeep.media import bind_subtitles
+from strimkeep.domain.media import bind_subtitles
 
 
 def entry(fid, name):
@@ -96,7 +96,7 @@ def test_chinese_and_ep_only_subtitles_match_scene_video():
 
 def test_episode_key_agrees_between_naming_styles():
     """parse_name 与 episode_key 必须给同一份季集范围，否则字幕/同目录判断会分叉。"""
-    from strimkeep.media import episode_key
+    from strimkeep.domain.media import episode_key
 
     scene = episode_key('剧名.S01E05.1080p-GROUP.mkv')
     chinese = episode_key('剧名.第05集.chs.srt')

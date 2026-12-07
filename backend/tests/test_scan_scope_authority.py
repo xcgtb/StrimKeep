@@ -1,8 +1,8 @@
 """扫描范围唯一授权：落盘只负责落盘，能否整理只看目录是否在扫描范围。"""
 import asyncio
 
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 
 
 class FakeCloud:

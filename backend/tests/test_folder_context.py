@@ -1,7 +1,7 @@
 """目录上下文识别：父目录当剧名、文件名序号当集号，失败一律回落到原逻辑。"""
 import pytest
 
-from strimkeep.media import NeedsReview, folder_context, infer_episode, parse_name
+from strimkeep.domain.media import NeedsReview, folder_context, infer_episode, parse_name
 
 
 def test_folder_context_pulls_title_year_and_season():

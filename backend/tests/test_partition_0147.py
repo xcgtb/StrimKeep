@@ -6,8 +6,8 @@
 """
 from fastapi.testclient import TestClient
 from test_inventory_operations_api import setup_app, wait
-from strimkeep.inventory_partition import partition
-from strimkeep.inventory_fs import scan
+from strimkeep.domain.inventory_partition import partition
+from strimkeep.app.inventory_fs import scan
 
 ROOTS = {'cloud': 'cloud', 'share': '分享影视库'}
 
@@ -89,7 +89,7 @@ def test_unattributable_root_file_is_reported_but_allows_other_work(tmp_path, mo
 
 
 def test_scan_reports_isolation_counts_without_audit_gate(tmp_path, monkeypatch):
-    from strimkeep.inventory_api import install_inventory
+    from strimkeep.api.inventory_api import install_inventory
     app, admin, path, db = setup_app(tmp_path, monkeypatch)
     add_unregistered(tmp_path, 'Other {tmdb-99}')          # 分享侧未登记：可正常清理
     stray = tmp_path / 'cloud' / '剧集' / 'stray.strm'      # 认不出作品：进 unsupported

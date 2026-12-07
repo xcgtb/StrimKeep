@@ -1,8 +1,8 @@
 import asyncio
 import time
 
-from strimkeep import commands
-from strimkeep.store import Store
+from strimkeep.workers import commands
+from strimkeep.persistence.store import Store
 
 PASSWORD = 'testpassword123'
 

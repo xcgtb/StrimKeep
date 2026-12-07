@@ -3,9 +3,9 @@ import asyncio
 
 import httpx
 
-from strimkeep.media import NeedsReview
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.domain.media import NeedsReview
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 from test_organize import MemoryCloud
 
 

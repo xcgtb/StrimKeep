@@ -7,8 +7,8 @@ import asyncio
 import json
 import sqlite3
 
-from strimkeep.jobs import install as install_jobs
-from strimkeep.notifications import Notifications
+from strimkeep.persistence.jobs import install as install_jobs
+from strimkeep.app.notifications import Notifications
 
 
 class Store:

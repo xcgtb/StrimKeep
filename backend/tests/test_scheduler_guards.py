@@ -5,8 +5,8 @@ import time
 
 import httpx
 
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 from test_organize import MemoryCloud
 
 

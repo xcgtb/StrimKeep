@@ -1,13 +1,13 @@
 import asyncio
 import json
 import pytest
-from strimkeep.cloud115 import CloudError
+from strimkeep.adapters.cloud115 import CloudError
 from test_organize import CONFIG, setup, new_job
 
 
 def test_prepare_measure_records_failed_calls_and_scoped_reads():
     from types import SimpleNamespace
-    from strimkeep.organizer import _prepare_measure
+    from strimkeep.app.organizer import _prepare_measure
     cloud = SimpleNamespace(ledger={'read': 3})
     metrics = {}
     with pytest.raises(ValueError):
@@ -20,7 +20,7 @@ def test_prepare_measure_records_failed_calls_and_scoped_reads():
 
 
 def test_tmdb_diagnostics_are_isolated_between_concurrent_tasks():
-    from strimkeep.organizer import _count_tmdb, _prepare_diagnostics
+    from strimkeep.app.organizer import _count_tmdb, _prepare_diagnostics
     async def record(count):
         stats = {}
         token = _prepare_diagnostics.set(stats)

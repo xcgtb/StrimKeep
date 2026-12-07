@@ -1,7 +1,7 @@
 import asyncio
 import threading
 
-from strimkeep.db_worker import DbWorker
+from strimkeep.persistence.db_worker import DbWorker
 
 
 def test_db_worker_priority_pools_are_isolated():
@@ -67,8 +67,8 @@ def test_db_worker_reports_running_and_queued():
 
 
 def test_metrics_exposes_db_worker_pools(tmp_path):
-    from strimkeep.metrics import Metrics
-    from strimkeep.store import Store
+    from strimkeep.domain.metrics import Metrics
+    from strimkeep.persistence.store import Store
 
     store = Store(tmp_path / 'data', 'admin', 'testpassword123')
     metrics = Metrics(store)

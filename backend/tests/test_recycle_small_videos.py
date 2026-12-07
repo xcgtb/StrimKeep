@@ -1,5 +1,5 @@
 """低于阈值的视频：默认跟随只跳过，打开开关才回收。"""
-from strimkeep.organize_options import filter_files
+from strimkeep.domain.organize_options import filter_files
 
 SMALL = {'id': '1', 'name': '预告片.mkv', 'size': 50 * 1024 * 1024, 'parent_id': '100'}
 BIG = {'id': '2', 'name': '正片.mkv', 'size': 2048 * 1024 * 1024, 'parent_id': '100'}

@@ -11,8 +11,8 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-from strimkeep.inventory_operations_api import install_inventory_operations, inventory_delete_loop
-from strimkeep.schema_migrations import INVENTORY_DISPATCH_DDL
+from strimkeep.api.inventory_operations_api import install_inventory_operations, inventory_delete_loop
+from strimkeep.persistence.schema_migrations import INVENTORY_DISPATCH_DDL
 
 
 def setup_app(root, monkeypatch, include_share=True, *, start_worker=True):
@@ -59,9 +59,9 @@ def setup_app(root, monkeypatch, include_share=True, *, start_worker=True):
 
     store = TestStore()
     engine = SimpleNamespace(root=root, store=store, publication_gate=asyncio.Lock(), index=SimpleNamespace(account=lambda _: 'account'))
-    share = ModuleType('strimkeep.share_service')
+    share = ModuleType('strimkeep.app.share_service')
     share._verified_share_strm = lambda base, rel, sid: base / rel if sid == 's1' else None
-    monkeypatch.setitem(sys.modules, 'strimkeep.share_service', share)
+    monkeypatch.setitem(sys.modules, 'strimkeep.app.share_service', share)
     @asynccontextmanager
     async def lifespan(app):
         task = None
@@ -149,10 +149,10 @@ def test_web_only_queues_and_worker_waits_for_running_publishers(tmp_path, monke
 
 @pytest.mark.parametrize('phase', ['cloud_recycled', 'strm_missing', 'uncertain', 'ledger_committed', 'keeper_changed'])
 def test_inventory_resume_reconciles_cloud_receipt_once(tmp_path, monkeypatch, phase):
-    from strimkeep import inventory_executor
-    from strimkeep.inventory_operations_api import PlanRequest
+    from strimkeep.app import inventory_executor
+    from strimkeep.api.inventory_operations_api import PlanRequest
     from strimkeep.domain.inventory_plans import _load, pending_action, queue_plan, recover_dispatched_plans
-    from strimkeep.store import Store
+    from strimkeep.persistence.store import Store
     from test_deep_delete import add_managed_output, FakeEngine, GuardedCloud, make_store, MANAGED_CONTENT, MANAGED_REL
 
     async def run():
@@ -289,8 +289,8 @@ def test_running_organizer_blocks_plan_creation(tmp_path, monkeypatch):
 
 
 def test_governance_selection_executes_real_isolated_share_action(tmp_path, monkeypatch):
-    import strimkeep.inventory_operations_api as api
-    from strimkeep.inventory_api import install_inventory
+    import strimkeep.api.inventory_operations_api as api
+    from strimkeep.api.inventory_api import install_inventory
     app, admin, path, db = setup_app(tmp_path, monkeypatch)
     def preview(projection, *args, **kwargs):
         return {'scan_complete': True, 'single': [], 'dual': [
@@ -318,11 +318,11 @@ def test_governance_selection_executes_real_isolated_share_action(tmp_path, monk
 
 
 def test_governance_rejects_inventory_changed_after_scan(tmp_path, monkeypatch):
-    from strimkeep.inventory import project, registered_rows
-    from strimkeep.inventory_api import inventory_config_value
+    from strimkeep.domain.inventory import project, registered_rows
+    from strimkeep.api.inventory_api import inventory_config_value
     from strimkeep.domain.inventory_revision import governance_revision
-    from strimkeep.inventory_sources import source_fingerprints
-    from strimkeep.quality import public_policy
+    from strimkeep.domain.inventory_sources import source_fingerprints
+    from strimkeep.domain.quality import public_policy
     app, admin, path, db = setup_app(tmp_path, monkeypatch)
     store = app.state.organizer.store
     revision = governance_revision(project(registered_rows(store), tmp_path), public_policy(), inventory_config_value({}), source_fingerprints(db, registered_rows(store), 'account'))
@@ -341,9 +341,9 @@ def test_governance_rejects_inventory_changed_after_scan(tmp_path, monkeypatch):
 
 
 def test_scan_without_cloud_account_still_lists_and_plans_share_side(tmp_path, monkeypatch):
-    from strimkeep.inventory_api import install_inventory
+    from strimkeep.api.inventory_api import install_inventory
     app, admin, _, db = setup_app(tmp_path, monkeypatch)
-    from strimkeep.cloud115 import CloudError
+    from strimkeep.adapters.cloud115 import CloudError
     app.state.organizer.index.account = lambda _: (_ for _ in ()).throw(CloudError('no account', 'LOGIN_INVALID'))
     install_inventory(app, app.state.organizer.store, admin)
     with TestClient(app) as client:
@@ -379,11 +379,11 @@ def test_unregistered_share_strm_can_be_cleaned_without_ledger(tmp_path, monkeyp
 
 
 def test_governance_revision_detects_replaced_strm(tmp_path, monkeypatch):
-    from strimkeep.inventory import project, registered_rows
-    from strimkeep.inventory_api import inventory_config_value
+    from strimkeep.domain.inventory import project, registered_rows
+    from strimkeep.api.inventory_api import inventory_config_value
     from strimkeep.domain.inventory_revision import governance_revision
-    from strimkeep.inventory_sources import source_fingerprints
-    from strimkeep.quality import public_policy
+    from strimkeep.domain.inventory_sources import source_fingerprints
+    from strimkeep.domain.quality import public_policy
     app, _, path, db = setup_app(tmp_path, monkeypatch)
     store = app.state.organizer.store
     def revision():
@@ -399,8 +399,8 @@ def test_governance_revision_detects_replaced_strm(tmp_path, monkeypatch):
 
 
 def test_manual_scan_creates_plan_and_latest_read_does_not_scan(tmp_path, monkeypatch):
-    import strimkeep.inventory_api as scan_api
-    import strimkeep.inventory_operations_api as operations
+    import strimkeep.api.inventory_api as scan_api
+    import strimkeep.api.inventory_operations_api as operations
     app, admin, path, db = setup_app(tmp_path, monkeypatch)
     store = app.state.organizer.store
     def meta_json(key, default=None):
@@ -435,8 +435,8 @@ def test_manual_scan_creates_plan_and_latest_read_does_not_scan(tmp_path, monkey
 
 def test_scheduled_scan_creates_plan_once_per_interval(tmp_path, monkeypatch):
     import asyncio
-    import strimkeep.inventory_api as scan_api
-    import strimkeep.inventory_operations_api as operations
+    import strimkeep.api.inventory_api as scan_api
+    import strimkeep.api.inventory_operations_api as operations
     app, admin, _, db = setup_app(tmp_path, monkeypatch)
     store = app.state.organizer.store
     original_get = store.get
@@ -472,7 +472,7 @@ def test_scheduled_scan_creates_plan_once_per_interval(tmp_path, monkeypatch):
 
 
 def test_scan_plan_keeps_both_explicit_special_cleanup_actions(tmp_path, monkeypatch):
-    import strimkeep.inventory_api as scan_api
+    import strimkeep.api.inventory_api as scan_api
     app, admin, _, db = setup_app(tmp_path, monkeypatch)
     common = {'kind':'tv', 'tmdb_id':12, 'season':0}
     local = {**common, 'winner':'share', 'action_kind':'loc', 'action_reason':'special_delete_local'}

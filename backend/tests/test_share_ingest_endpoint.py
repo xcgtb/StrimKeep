@@ -1,7 +1,7 @@
 """影视探索「分享入库」：解锁后的分享直接进分享库生成 STRM，不转存到自己网盘。"""
 from fastapi.testclient import TestClient
 
-from strimkeep.main import create_app
+from strimkeep.api.main import create_app
 
 
 class IngestCloud:

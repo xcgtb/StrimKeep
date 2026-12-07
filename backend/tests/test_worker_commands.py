@@ -2,8 +2,8 @@ import asyncio
 import json
 import sqlite3
 
-from strimkeep import commands, worker
-from strimkeep.store import Store
+from strimkeep.workers import commands, worker
+from strimkeep.persistence.store import Store
 
 PASSWORD = 'testpassword123'
 

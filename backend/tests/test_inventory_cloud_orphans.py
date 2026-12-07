@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.inventory_cloud_orphans import scan, clean_one
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.app.inventory_cloud_orphans import scan, clean_one
+from strimkeep.persistence.store import Store
 
 
 class FakeCloud:
@@ -152,7 +152,7 @@ def test_account_change_invalidates_scan_before_recycle(tmp_path):
 def test_cloud_api_checks_auth_and_local_before_any_recycle(tmp_path):
     from fastapi import FastAPI, HTTPException
     from fastapi.testclient import TestClient
-    from strimkeep.inventory_api import install_inventory
+    from strimkeep.api.inventory_api import install_inventory
     store, cloud, engine = setup(tmp_path)
     store.set_many({'organize_config':{'archive_cid':'100', 'library_dir_name':'媒体库'}})
     engine.publication_gate=asyncio.Lock(); engine.scan_receive_gate=asyncio.Lock(); engine.cleanup_gate=asyncio.Lock()
@@ -179,7 +179,7 @@ def test_cloud_api_checks_auth_and_local_before_any_recycle(tmp_path):
 def test_background_cleanup_records_progress_and_deduplicates(tmp_path):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-    from strimkeep.inventory_api import install_inventory
+    from strimkeep.api.inventory_api import install_inventory
     import time
     store, cloud, engine = setup(tmp_path)
     store.set_many({'organize_config':{'archive_cid':'100', 'library_dir_name':'媒体库'}})

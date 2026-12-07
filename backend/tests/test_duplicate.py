@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.organizer import Organizer
-from strimkeep.quality import SUGGESTED_ORDER, UpgradePolicy
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.app.organizer import Organizer
+from strimkeep.domain.quality import SUGGESTED_ORDER, UpgradePolicy
+from strimkeep.persistence.store import Store
 from test_organize import CONFIG
 from test_upgrade import upgraded_setup, policy
 

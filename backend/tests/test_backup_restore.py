@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from strimkeep.backup import create_backup, restore_backup, verify_backup
-from strimkeep.store import Store
+from strimkeep.app.backup import create_backup, restore_backup, verify_backup
+from strimkeep.persistence.store import Store
 
 PASSWORD = 'testpassword123'
 
@@ -159,7 +159,7 @@ def test_killed_between_database_and_key_is_recoverable(tmp_path):
     script = """
 import os, sys
 from pathlib import Path
-from strimkeep.backup import restore_backup
+from strimkeep.app.backup import restore_backup
 archive, root = map(Path, sys.argv[1:])
 replace = Path.replace
 def interrupt(self, dest):

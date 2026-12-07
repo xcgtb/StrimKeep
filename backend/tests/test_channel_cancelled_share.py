@@ -1,7 +1,7 @@
 import asyncio
 
-from strimkeep.channel_monitor import ChannelMonitor
-from strimkeep.cloud115 import CloudError
+from strimkeep.workers.channel_monitor import ChannelMonitor
+from strimkeep.adapters.cloud115 import CloudError
 from test_channel_monitor import FakeResponse, make, page, generated
 
 

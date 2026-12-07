@@ -7,12 +7,12 @@ import sqlite3
 
 import pytest
 
-from strimkeep.inventory import project
-from strimkeep.inventory_fs import is_synthetic, scan, synthetic_id
-from strimkeep.inventory_partition import partition
-from strimkeep.inventory_preview import governance_preview
-from strimkeep.inventory_sources import source_fingerprints
-from strimkeep.quality import public_policy
+from strimkeep.domain.inventory import project
+from strimkeep.app.inventory_fs import is_synthetic, scan, synthetic_id
+from strimkeep.domain.inventory_partition import partition
+from strimkeep.domain.inventory_preview import governance_preview
+from strimkeep.domain.inventory_sources import source_fingerprints
+from strimkeep.domain.quality import public_policy
 
 ROOTS = {'cloud': 'cloud', 'share': '分享影视库'}
 CLOUD = 'cloud/剧集/Show (2020) {tmdb-12}/Season 1/Show.S01E01.1080p.strm'

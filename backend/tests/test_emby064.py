@@ -5,7 +5,7 @@ from contextlib import contextmanager
 import httpx,pytest
 from test_organize import setup
 from strimkeep.domain.network import ServiceHTTP,emby_request
-from strimkeep.emby_connection import probe,fingerprint
+from strimkeep.adapters.emby_connection import probe,fingerprint
 
 @contextmanager
 def server():
@@ -75,7 +75,7 @@ def test_same_machine_lan_binding_failure_recovers_on_loopback_and_keeps_route(t
 
 
 def test_remote_server_failure_never_sends_credentials_to_loopback(tmp_path,monkeypatch):
-    monkeypatch.setattr('strimkeep.emby_connection.is_local_host',lambda host:False)
+    monkeypatch.setattr('strimkeep.adapters.emby_connection.is_local_host',lambda host:False)
     async def run():
         store,cloud,old,engine,_=setup(tmp_path);seen=[]
         def fail(req):seen.append(str(req.url));raise httpx.ConnectError('failed',request=req)

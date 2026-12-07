@@ -1,7 +1,7 @@
 """合并集提示必须与实际去向一致：没配置未识别目录时不能说已转走。"""
 import asyncio
 
-from strimkeep.media import NeedsReview, parse_name, require_single_episode
+from strimkeep.domain.media import NeedsReview, parse_name, require_single_episode
 from test_organize import CONFIG, new_job, setup
 
 MERGED = '测试剧集 (2024) S01E01-E02.WEB-DL.mkv'
@@ -116,7 +116,7 @@ def test_movie_p1_p2_are_not_archived_as_complete(tmp_path):
 
 
 def test_p1_marker_handles_uncertainty_and_ignores_dolby_profiles():
-    from strimkeep.media import split_video_marker
+    from strimkeep.domain.media import split_video_marker
     assert split_video_marker('无人区.1080p.P1.mkv')[1] == 1
     assert split_video_marker('无人区.1080p.P2.mkv')[1] == 2
     assert split_video_marker('无人区1080p1.mkv')[0] == split_video_marker('无人区1080p2.mkv')[0]
@@ -150,5 +150,5 @@ def test_chinese_movie_parts_require_matching_pair(tmp_path):
 
 
 def test_p1_in_title_before_year_is_not_split():
-    from strimkeep.media import split_video_marker
+    from strimkeep.domain.media import split_video_marker
     assert split_video_marker('P1 Show (2024).1080p.mkv') is None

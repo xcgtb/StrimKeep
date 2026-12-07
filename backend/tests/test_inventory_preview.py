@@ -1,7 +1,7 @@
 """治理预览：逐条对齐1.2.12 口径（1.2.12）的双库判定。"""
 import pytest
-from strimkeep.inventory_preview import governance_preview
-from strimkeep.quality import public_policy
+from strimkeep.domain.inventory_preview import governance_preview
+from strimkeep.domain.quality import public_policy
 
 
 def policy():

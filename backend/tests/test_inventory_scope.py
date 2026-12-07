@@ -3,14 +3,14 @@ from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
-from strimkeep.inventory_scope import verify_work
-from strimkeep.inventory_snapshot import _fingerprint, _identity
-from strimkeep.inventory_api import inventory_config_value
-from strimkeep.quality import public_policy
+from strimkeep.domain.inventory_scope import verify_work
+from strimkeep.domain.inventory_snapshot import _fingerprint, _identity
+from strimkeep.api.inventory_api import inventory_config_value
+from strimkeep.domain.quality import public_policy
 
 
 def setup_work(tmp_path, monkeypatch):
-    from strimkeep import inventory_scope as scope
+    from strimkeep.domain import inventory_scope as scope
     root = tmp_path
     (root / 'cloud').mkdir(); (root / '分享影视库').mkdir()
     rows = []

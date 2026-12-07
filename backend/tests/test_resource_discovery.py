@@ -4,9 +4,9 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.main import create_app
-from strimkeep.resource_discovery import merge_results, relevant_items, resource_items, validate_base
-from strimkeep.store import Store
+from strimkeep.api.main import create_app
+from strimkeep.app.resource_discovery import merge_results, relevant_items, resource_items, validate_base
+from strimkeep.persistence.store import Store
 from test_app import FakeCloud
 
 

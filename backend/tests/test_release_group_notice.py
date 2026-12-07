@@ -7,12 +7,12 @@
 """
 import asyncio
 
-from strimkeep import deep_delete
-from strimkeep.cards import media_card
+from strimkeep.app import deep_delete
+from strimkeep.app.cards import media_card
 from pathlib import Path
 
-from strimkeep.media import media_stem, naming, release_group
-from strimkeep.store import Store
+from strimkeep.domain.media import media_stem, naming, release_group
+from strimkeep.persistence.store import Store
 
 SOURCE = ('流人.2022.S04E01.第1集.2160p.Apple TV+.WEB-DL.DoVi P5.H.265.10-bit.'
           '23.976fps.DDP 5.1-SCDIY@HiveWeb.mkv')

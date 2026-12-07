@@ -1,7 +1,7 @@
 import asyncio
 import httpx
 import pytest
-from strimkeep.cloud115 import CloudError
+from strimkeep.adapters.cloud115 import CloudError
 from test_organize import setup
 
 

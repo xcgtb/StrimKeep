@@ -8,10 +8,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.cloud115 import Cloud115
-from strimkeep.main import create_app
-from strimkeep.probe import summarize
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115
+from strimkeep.api.main import create_app
+from strimkeep.domain.probe import summarize
+from strimkeep.persistence.store import Store
 
 
 class FakeCloud:
@@ -110,8 +110,8 @@ def test_mapping_page_reports_actual_strm_scan_roots(app, client):
 
 
 def test_inventory_uses_confirmed_nested_archive_path_with_no_share_library(app, client):
-    from strimkeep.inventory_fs import resolve_roots
-    from strimkeep.outputs import Outputs
+    from strimkeep.app.inventory_fs import resolve_roots
+    from strimkeep.app.outputs import Outputs
     settings = {'archive_cid': '123', 'directory_labels': {'123': '115 网盘 / 旧称'}}
     app.state.store.set_many({'organize_config': settings})
     (app.state.strms / '旧称').mkdir()
@@ -186,7 +186,7 @@ def test_credentials_encrypted_and_first_admin_survives_restart(tmp_path):
 
 
 def test_session_is_30_days_and_survives_store_restart(tmp_path, monkeypatch):
-    from strimkeep import store as store_module
+    from strimkeep.persistence import store as store_module
     now = 2000000000.0
     monkeypatch.setattr(store_module.time, 'time', lambda: now)
     root = tmp_path / 'data'
@@ -247,7 +247,7 @@ def test_strm_get_head_ua_and_token_lifecycle(client, app):
 
 def test_write_error_rolls_back_sample_db(client, app, monkeypatch):
     client.put('/api/v1/settings', json={'playback_base': 'https://media.example'})
-    import strimkeep.main as main
+    import strimkeep.api.main as main
     def failed(*args):
         raise OSError('simulated disk error')
     monkeypatch.setattr(main.os, 'replace', failed)

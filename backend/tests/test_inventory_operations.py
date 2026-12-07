@@ -63,7 +63,7 @@ def test_one_governance_plan_can_include_more_than_100_works():
 
 def test_prepare_cloud_returns_three_values_even_on_error():
     """核查异常时必须返回三元组：之前漏了会造成 'too many values to unpack'。"""
-    from strimkeep.deep_delete import _prepare_cloud
+    from strimkeep.app.deep_delete import _prepare_cloud
     info, status, message = _prepare_cloud(object(), {})
     assert info is None and status == 'failed' and '核查失败' in message
 
@@ -81,7 +81,7 @@ def test_prepare_cloud_success_returns_info_status_message(tmp_path):
     import hashlib
     import json
     from pathlib import Path
-    from strimkeep import deep_delete
+    from strimkeep.app import deep_delete
 
     root = Path(tmp_path)
     strm = root / '媒体库/剧 (2020) {tmdb-1}/Season 1/S01E01.1080p.strm'
@@ -133,10 +133,10 @@ def test_prepare_cloud_success_returns_info_status_message(tmp_path):
 
 def test_recover_source_from_matching_organized_evidence_without_modifying_index(tmp_path):
     import asyncio, hashlib, json
-    from strimkeep.deep_delete import _prepare_cloud
-    from strimkeep.inventory_sources import source_fingerprints
+    from strimkeep.app.deep_delete import _prepare_cloud
+    from strimkeep.domain.inventory_sources import source_fingerprints
     from strimkeep.domain.playaddr import play115_url
-    from strimkeep.store import digest
+    from strimkeep.persistence.store import digest
     from test_organize import setup, new_job
     store,cloud,http,engine,_=setup(tmp_path)
     relative='媒体库/影片.strm';target=engine.root/relative;target.parent.mkdir(parents=True)

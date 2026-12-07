@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from strimkeep.main import create_app
+from strimkeep.api.main import create_app
 
 
 class FakeCloud:

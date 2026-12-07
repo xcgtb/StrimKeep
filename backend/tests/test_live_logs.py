@@ -3,9 +3,9 @@ import json
 
 from fastapi.testclient import TestClient
 
-from strimkeep.console_api import _log_cursor, _read_logs
-from strimkeep.main import create_app
-from strimkeep.store import Store
+from strimkeep.api.console_api import _log_cursor, _read_logs
+from strimkeep.api.main import create_app
+from strimkeep.persistence.store import Store
 
 
 def test_log_cursor_uses_the_larger_resume_position():

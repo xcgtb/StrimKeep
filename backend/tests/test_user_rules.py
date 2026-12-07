@@ -1,8 +1,8 @@
 """按用户给的规则逐条验证双库治理（对齐1.2.12 口径 的判定分支）。"""
 import pytest
 
-from strimkeep.inventory_preview import governance_preview
-from strimkeep.quality import public_policy
+from strimkeep.domain.inventory_preview import governance_preview
+from strimkeep.domain.quality import public_policy
 
 
 def policy():

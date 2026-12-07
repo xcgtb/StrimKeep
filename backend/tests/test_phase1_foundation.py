@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.cloud115 import CloudError, classify_rejection
-from strimkeep.emby import EmbyDelivery
-from strimkeep.media import media_from_filename, technical_name, parse_name, NeedsReview
+from strimkeep.adapters.cloud115 import CloudError, classify_rejection
+from strimkeep.adapters.emby import EmbyDelivery
+from strimkeep.domain.media import media_from_filename, technical_name, parse_name, NeedsReview
 from strimkeep.domain.playaddr import display_slug, play_url, parse_play_path
-from strimkeep.share_service import quality_rank
-from strimkeep.share_service import episode_range_of
+from strimkeep.app.share_service import quality_rank
+from strimkeep.app.share_service import episode_range_of
 
 
 # ---------- B02 播放地址与播放身份 ----------
@@ -89,7 +89,7 @@ def test_technical_name_omits_missing_fields_instead_of_faking():
 
 
 def test_resolution_label_is_orientation_independent():
-    from strimkeep.cards import version
+    from strimkeep.app.cards import version
     for width, height in ((3840, 2160), (2160, 3840)):
         media = {'width': width, 'height': height}
         assert technical_name(media, 'example.mkv') == '2160p'
@@ -98,7 +98,7 @@ def test_resolution_label_is_orientation_independent():
 
 
 def test_facts_survive_sparse_media():
-    from strimkeep.quality import facts, compare, KEYS, UpgradePolicy
+    from strimkeep.domain.quality import facts, compare, KEYS, UpgradePolicy
     rules = [{'key': k, 'enabled': k == 'resolution'} for k in KEYS]
     policy = UpgradePolicy.model_validate({'mode': 'upgrade', 'rules': rules}).model_dump()
     new_facts = facts('新.2024.2160p.mkv', media_from_filename('新.2024.2160p.mkv'), 1000)
@@ -181,7 +181,7 @@ def test_share_check_alive_skips_unknown_errors_and_only_retires_proven_shares(t
         '2003': CloudError('接口不存在。', 'OBJECT_NOT_FOUND', 409),
         '2004': CloudError('分享不存在或已取消。', 'SHARE_NOT_FOUND', 404),
     }
-    from strimkeep.main import create_app
+    from strimkeep.api.main import create_app
     app = create_app(tmp_path / 'data', tmp_path / 'strm', lambda store: ShareCheckCloud(store, failures))
     with TestClient(app) as c:
         response = c.post('/api/v1/auth/login', json={'username': 'admin', 'password': 'test-password-1234'})

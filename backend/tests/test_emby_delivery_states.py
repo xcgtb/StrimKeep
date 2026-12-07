@@ -6,10 +6,10 @@ import time
 import httpx
 import pytest
 
-from strimkeep.cards import media_card
-from strimkeep.emby import EmbyDelivery
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store, digest
+from strimkeep.app.cards import media_card
+from strimkeep.adapters.emby import EmbyDelivery
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store, digest
 from test_organize import MemoryCloud
 
 CONNECTION = ('http://emby.local', 'k')

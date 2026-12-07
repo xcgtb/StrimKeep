@@ -2,7 +2,7 @@
 import httpx
 from fastapi.testclient import TestClient
 
-from strimkeep.main import create_app
+from strimkeep.api.main import create_app
 from test_app import FakeCloud
 
 

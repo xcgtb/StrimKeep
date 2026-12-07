@@ -7,8 +7,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from strimkeep import share_service
-from strimkeep.offline_api import OfflinePostProcess
+from strimkeep.app import share_service
+from strimkeep.api.offline_api import OfflinePostProcess
 from test_organize import CONFIG, MOVIE, TV, MemoryCloud, handler, new_job, setup
 
 
@@ -193,7 +193,7 @@ def test_animation_classification_in_both_libraries(tmp_path, kind, countries, g
 def test_share_wash_requires_evidence_and_same_episode(tmp_path):
     """U05：与转存整理同一规则——证据缺失共存；同集且新版本严格更优才替换。"""
     async def scenario():
-        from strimkeep.quality import KEYS, UpgradePolicy, public_policy
+        from strimkeep.domain.quality import KEYS, UpgradePolicy, public_policy
         store, cloud, http, engine, _ = share_setup(tmp_path)
         policy = UpgradePolicy.model_validate({'mode': 'upgrade', 'rules': [
             {'key': k, 'enabled': k == 'resolution'} if k == 'resolution' else
@@ -296,7 +296,7 @@ def test_offline_submission_processes_only_its_own_batch(tmp_path):
 
 
 def test_channel_job_and_claim_commit_together(tmp_path):
-    from strimkeep.channel_monitor import ChannelMonitor
+    from strimkeep.workers.channel_monitor import ChannelMonitor
     store, cloud, http, engine, _ = share_setup(tmp_path)
     ChannelMonitor(engine)
     secret = {'share_code': 'atomic', 'receive_code': ''}
@@ -314,7 +314,7 @@ def test_channel_job_and_claim_commit_together(tmp_path):
 
 
 def test_unidentified_collision_keeps_both_and_scheduled_retry_is_deferred(tmp_path):
-    from strimkeep.media import NeedsReview
+    from strimkeep.domain.media import NeedsReview
     async def scenario():
         store, cloud, http, engine, _ = share_setup(tmp_path)
         share_service.generate(store, engine.root, {'share_code':'hold','receive_code':''}, [
@@ -347,7 +347,7 @@ def test_unidentified_collision_keeps_both_and_scheduled_retry_is_deferred(tmp_p
 
 
 def test_share_tmdb_outage_preserves_pending_for_retry(tmp_path):
-    from strimkeep.cloud115 import CloudError
+    from strimkeep.adapters.cloud115 import CloudError
     async def scenario():
         store, cloud, http, engine, _ = share_setup(tmp_path)
         share_service.generate(store, engine.root, {'share_code':'network','receive_code':''}, [
@@ -415,7 +415,7 @@ def test_share_media_cache_requires_live_sha_and_size(tmp_path, case):
 
 
 def test_share_cache_lookup_rate_limit_halts_without_guessing(tmp_path):
-    from strimkeep.cloud115 import CloudError
+    from strimkeep.adapters.cloud115 import CloudError
     async def scenario():
         store,cloud,http,engine,_=share_setup(tmp_path)
         secret={'share_code':'rate','receive_code':''};name='测试剧集 (2024) S01E01.mkv'

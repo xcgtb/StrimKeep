@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from strimkeep import share_service
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.main import create_app
-from strimkeep.offline_api import OfflinePostProcess
-from strimkeep.store import Store
-from strimkeep.telegram_bot import TelegramBot
+from strimkeep.app import share_service
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.api.main import create_app
+from strimkeep.api.offline_api import OfflinePostProcess
+from strimkeep.persistence.store import Store
+from strimkeep.adapters.telegram_bot import TelegramBot
 from test_channel_monitor import make
 from test_offline_retry import make_db, engine_on, FakeNotifications
 from test_rate_limits import make_cloud, accepted

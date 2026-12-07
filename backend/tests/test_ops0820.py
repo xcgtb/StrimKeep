@@ -13,8 +13,8 @@ import time
 
 from fastapi.testclient import TestClient
 
-from strimkeep.main import create_app
-from strimkeep.store import Store
+from strimkeep.api.main import create_app
+from strimkeep.persistence.store import Store
 from test_app import FakeCloud
 
 PASSWORD = 'test-password-1234'
@@ -172,7 +172,7 @@ def test_rebuild_rollback_without_snapshot_reports_404(tmp_path, monkeypatch):
 
 def test_emby_delivery_summary_columns_follow_payload(tmp_path):
     from types import SimpleNamespace
-    from strimkeep.emby import EmbyDelivery
+    from strimkeep.adapters.emby import EmbyDelivery
 
     store = Store(tmp_path / 'data', 'admin', PASSWORD)
     engine = SimpleNamespace(store=store, http=None, closing=False)

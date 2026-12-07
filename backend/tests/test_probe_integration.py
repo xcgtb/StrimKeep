@@ -8,8 +8,8 @@ import threading
 
 import pytest
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.probe import probe
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.domain.probe import probe
 
 
 @pytest.mark.skipif(not shutil.which('ffmpeg') or not shutil.which('ffprobe'), reason='需要 FFmpeg/FFprobe')

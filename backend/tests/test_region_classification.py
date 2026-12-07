@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from strimkeep.media import NeedsReview, classify, work_parts
+from strimkeep.domain.media import NeedsReview, classify, work_parts
 from test_organize import CONFIG, new_job, setup
 
 

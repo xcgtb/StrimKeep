@@ -7,9 +7,9 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from strimkeep.main import create_app
-from strimkeep.media import NeedsReview, technical_name
-from strimkeep.quality import KEYS, Rule, UpgradePolicy, compare, facts, public_policy
+from strimkeep.api.main import create_app
+from strimkeep.domain.media import NeedsReview, technical_name
+from strimkeep.domain.quality import KEYS, Rule, UpgradePolicy, compare, facts, public_policy
 from test_app import FakeCloud
 from test_organize import CONFIG, MEDIA, new_job
 from test_upgrade import policy, seed

@@ -8,11 +8,11 @@ import json
 
 import pytest
 
-from strimkeep.fsops import purge_strm
-from strimkeep.library_roots import apply_rename, inspect_state, rollback, startup_check, rewrite
-from strimkeep.organize_options import (DEFAULT_LIBRARY_DIR_NAME, cloud_dir_name, library_root,
+from strimkeep.domain.fsops import purge_strm
+from strimkeep.app.library_roots import apply_rename, inspect_state, rollback, startup_check, rewrite
+from strimkeep.domain.organize_options import (DEFAULT_LIBRARY_DIR_NAME, cloud_dir_name, library_root,
                                         options)
-from strimkeep.store import Store
+from strimkeep.persistence.store import Store
 
 PASSWORD = 'test-password-1234'
 ARCHIVE = '3547068638915724608'
@@ -55,7 +55,7 @@ def test_organize_options_allows_empty_library_name():
 
 
 def test_sync_relative_mirrors_the_cloud_directory_name():
-    from strimkeep.sync import Sync
+    from strimkeep.app.sync import Sync
     config = {'archive_cid': ARCHIVE, 'library_dir_name': ''}
     source = {'name': 'A.mkv', '_root': ARCHIVE,
               '_path': [{'id': '0', 'name': '115 网盘'}, {'id': ARCHIVE, 'name': NEW},
@@ -269,7 +269,7 @@ def test_purge_strm_clears_directory_sidecars_on_last_episode(tmp_path):
 
 def test_set_config_keeps_other_organize_fields(tmp_path):
     """0.8.30 现场踩过：--set-config 用 options() 重建配置，把 archive_cid 等键整体丢了。"""
-    from strimkeep.library_roots import main
+    from strimkeep.app.library_roots import main
     root = tmp_path / 'strm'
     (root / NEW).mkdir(parents=True)
     seed = Store(tmp_path / 'data', 'admin', PASSWORD)
@@ -293,7 +293,7 @@ def test_set_config_keeps_other_organize_fields(tmp_path):
 
 def test_wash_cleanup_follows_the_configured_library_root(tmp_path):
     """cleanup.local() 原来写死只清「影视媒体库」下的空目录；库根改成「媒体库」后就不清了。"""
-    from strimkeep.cleanup import EmptyDirectoryCleanup
+    from strimkeep.app.cleanup import EmptyDirectoryCleanup
     root = tmp_path / 'strm'
     season = root / NEW / '剧集' / '作品 (2024)' / 'Season 1'
     season.mkdir(parents=True)

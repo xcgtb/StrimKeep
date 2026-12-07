@@ -8,9 +8,9 @@ import time
 
 import httpx
 
-from strimkeep.offline_api import OfflinePostProcess
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.api.offline_api import OfflinePostProcess
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 from test_organize import MemoryCloud
 
 
@@ -206,7 +206,7 @@ def test_store_retires_derived_tables_at_startup(tmp_path):
         "SELECT name FROM sqlite_master WHERE type='table'")}
     assert 'output_stats' not in names and 'media_info_outputs' not in names
     # 退场由顺序迁移 4 负责：版本号已记录，重复启动不会重跑。
-    from strimkeep.schema_migrations import applied_version
+    from strimkeep.persistence.schema_migrations import applied_version
     assert applied_version(store.db) >= 4
     store.close()
 

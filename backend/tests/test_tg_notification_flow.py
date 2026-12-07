@@ -1,8 +1,8 @@
 import asyncio
 from types import SimpleNamespace
 from unittest.mock import patch
-from strimkeep.store import Store
-from strimkeep.telegram_bot import TelegramBot
+from strimkeep.persistence.store import Store
+from strimkeep.adapters.telegram_bot import TelegramBot
 from test_telegram_share_cmd import Notices
 
 class Offline:
@@ -60,7 +60,7 @@ def test_share_link_in_offline_command_routes_to_transfer(tmp_path):
 def test_share_strm_command_routes_multiple_shares_and_magnet(tmp_path):
     async def run():
         store,offline,transfer,notices,bot=setup_bot(tmp_path)
-        with patch('strimkeep.share_service.enqueue_organize',side_effect=[71,72]) as enqueue:
+        with patch('strimkeep.app.share_service.enqueue_organize',side_effect=[71,72]) as enqueue:
             await bot.handle(message('/share https://115.com/s/one https://115.com/s/two magnet:?xt=urn:btih:1234'),{'allowed_user_id':'42'},'test')
         assert enqueue.call_count==2 and len(offline.calls)==1 and not transfer.calls
         assert len(notices.items)==2 and '#71、#72' in notices.items[0][0][2] and '离线记录  #42' in notices.items[1][0][2]

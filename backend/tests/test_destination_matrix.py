@@ -2,12 +2,12 @@ import asyncio
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
-from strimkeep.channel_monitor import normalize_rule
-from strimkeep.offline_api import directory_config, route_target
+from strimkeep.workers.channel_monitor import normalize_rule
+from strimkeep.api.offline_api import directory_config, route_target
 from test_directory_readback import api_setup
 from test_channel_monitor import make
 from test_telegram_share_cmd import Notices, update
-from strimkeep.telegram_bot import TelegramBot
+from strimkeep.adapters.telegram_bot import TelegramBot
 
 
 def test_legacy_effective_values_are_copied_and_explicit_empty_stays_empty():
@@ -43,7 +43,7 @@ def test_channel_strm_ignores_even_explicit_download_destinations(tmp_path):
 
 
 def test_bot_mixed_links_use_independent_destinations(tmp_path):
-    from strimkeep.store import Store
+    from strimkeep.persistence.store import Store
     async def run():
         store=Store(tmp_path/'data','admin','test-password-1234')
         store.set_many({'offline_config':{'directories_v2':True,'bot_magnet_cid':'100','bot_ed2k_cid':'200'}})
@@ -60,7 +60,7 @@ def test_bot_mixed_links_use_independent_destinations(tmp_path):
 
 
 def test_bot_offline_uses_shared_keyword_routes_and_bot_fallback(tmp_path):
-    from strimkeep.store import Store
+    from strimkeep.persistence.store import Store
     async def run():
         store=Store(tmp_path/'data','admin','test-password-1234')
         store.set_many({'offline_config':{
@@ -86,7 +86,7 @@ def test_bot_offline_uses_shared_keyword_routes_and_bot_fallback(tmp_path):
 
 
 def test_bot_keyword_route_works_without_default_directory(tmp_path):
-    from strimkeep.store import Store
+    from strimkeep.persistence.store import Store
     async def run():
         store=Store(tmp_path/'data','admin','test-password-1234')
         store.set_many({'offline_config':{'directories_v2':True,'bot_magnet_cid':'',
@@ -102,7 +102,7 @@ def test_bot_keyword_route_works_without_default_directory(tmp_path):
 
 
 def test_bot_share_uses_its_own_directory_and_rejects_old_save_command(tmp_path):
-    from strimkeep.store import Store
+    from strimkeep.persistence.store import Store
     async def run():
         store=Store(tmp_path/'data','admin','test-password-1234')
         calls=[]
@@ -122,7 +122,7 @@ def test_bot_share_uses_its_own_directory_and_rejects_old_save_command(tmp_path)
 
 
 def test_bot_offline_rejects_old_directory_override_but_accepts_numeric_prose(tmp_path):
-    from strimkeep.store import Store
+    from strimkeep.persistence.store import Store
     async def run():
         store=Store(tmp_path/'data','admin','test-password-1234')
         store.set_many({'offline_config':{'directories_v2':True,'bot_magnet_cid':'100','bot_ed2k_cid':'200'}})

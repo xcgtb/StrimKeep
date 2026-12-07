@@ -16,11 +16,11 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.main import create_app
-from strimkeep.metrics import Metrics
-from strimkeep.notifications import Notifications
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.api.main import create_app
+from strimkeep.domain.metrics import Metrics
+from strimkeep.app.notifications import Notifications
+from strimkeep.persistence.store import Store
 from test_app import FakeCloud
 
 PASSWORD = 'test-password-1234'

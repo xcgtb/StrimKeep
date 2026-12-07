@@ -5,8 +5,8 @@ from http.cookiejar import CookieJar
 import httpx
 import pytest
 
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.persistence.store import Store
 
 
 COOKIE = 'UID=123_A1; CID=test-cid; SEID=test-seid; KID=test-kid'

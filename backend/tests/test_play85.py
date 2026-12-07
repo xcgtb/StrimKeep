@@ -2,9 +2,9 @@
 import asyncio
 import time
 
-from strimkeep.cloud115 import Cloud115, _probe_user_agent, playback_request
+from strimkeep.adapters.cloud115 import Cloud115, _probe_user_agent, playback_request
 from strimkeep.domain.playaddr import ua_label
-from strimkeep.store import Store
+from strimkeep.persistence.store import Store
 
 
 class FakeStore:

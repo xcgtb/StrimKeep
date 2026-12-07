@@ -2,8 +2,8 @@ import json
 import time
 import hashlib
 
-from strimkeep import share_service
-from strimkeep.quality import facts
+from strimkeep.app import share_service
+from strimkeep.domain.quality import facts
 from test_organize import MEDIA, new_job
 from test_phase2_share_pipeline import share_setup
 from test_upgrade import policy
@@ -135,7 +135,7 @@ def test_changed_old_file_is_preserved_with_recovery_intent(tmp_path):
 def test_same_destination_restart_finishes_published_replacement(tmp_path, monkeypatch):
     import asyncio
     import os
-    from strimkeep.quality import public_policy
+    from strimkeep.domain.quality import public_policy
     async def scenario():
         store,cloud,http,engine,_=share_setup(tmp_path)
         store.set_many({'upgrade_policy':public_policy(policy('resolution'))})

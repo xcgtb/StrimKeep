@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from strimkeep.media import subtitle_suffix
+from strimkeep.domain.media import subtitle_suffix
 from test_organize import setup, new_job, CONFIG
 
 
@@ -108,7 +108,7 @@ def test_sync_preserves_existing_subtitle_when_new_collision_appears(tmp_path):
 
 
 def test_movie_subtitles_match_different_release_only_when_unique():
-    from strimkeep.media import bind_subtitles
+    from strimkeep.domain.media import bind_subtitles
     files=[{'id':'1','parent_id':'100','name':'The.Matrix.1999.2160p.WEB-DL.mkv'},
            {'id':'2','parent_id':'100','name':'The.Matrix.1999.1080p.BluRay.chs.srt'}]
     result=bind_subtitles(files)
@@ -118,14 +118,14 @@ def test_movie_subtitles_match_different_release_only_when_unique():
 
 
 def test_movie_subtitles_with_conflicting_year_do_not_match():
-    from strimkeep.media import bind_subtitles
+    from strimkeep.domain.media import bind_subtitles
     files=[{'id':'1','parent_id':'100','name':'The.Matrix.1999.2160p.WEB-DL.mkv'},
            {'id':'2','parent_id':'100','name':'The.Matrix.2003.1080p.BluRay.chs.srt'}]
     assert not bind_subtitles(files)[0]['subtitles']
 
 
 def test_release_fallback_only_uses_videos_in_the_same_directory():
-    from strimkeep.media import bind_subtitles
+    from strimkeep.domain.media import bind_subtitles
     files = [
         {'id': '1', 'parent_id': '100', 'name': 'The.Matrix.1999.2160p.WEB-DL.mkv'},
         {'id': '2', 'parent_id': '200', 'name': 'The.Matrix.1999.720p.REMUX.mkv'},
@@ -142,7 +142,7 @@ def test_release_fallback_only_uses_videos_in_the_same_directory():
 
 
 def test_episode_fallback_retains_ambiguity_within_directory():
-    from strimkeep.media import bind_subtitles
+    from strimkeep.domain.media import bind_subtitles
     files = [
         {'id': '1', 'parent_id': '100', 'name': 'Show.S01E03.2160p.A.mkv'},
         {'id': '2', 'parent_id': '100', 'name': 'Show.S01E03.720p.B.mkv'},

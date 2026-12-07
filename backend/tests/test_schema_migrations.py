@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from strimkeep.schema_migrations import COLUMN_PATCHES, MIGRATIONS, apply
+from strimkeep.persistence.schema_migrations import COLUMN_PATCHES, MIGRATIONS, apply
 
 
 def fresh_db():

@@ -1,8 +1,8 @@
 import asyncio
 import time
 
-from strimkeep import share_service
-from strimkeep.cloud115 import CloudError
+from strimkeep.app import share_service
+from strimkeep.adapters.cloud115 import CloudError
 from test_phase2_share_pipeline import share_setup
 
 
@@ -118,7 +118,7 @@ def test_share_check_needs_separate_observations_and_resets_after_recovery(tmp_p
 
 def test_share_availability_accepts_only_explicit_cancel_code():
     from types import SimpleNamespace
-    from strimkeep.cloud115 import Cloud115
+    from strimkeep.adapters.cloud115 import Cloud115
     async def scenario():
         class Client: share_snap_app = object()
         class Fake:
@@ -140,8 +140,8 @@ def test_share_availability_accepts_only_explicit_cancel_code():
 
 
 def test_share_availability_uses_sdk_response_and_preserves_errno(tmp_path):
-    from strimkeep.cloud115 import Cloud115
-    from strimkeep.store import Store
+    from strimkeep.adapters.cloud115 import Cloud115
+    from strimkeep.persistence.store import Store
     async def scenario():
         store=Store(tmp_path, 'admin', 'test-password-1234')
         cloud=Cloud115(store)

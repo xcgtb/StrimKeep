@@ -6,10 +6,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
-from strimkeep.main import create_app
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
+from strimkeep.api.main import create_app
 from test_organize import CONFIG, new_job, setup, MemoryCloud
 from test_upgrade import upgraded_setup, seed, policy
 
@@ -181,7 +181,7 @@ def test_delayed_transfer_listing_recovers_and_enqueues_organization_once(tmp_pa
 
 
 def test_playback_request_runs_while_background_request_is_still_in_flight(tmp_path):
-    from strimkeep.cloud115 import playback_request
+    from strimkeep.adapters.cloud115 import playback_request
     async def run():
         store=Store(tmp_path,'admin','test-password-1234')
         cloud=Cloud115(store);started=asyncio.Event();release=asyncio.Event();sessions=[]
@@ -207,7 +207,7 @@ def test_playback_link_reuse_is_isolated_by_session_and_ua(tmp_path):
     用 Emby/Lavf/空 UA 取 403（0.9.59 去掉 UA 后现场立刻出现 Emby 播放 500）。
     所以换 UA 必须重取；换账号更不能借用别人的链接。
     """
-    from strimkeep.cloud115 import playback_request
+    from strimkeep.adapters.cloud115 import playback_request
     async def run():
         store=Store(tmp_path,'admin','test-password-1234');store.set_many({'cookie':'UID=1_A1; CID=one; SEID=x'})
         cloud=Cloud115(store);calls=[]
@@ -225,7 +225,7 @@ def test_playback_link_reuse_is_isolated_by_session_and_ua(tmp_path):
             await asyncio.sleep(0)
             # Expiration is a real clock boundary, without a 15-second test wait.
             # 链接里没有 `t` 时退回 15 秒保守值。
-            import strimkeep.cloud115 as module
+            import strimkeep.adapters.cloud115 as module
             original_time=module.time.monotonic
             from unittest.mock import patch
             with patch.object(module.time,'monotonic',return_value=original_time()+16):
@@ -255,7 +255,7 @@ def test_optional_unidentified_directory_saves_and_enqueues_without_a_third_root
 
 def test_playback_route_uses_independent_channel_and_does_not_depend_on_worker_queue(tmp_path, monkeypatch):
     from test_app import FakeCloud, sample
-    from strimkeep.cloud115 import playback_request
+    from strimkeep.adapters.cloud115 import playback_request
     from urllib.parse import urlsplit
     monkeypatch.setenv('ADMIN_USERNAME','admin');monkeypatch.setenv('ADMIN_PASSWORD','test-password-1234')
     monkeypatch.setattr(Organizer,'start',lambda self:None)

@@ -5,9 +5,10 @@ import sqlite3
 import httpx
 from fastapi.testclient import TestClient
 
-from strimkeep import recognition_aliases, share_service
-from strimkeep.main import create_app
-from strimkeep.organizer import Organizer
+from strimkeep.domain import recognition_aliases
+from strimkeep.app import share_service
+from strimkeep.api.main import create_app
+from strimkeep.app.organizer import Organizer
 from test_organize import CONFIG, MOVIE, TV, MemoryCloud, good_probe, handler, new_job
 from test_phase2_share_pipeline import share_setup
 

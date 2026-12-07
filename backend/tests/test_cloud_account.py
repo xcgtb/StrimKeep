@@ -1,7 +1,7 @@
 """115 账号容量解析：只读接口的字段容错。"""
 import asyncio
 
-from strimkeep.cloud115 import Cloud115
+from strimkeep.adapters.cloud115 import Cloud115
 
 
 def make(info, space):

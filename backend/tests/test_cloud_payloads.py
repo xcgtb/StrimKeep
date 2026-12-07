@@ -1,7 +1,7 @@
 import asyncio
 import pytest
-from strimkeep.cloud115 import Cloud115
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115
+from strimkeep.persistence.store import Store
 
 
 def test_recycle_many_uses_indexed_fid_payload(tmp_path):

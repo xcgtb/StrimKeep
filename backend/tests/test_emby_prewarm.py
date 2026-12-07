@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import httpx
 
-from strimkeep.emby import EmbyPrewarm
-from strimkeep.store import Store
+from strimkeep.adapters.emby import EmbyPrewarm
+from strimkeep.persistence.store import Store
 
 BASE = 'http://emby/emby'
 

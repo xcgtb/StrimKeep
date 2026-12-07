@@ -1,5 +1,5 @@
 """STRM 文件明细的树状渲染：同目录只出现一次表头，跨片重复表头。"""
-from strimkeep.notifications import _units, strm_detail_titles, strm_tree
+from strimkeep.app.notifications import _units, strm_detail_titles, strm_tree
 
 SEASON = '影视媒体库/剧集/欧美剧集/末日地堡 (2023) {tmdb-125988}/Season 1'
 
@@ -59,7 +59,7 @@ def test_detail_titles_carry_the_file_range_of_each_chunk():
 
 def test_detail_paths_list_only_washed_episodes_in_a_wash_batch():
     """洗版批次：没变化（既不是新增也不是替换）的集一条都不列。"""
-    from strimkeep.notifications import strm_detail_paths
+    from strimkeep.app.notifications import strm_detail_paths
     items=[(1, {'relative_path': f'{SEASON}/末日地堡.2023.S01E01.自由日.strm'}),
            (2, {'relative_path': f'{SEASON}/末日地堡.2023.S01E02.汉娜.strm', 'strm_created': True}),
            (3, {'relative_path': f'{SEASON}/末日地堡.2023.S01E03.第三集.strm', 'share_wash_replaced': True})]
@@ -69,7 +69,7 @@ def test_detail_paths_list_only_washed_episodes_in_a_wash_batch():
 
 
 def test_detail_paths_keep_every_new_strm_and_ignore_unchanged_and_filtered():
-    from strimkeep.notifications import strm_detail_paths
+    from strimkeep.app.notifications import strm_detail_paths
     items=[(1, {'relative_path': f'{SEASON}/末日地堡.2023.S01E01.自由日.strm', 'strm_created': True}),
            (2, {'relative_path': f'{SEASON}/末日地堡.2023.S01E02.汉娜.strm', 'strm_created': True}),
            (3, {'relative_path': f'{SEASON}/末日地堡.2023.S01E03.第三集.strm'}),
@@ -81,7 +81,7 @@ def test_detail_paths_keep_every_new_strm_and_ignore_unchanged_and_filtered():
 
 
 def test_detail_paths_treat_a_wash_decision_as_a_replacement():
-    from strimkeep.notifications import strm_detail_paths
+    from strimkeep.app.notifications import strm_detail_paths
     items=[(1, {'relative_path': f'{SEASON}/末日地堡.2023.S01E01.自由日.strm', 'strm_created': True}),
            (2, {'relative_path': f'{SEASON}/末日地堡.2023.S01E02.汉娜.strm', 'wash': {'decision': 'replace'}})]
     created, replaced = strm_detail_paths(items)
@@ -91,7 +91,7 @@ def test_detail_paths_treat_a_wash_decision_as_a_replacement():
 
 def test_batch_summary_accounts_for_updated_strm_not_just_created():
     """现场 1795：写入 30 个、其中新增 5 个，汇总必须把另外 25 个更新算出来。"""
-    from strimkeep.notifications import strm_summary_lines
+    from strimkeep.app.notifications import strm_summary_lines
     items = []
     for n in range(1, 31):
         plan = {'relative_path': f'{SEASON}/末日地堡.2023.S01E{n:02d}.第{n}集.strm'}
@@ -107,7 +107,7 @@ def test_batch_summary_accounts_for_updated_strm_not_just_created():
 
 def test_batch_summary_reports_a_pure_update_batch():
     """全部是同路径更新时也要发汇总，不能因为「新增 0」就静默。"""
-    from strimkeep.notifications import strm_summary_lines
+    from strimkeep.app.notifications import strm_summary_lines
     items = [(n, {'relative_path': f'{SEASON}/末日地堡.2023.S01E{n:02d}.第{n}集.strm'})
              for n in range(1, 31)]
     lines, created, replaced, written = strm_summary_lines(items)
@@ -118,7 +118,7 @@ def test_batch_summary_reports_a_pure_update_batch():
 
 def test_batch_summary_counts_explicit_rewrites():
     """分享重复整理同一路径：计划里标了 strm_rewritten，汇总必须说「重写」而不是「更新」。"""
-    from strimkeep.notifications import strm_summary_lines
+    from strimkeep.app.notifications import strm_summary_lines
     items = [(n, {'relative_path': f'{SEASON}/末日地堡.2023.S01E{n:02d}.第{n}集.strm',
                   'strm_rewritten': True})
              for n in range(1, 31)]
@@ -129,7 +129,7 @@ def test_batch_summary_counts_explicit_rewrites():
 
 
 def test_batch_summary_excludes_filtered_outputs_from_written_count():
-    from strimkeep.notifications import strm_summary_lines
+    from strimkeep.app.notifications import strm_summary_lines
     items = [(1, {'relative_path': f'{SEASON}/末日地堡.2023.S01E01.自由日.strm',
                   'strm_filtered': '低于最小体积'}),
              (2, {'relative_path': f'{SEASON}/末日地堡.2023.S01E02.汉娜.strm',

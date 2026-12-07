@@ -3,8 +3,8 @@ import asyncio
 import json
 import time
 
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 from test_organize import MemoryCloud, new_job
 from test_organize import handler as tmdb_handler
 

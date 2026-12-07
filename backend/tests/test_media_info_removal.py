@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from strimkeep.schema_migrations import MIGRATIONS, apply
-from strimkeep.store import Store
+from strimkeep.persistence.schema_migrations import MIGRATIONS, apply
+from strimkeep.persistence.store import Store
 from test_schema_migrations import fresh_db
 
 

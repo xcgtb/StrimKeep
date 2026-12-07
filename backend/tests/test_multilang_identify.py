@@ -8,8 +8,8 @@ import sqlite3
 
 import pytest
 
-from strimkeep.media import NeedsReview
-from strimkeep.organizer import Organizer
+from strimkeep.domain.media import NeedsReview
+from strimkeep.app.organizer import Organizer
 
 
 class FakeTMDB:

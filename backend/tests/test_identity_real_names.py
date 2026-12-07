@@ -4,10 +4,10 @@ import asyncio
 import httpx
 import pytest
 
-from strimkeep import media
-from strimkeep.media import NeedsReview, folder_context, parse_name, require_work_identity
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.domain import media
+from strimkeep.domain.media import NeedsReview, folder_context, parse_name, require_work_identity
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 from test_organize import CONFIG, MemoryCloud, good_probe, new_job
 
 NAME = '小城良方.S01E01.2026.2160p.WEB-DL.H265.DV.25fps.DDP5.1.mkv'

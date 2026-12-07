@@ -10,10 +10,10 @@ from types import SimpleNamespace
 import pytest
 
 import reference_1212_governance as ref
-from strimkeep.inventory_preview import _multi_all_pass, _season_actions, _season_compare
-from strimkeep.inventory_rules import (cmp_versions, multi_protect_mode, protect_s00,
+from strimkeep.domain.inventory_preview import _multi_all_pass, _season_actions, _season_compare
+from strimkeep.domain.inventory_rules import (cmp_versions, multi_protect_mode, protect_s00,
                                        share_protect_verdict)
-from strimkeep.quality import public_policy
+from strimkeep.domain.quality import public_policy
 
 
 def build_policy():

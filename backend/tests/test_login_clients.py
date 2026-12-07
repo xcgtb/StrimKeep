@@ -6,9 +6,9 @@ import httpx
 import pytest
 from p115client.const import SSOENT_TO_APP
 
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.login_clients import CLIENT_LABELS, LOGIN_CLIENTS
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.app.login_clients import CLIENT_LABELS, LOGIN_CLIENTS
+from strimkeep.persistence.store import Store
 from test_app import app, client
 
 

@@ -1,7 +1,7 @@
 import asyncio
 import json
 
-from strimkeep.quality import compare, facts, group_key
+from strimkeep.domain.quality import compare, facts, group_key
 from test_organize import CONFIG, MEDIA, new_job
 from test_upgrade import policy, seed, upgraded_setup
 

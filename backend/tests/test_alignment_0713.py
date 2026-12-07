@@ -9,11 +9,11 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.media import naming, platform_of
-from strimkeep.main import create_app
-from strimkeep.notifications import Notifications
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.domain.media import naming, platform_of
+from strimkeep.api.main import create_app
+from strimkeep.app.notifications import Notifications
+from strimkeep.persistence.store import Store
 
 from test_app import FakeCloud
 
@@ -134,7 +134,7 @@ def test_login_check_reports_state_without_logging_admin_out(tmp_path, monkeypat
 def test_directory_listing_retries_when_platform_mixes_entries(tmp_path):
     """转存目录整理完只剩一张图，卡在「115 返回了其他目录的条目」上。
     只读操作重读一次即可，不该整批放弃清理。"""
-    from strimkeep.cloud115 import Cloud115
+    from strimkeep.adapters.cloud115 import Cloud115
 
     store = Store(tmp_path / 'data', 'admin', 'test-password-1234')
     store.set_many({'cookie': 'UID=1_A1; CID=test; SEID=test'})

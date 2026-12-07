@@ -4,8 +4,8 @@ import time
 
 import httpx
 
-from strimkeep.notifications import Notifications, RETRY_LIMIT
-from strimkeep.store import Store
+from strimkeep.app.notifications import Notifications, RETRY_LIMIT
+from strimkeep.persistence.store import Store
 
 
 class FakeHTTP:
@@ -212,7 +212,7 @@ def test_protected_channel_keeps_link_without_downloading_photo(tmp_path):
 
 def test_grouped_media_retry_keeps_poster_and_details_in_order_for_both_libraries(tmp_path):
     from types import SimpleNamespace
-    from strimkeep.outputs import Outputs
+    from strimkeep.app.outputs import Outputs
     from test_organize import new_job
     async def run(kind):
         store=Store(tmp_path / kind, 'admin', 'test-password-1234')

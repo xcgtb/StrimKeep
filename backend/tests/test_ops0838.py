@@ -3,8 +3,8 @@ import pathlib
 import sqlite3
 import subprocess
 
-from strimkeep.metrics import Metrics
-from strimkeep.store import Store
+from strimkeep.domain.metrics import Metrics
+from strimkeep.persistence.store import Store
 
 
 class _FakeApp:

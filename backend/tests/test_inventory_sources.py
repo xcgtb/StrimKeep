@@ -3,7 +3,7 @@ import sqlite3
 
 import pytest
 
-from strimkeep.inventory_sources import source_fingerprints
+from strimkeep.domain.inventory_sources import source_fingerprints
 
 
 def database():

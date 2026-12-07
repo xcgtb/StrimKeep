@@ -1,8 +1,8 @@
 """深度删除 → 重新加入：分享侧必须是全新入库，不命中旧登记。"""
 import asyncio
 
-from strimkeep import share_service
-from strimkeep.deep_delete import apply, match_targets
+from strimkeep.app import share_service
+from strimkeep.app.deep_delete import apply, match_targets
 
 from test_deep_delete import FakeEngine, make_store
 

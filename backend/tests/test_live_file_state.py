@@ -6,8 +6,8 @@ import time
 import httpx
 import pytest
 
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.persistence.store import Store
 from test_organize import CONFIG, MEDIA, new_job
 from test_upgrade import policy, upgraded_setup
 

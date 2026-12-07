@@ -1,6 +1,6 @@
 import asyncio,json
 import pytest
-from strimkeep.cards import media_card
+from strimkeep.app.cards import media_card
 from test_organize import setup,new_job
 
 
@@ -123,7 +123,7 @@ def test_long_card_keeps_emby_status_within_caption_limit():
 
 
 def test_remux_takes_precedence_only_for_actual_remux():
-    from strimkeep.cards import version
+    from strimkeep.app.cards import version
     media = {'width': 3840, 'height': 2160, 'dynamic_range': 'HDR10'}
     assert version({'name': 'Movie.2160p.BluRay.REMUX.HDR.mkv'}, media) == 'REMUX.HDR10 2160p'
     assert version({'name': 'Movie.2160p.BDREMUX.mkv'}, media) == 'REMUX.HDR10 2160p'
@@ -133,7 +133,7 @@ def test_remux_takes_precedence_only_for_actual_remux():
 
 
 def test_batch_quality_combines_unidentified_dynamic_range_without_hiding_distinct_versions():
-    from strimkeep.cards import batch_quality
+    from strimkeep.app.cards import batch_quality
 
     source = {'name': 'Example.2160p.WEBRip.mkv'}
     media = {'width': 3840, 'height': 2160}
@@ -145,14 +145,14 @@ def test_batch_quality_combines_unidentified_dynamic_range_without_hiding_distin
 
 def test_outcome_lines_compress_kept_episodes_into_one_range():
     """保留已有按区间显示：逐集列出会被 100 字截断，后面的集数根本看不到。"""
-    from strimkeep.cards import outcome_lines
+    from strimkeep.app.cards import outcome_lines
     other=[({'name':f'尚公主.2026.S01E{n:02d}.2160p.WEB-DL.HDR.H.265.10-bit.60fps.DDP 5.1.mkv'}, {},
             'skipped', '已有同集或同名条目，保留已有') for n in range(1, 27)]
     assert outcome_lines(other, 1) == ['📌 保留已有：E01-E26']
 
 
 def test_outcome_lines_keep_gaps_apart_without_listing_every_episode():
-    from strimkeep.cards import outcome_lines
+    from strimkeep.app.cards import outcome_lines
     other=[({'name':f'尚公主.2026.S01E{n:02d}.mkv'}, {}, 'skipped', '已有同集或同名条目，保留已有')
            for n in list(range(1, 26)) + [27]]
     assert outcome_lines(other, 1) == ['📌 保留已有：E01-E25、E27']
@@ -160,7 +160,7 @@ def test_outcome_lines_keep_gaps_apart_without_listing_every_episode():
 
 def test_outcome_lines_count_skips_without_episode_numbers_instead_of_calling_them_missing():
     """S01E16-1080P.mkv 读不出作品名和集号：只报数量，不能说成「未入库」。"""
-    from strimkeep.cards import outcome_lines
+    from strimkeep.app.cards import outcome_lines
     other=[({'name':f'S01E{n:02d}-1080P.mkv'}, {}, 'skipped', '已有同集或同名条目，保留已有')
            for n in range(1, 19)]
     lines=outcome_lines(other, 1)

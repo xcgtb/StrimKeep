@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from strimkeep.media import NeedsReview
-from strimkeep.share_service import share_recognition_hint
-from strimkeep import share_service
+from strimkeep.domain.media import NeedsReview
+from strimkeep.app.share_service import share_recognition_hint
+from strimkeep.app import share_service
 from test_phase2_share_pipeline import share_setup
 
 

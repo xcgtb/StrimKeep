@@ -10,11 +10,11 @@ import httpx
 from fastapi import FastAPI
 from PIL import Image
 
-from strimkeep import commands
-from strimkeep.library_cover_image import COVER_LAYOUTS, SIZE, render_cover
-from strimkeep.library_covers import CoverStudio, LibraryCovers, install_library_covers
-from strimkeep.store import Store
-from strimkeep.worker import command_loop
+from strimkeep.workers import commands
+from strimkeep.adapters.library_cover_image import COVER_LAYOUTS, SIZE, render_cover
+from strimkeep.adapters.library_covers import CoverStudio, LibraryCovers, install_library_covers
+from strimkeep.persistence.store import Store
+from strimkeep.workers.worker import command_loop
 
 
 ROOT = '/api/v1/emby/library-covers'

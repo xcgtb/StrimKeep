@@ -3,8 +3,8 @@ import time
 
 import httpx
 
-from strimkeep.notifications import Notifications
-from strimkeep.store import Store
+from strimkeep.app.notifications import Notifications
+from strimkeep.persistence.store import Store
 
 
 def make(tmp_path, **config):

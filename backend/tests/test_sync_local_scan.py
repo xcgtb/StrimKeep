@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from unittest.mock import Mock
 
-from strimkeep.sync import stale_records
+from strimkeep.app.sync import stale_records
 
 from test_organize import new_job, setup
 from test_phase5 import sync_config
@@ -181,7 +181,7 @@ def test_manual_stale_cleanup_preserves_newly_reported_items(tmp_path):
 def test_sync_api_uses_one_source_for_stale_results(tmp_path):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-    from strimkeep.phase5_api import install_phase5
+    from strimkeep.api.phase5_api import install_phase5
 
     store, cloud, http, engine, _ = setup(tmp_path)
     row = {'account_id': '1', 'file_id': '1000', 'relative_path': '待整理/Movie.strm'}
@@ -283,7 +283,7 @@ def test_sync_path_keeps_actual_components_even_with_library_alias(tmp_path):
 
 
 def test_organize_guard_preserves_unrelated_or_unrecognized_local_strm(tmp_path):
-    from strimkeep.core import UncertainState
+    from strimkeep.domain.core import UncertainState
     from strimkeep.domain.playaddr import play115_url
     from test_organize import setup
     import asyncio
@@ -301,7 +301,7 @@ def test_organize_guard_preserves_unrelated_or_unrecognized_local_strm(tmp_path)
 
 
 def test_sync_recognizes_existing_legacy_playback_for_same_file(tmp_path):
-    from strimkeep.store import digest
+    from strimkeep.persistence.store import digest
     async def run():
         store,cloud,http,engine,_=setup(tmp_path)
         video=cloud.add_video('1001','影片.mkv');video['sha1']='A'*40

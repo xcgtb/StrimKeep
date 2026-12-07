@@ -6,7 +6,7 @@
 """
 import sqlite3
 
-from strimkeep.channel_monitor import ChannelMonitor
+from strimkeep.workers.channel_monitor import ChannelMonitor
 
 
 class Store:

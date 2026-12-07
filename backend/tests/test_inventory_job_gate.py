@@ -1,5 +1,5 @@
 import asyncio
-from strimkeep.organizer import Organizer
+from strimkeep.app.organizer import Organizer
 
 
 def test_job_claim_waits_for_inventory_publication_gate():

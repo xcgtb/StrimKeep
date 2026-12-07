@@ -1,8 +1,8 @@
 import asyncio
 import copy
 
-from strimkeep.cloud115 import Cloud115
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115
+from strimkeep.persistence.store import Store
 from test_organize import CONFIG, new_job, setup
 
 

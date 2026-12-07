@@ -1,8 +1,8 @@
 """文件详情缓存：只有「洗版候选复核」走缓存，写入后的核对仍读最新事实。"""
 import asyncio
 
-from strimkeep.cloud115 import Cloud115
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115
+from strimkeep.persistence.store import Store
 
 
 class FakeSDK:

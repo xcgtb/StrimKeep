@@ -20,9 +20,9 @@ import time
 import httpx
 from fastapi.testclient import TestClient
 
-from strimkeep.emby import EmbyDelivery
-from strimkeep.main import create_app
-from strimkeep.store import Store
+from strimkeep.adapters.emby import EmbyDelivery
+from strimkeep.api.main import create_app
+from strimkeep.persistence.store import Store
 from test_app import FakeCloud
 
 PASSWORD = 'test-password-1234'

@@ -3,8 +3,8 @@ import asyncio
 
 import pytest
 
-from strimkeep.media import NeedsReview, match_threshold, scored_candidates
-from strimkeep.organizer import Organizer
+from strimkeep.domain.media import NeedsReview, match_threshold, scored_candidates
+from strimkeep.app.organizer import Organizer
 
 
 @pytest.mark.parametrize('query,expected', [

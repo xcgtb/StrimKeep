@@ -1,7 +1,7 @@
 import asyncio
 import json
 
-from strimkeep import share_service
+from strimkeep.app import share_service
 from test_phase2_share_pipeline import share_setup
 
 

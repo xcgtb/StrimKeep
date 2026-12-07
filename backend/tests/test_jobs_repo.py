@@ -14,8 +14,8 @@ import re
 
 import pytest
 
-from strimkeep.jobs import (ITEM_STATES, JOB_STATES, JOB_TERMINAL, JobStateError, Jobs)
-from strimkeep.store import Store
+from strimkeep.persistence.jobs import (ITEM_STATES, JOB_STATES, JOB_TERMINAL, JobStateError, Jobs)
+from strimkeep.persistence.store import Store
 
 SOURCE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # jobs.py 是实现、store.py 保留建表与保留期清理（_prune / 退役模块）——都是运维动作，
@@ -172,7 +172,7 @@ def test_skip_job_items_keeps_existing_message(tmp_path):
 
 def test_state_vocabulary_is_closed():
     """词表本身要收敛：新增状态必须同时进迁移表，否则守门形同虚设。"""
-    from strimkeep.jobs import ITEM_TRANSITIONS, JOB_TRANSITIONS
+    from strimkeep.persistence.jobs import ITEM_TRANSITIONS, JOB_TRANSITIONS
     assert set(JOB_TRANSITIONS) == set(JOB_STATES)
     assert set(ITEM_TRANSITIONS) == set(ITEM_STATES)
     for state, targets in JOB_TRANSITIONS.items():

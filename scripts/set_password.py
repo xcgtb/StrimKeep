@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'backend'))
 
-from strimkeep.store import Store, password_hash  # noqa: E402
+from strimkeep.persistence.store import Store, password_hash  # noqa: E402
 
 MIN_LENGTH = 12
 

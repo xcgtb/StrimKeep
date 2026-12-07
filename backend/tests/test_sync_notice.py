@@ -69,7 +69,7 @@ def test_existing_sidecar_counts_as_kept_not_skipped(tmp_path):
 
 def test_sync_scope_line_explains_the_gap_between_scanned_files_and_videos():
     """1110 个扫描文件、963 个核对视频，差额要写清楚是谁，别让人以为漏了。"""
-    from strimkeep.notifications import sync_scope_lines
+    from strimkeep.app.notifications import sync_scope_lines
     assert sync_scope_lines({'sync_filtered_ids': ['x'] * 147, 'sync_filter_count': 1}) == \
         '按生成规则跳过 1 个视频（不生成 STRM）'
     # 只有附属文件、没有视频被规则挡掉：什么都不说。

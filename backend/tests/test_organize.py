@@ -10,11 +10,11 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.main import create_app
-from strimkeep.media import NeedsReview, choose_match, classify, naming, parse_name
-from strimkeep.organizer import Organizer, UncertainState, dumps
-from strimkeep.store import SCHEMA_VERSION, Store
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.api.main import create_app
+from strimkeep.domain.media import NeedsReview, choose_match, classify, naming, parse_name
+from strimkeep.app.organizer import Organizer, UncertainState, dumps
+from strimkeep.persistence.store import SCHEMA_VERSION, Store
 from cryptography.fernet import Fernet
 
 
@@ -325,7 +325,7 @@ def test_cancel_does_not_publish_or_continue_after_inflight_move(tmp_path):
 
 
 def test_local_export_failure_recovery_never_repeats_cloud_move(tmp_path, monkeypatch):
-    import strimkeep.organizer as module
+    import strimkeep.app.organizer as module
     original = module.atomic_write
     count = 0
     def fail_once(path, content, root):
@@ -410,7 +410,7 @@ def test_identity_and_naming_do_not_guess_unknown_values():
     assert parse_name('1917 (2019).1080p.WEB-DL.mkv')['query']=='1917'
     assert parse_name('1917.2019.1080p.WEB-DL.mkv')['year']==2019
     assert parse_name('1983 (2018) S01E01.1080p.mkv')['query']=='1983'
-    from strimkeep.media import require_single_episode
+    from strimkeep.domain.media import require_single_episode
     hint = require_single_episode(parse_name('测试剧集 (2024) - S01E03 - 4K.mkv'))
     assert hint['episode'] == 3 and hint['end_episode'] == 3
     for name in ('测试剧集 S01E03-E04.2160p.mkv', '测试剧集 S01E03-04.mkv', '测试剧集 S01E03E04.mkv'):

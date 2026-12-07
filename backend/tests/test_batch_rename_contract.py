@@ -2,7 +2,7 @@ import asyncio
 from urllib.parse import parse_qs
 import httpx
 import pytest
-from strimkeep.cloud115 import CloudError
+from strimkeep.adapters.cloud115 import CloudError
 from test_rate_limits import make_cloud
 
 @pytest.mark.parametrize('count', [2, 50, 51])

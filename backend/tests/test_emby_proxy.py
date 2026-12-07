@@ -14,10 +14,10 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.emby_proxy import (Config, EmbyProxyManager, ProxyServer, inject_direct_links,
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.adapters.emby_proxy import (Config, EmbyProxyManager, ProxyServer, inject_direct_links,
                                   play_identity, resolve_direct)
-from strimkeep.emby_proxy_api import install_emby_proxy
+from strimkeep.api.emby_proxy_api import install_emby_proxy
 
 PLAYCODE_PATH = 'http://192.0.2.10:9000/play115/abcdefg/3556939847706871370/11d1a0a8b2/52428800/%E7%89%87.mkv'
 
@@ -630,7 +630,7 @@ def test_multi_source_resolution_is_concurrent_and_deduplicated():
 
 
 def test_resolution_deadline_returns_partial_results_without_hanging(monkeypatch):
-    import strimkeep.emby_proxy as proxy
+    import strimkeep.adapters.emby_proxy as proxy
     monkeypatch.setattr(proxy, 'RESOLVE_TOTAL_TIMEOUT', .08)
     class MixedCloud(FakeCloud):
         async def url(self, pickcode, user_agent):

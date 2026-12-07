@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from strimkeep.phase5_api import install_phase5
+from strimkeep.api.phase5_api import install_phase5
 from test_organize import new_job, setup
 
 

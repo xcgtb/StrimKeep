@@ -1,7 +1,7 @@
 import asyncio
 import threading
 
-from strimkeep import share_service
+from strimkeep.app import share_service
 
 
 def test_empty_pending_cleanup_stays_beneath_root(tmp_path):

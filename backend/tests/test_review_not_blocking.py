@@ -8,8 +8,8 @@ import asyncio
 import sqlite3
 import time
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.organizer import Organizer
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.app.organizer import Organizer
 
 
 class Store:

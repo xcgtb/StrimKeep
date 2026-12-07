@@ -11,12 +11,12 @@ from pathlib import Path
 import httpx
 import pytest
 
-import strimkeep.organizer as organizer_module
-from strimkeep import fsutil
-from strimkeep.cloud115 import Cloud115
+import strimkeep.app.organizer as organizer_module
+from strimkeep.domain import fsutil
+from strimkeep.adapters.cloud115 import Cloud115
 from strimkeep.domain.fsutil import UnsafePath, atomic_write, write_once
-from strimkeep.organizer import Organizer, Stopped, UncertainState
-from strimkeep.store import Store
+from strimkeep.app.organizer import Organizer, Stopped, UncertainState
+from strimkeep.persistence.store import Store
 from test_organize import MemoryCloud
 
 
@@ -49,7 +49,7 @@ def test_write_once_falls_back_when_link_unsupported(tmp_path, monkeypatch):
 
 
 def test_write_new_uses_fallback_and_keeps_existing(tmp_path, monkeypatch):
-    from strimkeep.strm_options import write_new
+    from strimkeep.domain.strm_options import write_new
 
     root = tmp_path / 'strm'
     root.mkdir()
@@ -204,7 +204,7 @@ def test_prune_caps_noisy_event_kinds_so_alerts_survive(tmp_path, monkeypatch):
     名额，真正的告警（媒体信息空窗）被全局 FIFO 冲走。明细不会丢——`Store.event()`
     同时写 /data/logs 的按天日志文件，那里保留全部。
     """
-    from strimkeep import store as store_module
+    from strimkeep.persistence import store as store_module
     monkeypatch.setattr(store_module, 'EVENT_KIND_CAPS', (('progress', 3), ('organize', 2)))
     store = Store(tmp_path / 'data', 'admin', 'test-password-1234')
     now = time.time()

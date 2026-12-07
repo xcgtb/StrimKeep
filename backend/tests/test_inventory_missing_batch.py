@@ -5,9 +5,9 @@ import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from strimkeep.inventory_api import install_inventory
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.api.inventory_api import install_inventory
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 from test_organize import MemoryCloud
 
 

@@ -3,7 +3,7 @@ import sqlite3
 import pytest
 
 from strimkeep.domain.inventory_plans import PlanError, claim_plan, create_plan
-from strimkeep.inventory_snapshot import capture_snapshot
+from strimkeep.domain.inventory_snapshot import capture_snapshot
 
 
 def setup_library(root):

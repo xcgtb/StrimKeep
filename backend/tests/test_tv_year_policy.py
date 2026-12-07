@@ -3,8 +3,8 @@ import asyncio
 
 import pytest
 
-from strimkeep.media import NeedsReview, title_candidates
-from strimkeep.organizer import Organizer
+from strimkeep.domain.media import NeedsReview, title_candidates
+from strimkeep.app.organizer import Organizer
 
 
 class FakeTMDB:
@@ -139,7 +139,7 @@ def test_title_candidates_ignores_year():
 
 
 def test_episode_year_tmdb_outage_is_not_treated_as_year_mismatch():
-    from strimkeep.cloud115 import CloudError
+    from strimkeep.adapters.cloud115 import CloudError
     async def run():
         fake = FakeTMDB(search={'tv':[{'id':9,'name':'Some Show','first_air_date':'2015-01-01'}]},
                         details={9:{'id':9,'first_air_date':'2015-01-01','seasons':[]}})
@@ -154,7 +154,7 @@ def test_episode_year_tmdb_outage_is_not_treated_as_year_mismatch():
 
 
 def test_missing_candidate_episode_is_year_mismatch_not_service_failure():
-    from strimkeep.cloud115 import CloudError
+    from strimkeep.adapters.cloud115 import CloudError
     async def run():
         async def missing(path,params=None):
             if '/episode/' in path:raise CloudError('TMDB 请求失败（HTTP 404）。','TMDB_UNAVAILABLE',404)
@@ -166,7 +166,7 @@ def test_missing_candidate_episode_is_year_mismatch_not_service_failure():
 
 def test_tmdb_http_404_retains_status_for_safe_candidate_handling(tmp_path):
     import httpx
-    from strimkeep.cloud115 import CloudError
+    from strimkeep.adapters.cloud115 import CloudError
     from test_organize import setup
     async def run():
         store,cloud,http,engine,_=setup(tmp_path)
@@ -184,7 +184,7 @@ def test_tmdb_http_404_retains_status_for_safe_candidate_handling(tmp_path):
 
 
 def test_missing_episode_on_one_candidate_does_not_block_valid_candidate():
-    from strimkeep.cloud115 import CloudError
+    from strimkeep.adapters.cloud115 import CloudError
     async def run():
         async def fake(path,params=None):
             if path=='tv/9':return {'id':9,'first_air_date':'2019-01-01','seasons':[]}

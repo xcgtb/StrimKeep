@@ -1,4 +1,4 @@
-from strimkeep.store import Store
+from strimkeep.persistence.store import Store
 
 
 def test_close_checkpoints_wal(tmp_path):

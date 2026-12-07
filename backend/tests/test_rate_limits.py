@@ -4,9 +4,9 @@ import asyncio
 import httpx
 import pytest
 
-from strimkeep.cloud115 import Cloud115, CloudError, classify_rejection, fatal
-from strimkeep.organizer import Organizer, dumps
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115, CloudError, classify_rejection, fatal
+from strimkeep.app.organizer import Organizer, dumps
+from strimkeep.persistence.store import Store
 from test_organize import MemoryCloud, handler as tmdb_handler, good_probe
 
 MEDIA = {'width': 3840, 'height': 2160, 'codec': 'hevc', 'fps': 24,

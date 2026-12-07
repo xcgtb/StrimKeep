@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from strimkeep.inventory_orphans import clean_one, inventory, fingerprint, scan
-from strimkeep.inventory_delete_adapter import cleanup_empty_work
+from strimkeep.app.inventory_orphans import clean_one, inventory, fingerprint, scan
+from strimkeep.app.inventory_delete_adapter import cleanup_empty_work
 
 
 def setup_tree(tmp_path):
@@ -109,7 +109,7 @@ def test_http_scan_and_clean_recheck_registered_inventory(tmp_path):
     import sqlite3
     from fastapi import FastAPI, HTTPException
     from fastapi.testclient import TestClient
-    from strimkeep.inventory_api import install_inventory
+    from strimkeep.api.inventory_api import install_inventory
     root, work, season = setup_tree(tmp_path)
     db = sqlite3.connect(':memory:', check_same_thread=False); db.row_factory = sqlite3.Row
     db.executescript('create table meta(key text primary key,value text); create table organized_files(file_id text,relative_path text); create table share_strms(id text,strm_path text,revoked integer); create table organize_jobs(state text); create table share_wash_intents(id text);')
@@ -134,7 +134,7 @@ def test_http_scan_and_clean_recheck_registered_inventory(tmp_path):
 
 
 def test_deleted_episode_sidecar_scan_and_backup_preserves_remaining_episode(tmp_path):
-    from strimkeep.inventory_orphans import sidecars_for_deleted, clean_sidecar
+    from strimkeep.app.inventory_orphans import sidecars_for_deleted, clean_sidecar
     root, work, season = setup_tree(tmp_path)
     (season / 'S01E02.strm').write_text('other video')
     source = (season / 'S01E01.strm').relative_to(root).as_posix()
@@ -148,7 +148,7 @@ def test_deleted_episode_sidecar_scan_and_backup_preserves_remaining_episode(tmp
 
 
 def test_deleted_episode_reappearance_or_overlapping_video_blocks_sidecar(tmp_path):
-    from strimkeep.inventory_orphans import sidecars_for_deleted, clean_sidecar
+    from strimkeep.app.inventory_orphans import sidecars_for_deleted, clean_sidecar
     root, work, season = setup_tree(tmp_path)
     source = (season / 'S01E01.strm').relative_to(root).as_posix()
     item = sidecars_for_deleted(root, ['cloud','分享影视库'], source)[0]
@@ -165,7 +165,7 @@ def test_orphan_scan_has_no_hidden_recent_state(tmp_path):
     import asyncio, sqlite3
     from fastapi import FastAPI, HTTPException
     from fastapi.testclient import TestClient
-    from strimkeep.inventory_api import install_inventory
+    from strimkeep.api.inventory_api import install_inventory
     root, work, season = setup_tree(tmp_path)
     (season/'S01E02.strm').write_text('surviving')
     source=(season/'S01E01.strm').relative_to(root).as_posix()
@@ -182,7 +182,7 @@ def test_orphan_scan_has_no_hidden_recent_state(tmp_path):
 
 def test_scan_reports_why_directories_were_skipped(tmp_path):
     """跳过必须给出原因，否则用户没法判断下一步（现场 229 个目录只给了一个数字）。"""
-    from strimkeep.inventory_orphans import scan
+    from strimkeep.app.inventory_orphans import scan
 
     library = tmp_path / '媒体库'
     (library / '作品A (2020) {tmdb-1}').mkdir(parents=True)
@@ -202,7 +202,7 @@ def test_scan_reports_why_directories_were_skipped(tmp_path):
 
 def test_clean_without_backup_removes_entries_and_reports_no_archive(tmp_path):
     """备份是可选的：不备份时仍复核指纹，但不再生成 tar。"""
-    from strimkeep.inventory_orphans import clean_one, fingerprint, inventory
+    from strimkeep.app.inventory_orphans import clean_one, fingerprint, inventory
 
     library = tmp_path / '媒体库'
     target = library / '作品A (2020) {tmdb-1}'

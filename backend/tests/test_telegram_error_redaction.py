@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import httpx
 
-from strimkeep.notifications import Notifications
-from strimkeep.telegram_bot import TelegramBot
-from strimkeep.telegram_security import safe_telegram_error
+from strimkeep.app.notifications import Notifications
+from strimkeep.adapters.telegram_bot import TelegramBot
+from strimkeep.adapters.telegram_security import safe_telegram_error
 
 # Synthetic nonfunctional credential for redaction tests only.
 TOKEN = '123456789' + ':' + 'TESTTOKEN_FOR_REDACTION_ONLY'

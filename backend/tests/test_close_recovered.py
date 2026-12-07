@@ -5,7 +5,7 @@
 """
 import sqlite3
 
-from strimkeep.organizer import Organizer
+from strimkeep.app.organizer import Organizer
 
 
 class Store:

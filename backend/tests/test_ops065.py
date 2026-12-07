@@ -5,8 +5,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from strimkeep.main import create_app
-from strimkeep.store import Store
+from strimkeep.api.main import create_app
+from strimkeep.persistence.store import Store
 from test_app import FakeCloud
 
 
@@ -16,7 +16,7 @@ def test_failed_attempts_are_throttled_before_authentication(tmp_path, monkeypat
 
     import httpx
 
-    from strimkeep import http_guard
+    from strimkeep.app import http_guard
 
     now = [1000.0]
     monkeypatch.setattr(http_guard, 'time', SimpleNamespace(monotonic=lambda: now[0]))
@@ -63,7 +63,7 @@ def test_mutation_body_limit_counts_streamed_bytes(tmp_path, monkeypatch):
 
     import httpx
 
-    from strimkeep.http_guard import MAX_BODY_BYTES
+    from strimkeep.app.http_guard import MAX_BODY_BYTES
 
     monkeypatch.setenv('ADMIN_USERNAME', 'admin')
     monkeypatch.setenv('ADMIN_PASSWORD', 'test-password-1234')
@@ -105,7 +105,7 @@ def test_password_workers_stay_bounded_after_caller_cancellation():
     import pytest
     from fastapi import HTTPException
 
-    from strimkeep.http_guard import LoginGuard
+    from strimkeep.app.http_guard import LoginGuard
 
     entered = threading.Event()
     release = threading.Event()

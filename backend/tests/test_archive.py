@@ -6,10 +6,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from strimkeep.cloud115 import CloudError
-from strimkeep.main import create_app
-from strimkeep.organizer import Organizer
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.api.main import create_app
+from strimkeep.app.organizer import Organizer
+from strimkeep.persistence.store import Store
 from test_organize import CONFIG, MOVIE, TV, MemoryCloud, good_probe, handler, new_job, setup
 
 

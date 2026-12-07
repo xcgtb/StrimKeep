@@ -8,8 +8,8 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-from strimkeep.inventory_operations_api import install_inventory_operations
-from strimkeep.schema_migrations import INVENTORY_DISPATCH_DDL
+from strimkeep.api.inventory_operations_api import install_inventory_operations
+from strimkeep.persistence.schema_migrations import INVENTORY_DISPATCH_DDL
 
 
 class Store:
@@ -46,7 +46,7 @@ def test_inventory_plans_runs_sql_off_event_loop(monkeypatch):
         calls.append((func, args))
         return await real_to_thread(func, *args, **kwargs)
 
-    monkeypatch.setattr('strimkeep.inventory_operations_api.asyncio.to_thread', tracked_to_thread)
+    monkeypatch.setattr('strimkeep.api.inventory_operations_api.asyncio.to_thread', tracked_to_thread)
     with TestClient(app) as client:
         response = client.get('/api/v1/inventory-plans')
     assert response.status_code == 200

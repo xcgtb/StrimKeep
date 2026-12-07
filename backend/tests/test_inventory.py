@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from strimkeep.inventory import missing_season, project, work_complete
+from strimkeep.domain.inventory import missing_season, project, work_complete
 
 
 def add(root, path):
@@ -122,7 +122,7 @@ def test_http_inventory_and_missing_season(tmp_path):
     from types import SimpleNamespace
     from fastapi import FastAPI, HTTPException
     from fastapi.testclient import TestClient
-    from strimkeep.inventory_api import install_inventory
+    from strimkeep.api.inventory_api import install_inventory
 
     relative = 'cloud/Series {tmdb-12}/Season 01/S01E01.1080p.strm'
     add(tmp_path, relative)
@@ -241,7 +241,7 @@ def test_http_inventory_and_missing_season(tmp_path):
 
 
 def test_official_episodes_reject_incomplete_or_ambiguous_rows():
-    from strimkeep.inventory_api import valid_official_episodes
+    from strimkeep.api.inventory_api import valid_official_episodes
     assert valid_official_episodes([{'episode_number': 1}, {'episode_number': 2}])
     for rows in ([], None, [{'episode_number': 1}, {'episode_number': 1}],
                  [{'episode_number': None}], [{'episode_number': 0}],
@@ -250,9 +250,9 @@ def test_official_episodes_reject_incomplete_or_ambiguous_rows():
 
 
 def test_same_tmdb_different_titles_are_diagnostic_not_blocking(tmp_path):
-    from strimkeep.inventory_preview import governance_preview
+    from strimkeep.domain.inventory_preview import governance_preview
     from strimkeep.domain.inventory_operations import manual_actions
-    from strimkeep.quality import public_policy
+    from strimkeep.domain.quality import public_policy
     a = 'cloud/Alpha (2020) {tmdb-12}/Season 1/S01E01.1080p.strm'
     b = 'share/Beta (2020) {tmdb-12}/Season 1/S01E01.2160p.strm'
     add(tmp_path,a); add(tmp_path,b)
@@ -286,8 +286,8 @@ def test_same_title_and_year_with_different_tmdb_is_one_work(tmp_path):
     assert item['tmdb_ids'] == [12, 99] and item['tmdb_id'] == 12
     assert len(item['cloud']) == 1 and len(item['share']) == 1
 
-    from strimkeep.inventory_preview import governance_preview
-    from strimkeep.quality import public_policy
+    from strimkeep.domain.inventory_preview import governance_preview
+    from strimkeep.domain.quality import public_policy
     policy = public_policy()
     for rule in policy['rules']:
         rule['enabled'] = rule['key'] == 'resolution'

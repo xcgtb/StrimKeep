@@ -2,7 +2,7 @@
 import asyncio
 import json
 
-from strimkeep import share_service
+from strimkeep.app import share_service
 from test_phase2_share_pipeline import share_setup
 
 
@@ -80,7 +80,7 @@ def test_unidentified_root_and_legacy_paths_remain_compatible(tmp_path):
 
 
 def test_mixed_episode_results_move_only_failed_file_and_preserve_neighbors(tmp_path, monkeypatch):
-    from strimkeep.media import NeedsReview
+    from strimkeep.domain.media import NeedsReview
     async def scenario():
         store, cloud, http, engine, _ = share_setup(tmp_path)
         created = share_service.generate(store, engine.root, {'share_code':'codeA','receive_code':''}, [
@@ -132,7 +132,7 @@ def test_unidentified_loose_and_movie_in_folder_move_individually(tmp_path):
 
 
 def test_all_unidentified_group_keeps_work_folder_not_category(tmp_path, monkeypatch):
-    from strimkeep.media import NeedsReview
+    from strimkeep.domain.media import NeedsReview
     async def scenario():
         store, cloud, http, engine, _ = share_setup(tmp_path)
         share_service.generate(store, engine.root, {'share_code':'codeA','receive_code':''}, [
@@ -153,7 +153,7 @@ def test_all_unidentified_group_keeps_work_folder_not_category(tmp_path, monkeyp
 
 
 def test_uncertain_interrupted_group_keeps_work_folder(tmp_path, monkeypatch):
-    from strimkeep.media import NeedsReview
+    from strimkeep.domain.media import NeedsReview
     async def scenario():
         store, cloud, http, engine, _ = share_setup(tmp_path)
         entry = share_service.generate(store, engine.root, {'share_code':'codeA','receive_code':''}, [
@@ -174,7 +174,7 @@ def test_uncertain_interrupted_group_keeps_work_folder(tmp_path, monkeypatch):
 
 
 def test_unregistered_new_member_prevents_assuming_full_failure(tmp_path, monkeypatch):
-    from strimkeep.media import NeedsReview
+    from strimkeep.domain.media import NeedsReview
     async def scenario():
         store, cloud, http, engine, _ = share_setup(tmp_path)
         entry = share_service.generate(store, engine.root, {'share_code':'codeA','receive_code':''}, [
@@ -215,7 +215,7 @@ def test_pending_new_share_preserves_work_without_share_code_and_distinguishes_s
 
 
 def test_later_failed_episode_of_accepted_group_keeps_work_folder(tmp_path, monkeypatch):
-    from strimkeep.media import NeedsReview
+    from strimkeep.domain.media import NeedsReview
     async def scenario():
         store, cloud, http, engine, _ = share_setup(tmp_path)
         secret={'share_code':'codeA','receive_code':''}

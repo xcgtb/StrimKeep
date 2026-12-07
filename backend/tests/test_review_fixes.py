@@ -2,14 +2,14 @@ import asyncio, sqlite3, tempfile
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-from strimkeep.inventory import project
-from strimkeep.inventory_scope import verify_work
-from strimkeep.inventory_snapshot import _fingerprint, _identity
-from strimkeep.inventory_api import inventory_config_value
-from strimkeep.quality import public_policy
-from strimkeep.inventory_executor import execute_simulated
+from strimkeep.domain.inventory import project
+from strimkeep.domain.inventory_scope import verify_work
+from strimkeep.domain.inventory_snapshot import _fingerprint, _identity
+from strimkeep.api.inventory_api import inventory_config_value
+from strimkeep.domain.quality import public_policy
+from strimkeep.app.inventory_executor import execute_simulated
 from strimkeep.domain.inventory_plans import create_plan, _load
-import strimkeep.inventory_scope as scope
+import strimkeep.domain.inventory_scope as scope
 
 def test_title_year_guard_checks_other_tmdb(monkeypatch, tmp_path):
     root=tmp_path; (root/'cloud').mkdir(); (root/'分享影视库').mkdir()
@@ -44,8 +44,8 @@ def test_batch_records_success_after_first_failure():
     assert result['state']=='failed' and result['progress']==[actions[1]]
 
 def test_cloud_local_cleanup_failure_is_not_success(monkeypatch, tmp_path):
-    import strimkeep.fsops as fsops
-    from strimkeep.deep_delete import _finish_cloud_local
+    import strimkeep.domain.fsops as fsops
+    from strimkeep.app.deep_delete import _finish_cloud_local
     path=tmp_path/'a.strm'; path.write_text('x')
     monkeypatch.setattr(fsops,'purge_strm',lambda *args,**kw: {'file':0,'dirs':0})
     with pytest.raises(RuntimeError,match='网盘已回收'):
@@ -55,8 +55,8 @@ def test_cloud_local_cleanup_failure_is_not_success(monkeypatch, tmp_path):
 def test_tmdb_matching_plan_uses_scan_strategy(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     from test_inventory_operations_api import setup_app
-    from strimkeep.inventory_api import install_inventory
-    import strimkeep.inventory_operations_api as api
+    from strimkeep.api.inventory_api import install_inventory
+    import strimkeep.api.inventory_operations_api as api
     app,admin,path,db=setup_app(tmp_path,monkeypatch)
     store=app.state.organizer.store
     values={'organize_config':{'library_dir_name':'cloud'}, 'inventory_config':{'match_strategy':'tmdb'}}

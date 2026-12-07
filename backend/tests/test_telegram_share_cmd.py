@@ -2,9 +2,9 @@
 import asyncio
 from types import SimpleNamespace
 
-from strimkeep import share_service
-from strimkeep.store import Store
-from strimkeep.telegram_bot import TelegramBot
+from strimkeep.app import share_service
+from strimkeep.persistence.store import Store
+from strimkeep.adapters.telegram_bot import TelegramBot
 
 
 class Notices:
@@ -57,7 +57,7 @@ def test_shareorganize_reports_empty_and_enqueues(tmp_path):
 
 def test_forwarded_original_photo_caption_and_button_submit_share_without_running_embedded_command(tmp_path):
     async def run():
-        from strimkeep.transfer import shares
+        from strimkeep.app.transfer import shares
         store = Store(tmp_path / 'data', 'admin', 'test-password-1234')
         notices = Notices()
         submitted = []

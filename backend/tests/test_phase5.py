@@ -8,10 +8,10 @@ from pathlib import Path
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from strimkeep.cloud115 import CloudError
-from strimkeep.main import create_app
-from strimkeep.media import classify
-from strimkeep.organizer import dumps
+from strimkeep.adapters.cloud115 import CloudError
+from strimkeep.api.main import create_app
+from strimkeep.domain.media import classify
+from strimkeep.app.organizer import dumps
 from test_organize import CONFIG, MEDIA, MOVIE, TV, MemoryCloud, setup, new_job
 from test_upgrade import upgraded_setup, policy
 
@@ -246,7 +246,7 @@ def test_real_worker_fifo_scheduler_enqueues_while_active_and_cancelled_queue_sk
 
 
 def test_subtitle_prefix_ambiguity_is_not_assigned_to_two_videos():
-    from strimkeep.media import bind_subtitles
+    from strimkeep.domain.media import bind_subtitles
     files=[{'id':'1','name':'Film.mkv','parent_id':'100'},{'id':'2','name':'Film.chs.mkv','parent_id':'100'},{'id':'3','name':'Film.chs.srt','parent_id':'100'}]
     videos=bind_subtitles(files)
     assert all(not v['subtitles'] and v['subtitle_warning'] for v in videos)

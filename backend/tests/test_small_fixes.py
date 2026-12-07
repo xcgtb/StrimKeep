@@ -2,8 +2,8 @@
 import re
 from pathlib import Path
 
-from strimkeep.offline_api import OfflinePostProcess
-from strimkeep.organize_options import file_title
+from strimkeep.api.offline_api import OfflinePostProcess
+from strimkeep.domain.organize_options import file_title
 
 
 def test_offline_done_accepts_percent_forms_and_rejects_midway_states():
@@ -23,9 +23,9 @@ def test_offline_completion_displays_verified_result_and_channel_context(tmp_pat
     import asyncio
     from types import SimpleNamespace
     import json
-    from strimkeep.notifications import Notifications
-    from strimkeep.offline_api import OfflinePostProcess
-    from strimkeep.store import Store
+    from strimkeep.app.notifications import Notifications
+    from strimkeep.api.offline_api import OfflinePostProcess
+    from strimkeep.persistence.store import Store
 
     class Cloud:
         async def offline_task_page(self, page=1, size=20):

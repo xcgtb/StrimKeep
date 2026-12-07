@@ -3,9 +3,9 @@ import time
 import httpx
 import pytest
 
-from strimkeep import share_service
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.store import Store
+from strimkeep.app import share_service
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.persistence.store import Store
 from test_phase2_share_pipeline import share_setup
 
 
@@ -92,7 +92,7 @@ def test_share_workers_respect_single_concurrency_setting(tmp_path):
 
 def test_concurrency_settings_preserve_old_clients_and_validate(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
-    from strimkeep.main import create_app
+    from strimkeep.api.main import create_app
     monkeypatch.setenv('ADMIN_USERNAME','admin');monkeypatch.setenv('ADMIN_PASSWORD','test-password-1234')
     app=create_app(tmp_path/'data',tmp_path/'strm')
     with TestClient(app) as client:

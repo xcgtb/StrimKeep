@@ -1,8 +1,8 @@
 import asyncio,json,copy,time
 import httpx,pytest
 from test_organize import setup,CONFIG,new_job
-from strimkeep.cloud115 import CloudError,Cloud115
-from strimkeep.transfer import shares
+from strimkeep.adapters.cloud115 import CloudError,Cloud115
+from strimkeep.app.transfer import shares
 
 
 def mock_share(cloud,mode='normal'):
@@ -108,7 +108,7 @@ def test_media_photo_grouping_message_limits_and_restart_dedup(tmp_path):
 
 
 def test_actual_sdk_share_contract_read_and_receive_payload(tmp_path):
-    from strimkeep.store import Store
+    from strimkeep.persistence.store import Store
     async def run():
         store=Store(tmp_path,'admin','test-password-1234');store.set_many({'cookie':'UID=1_A1; CID=x; SEID=x'})
         cloud=Cloud115(store);await cloud.http.aclose();requests=[]
@@ -285,7 +285,7 @@ def test_incomplete_receipt_is_reported_as_accepted_not_lost(tmp_path):
 
 
 def test_password_after_second_link_does_not_attach_to_first():
-    from strimkeep.transfer import shares
+    from strimkeep.app.transfer import shares
     result = shares('https://115.com/s/aaaa https://115.com/s/bbbb 提取码: 1234')
     assert result == [{'share_code':'aaaa','receive_code':''}, {'share_code':'bbbb','receive_code':'1234'}]
 
@@ -353,7 +353,7 @@ def test_duplicate_transfer_is_reported_precisely_and_never_resubmitted(tmp_path
 
 
 def test_share_snap_exposes_valid_sha_for_content_cache(tmp_path):
-    from strimkeep.store import Store
+    from strimkeep.persistence.store import Store
     async def run():
         store=Store(tmp_path,'admin','test-password-1234');store.set_many({'cookie':'UID=1_A1; CID=x; SEID=x'})
         cloud=Cloud115(store);await cloud.http.aclose()

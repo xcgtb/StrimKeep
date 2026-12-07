@@ -4,8 +4,8 @@ import json
 import httpx
 import pytest
 
-from strimkeep.cloud115 import Cloud115, CloudError
-from strimkeep.store import Store
+from strimkeep.adapters.cloud115 import Cloud115, CloudError
+from strimkeep.persistence.store import Store
 from test_organize import CONFIG, new_job
 from test_upgrade import seed, policy
 
@@ -38,7 +38,7 @@ def test_recycle_response_shapes_keep_original_id_and_recycle_id_distinct(tmp_pa
 
 
 def test_real_nas_record_id_is_not_the_original_file_id(tmp_path):
-    from strimkeep.recycle import match_record
+    from strimkeep.app.recycle import match_record
     async def scenario():
         store = Store(tmp_path, 'admin', 'test-password-1234')
         store.set_many({'cookie':'UID=1_A1; CID=test; SEID=test'})

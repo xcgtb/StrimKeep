@@ -1,8 +1,8 @@
 """代表音轨 = 正片音轨：多声道优先于立体声，编码偏好只在同类间生效。"""
 import pytest
 
-from strimkeep.audio import naming_track, representative
-from strimkeep.media import NeedsReview
+from strimkeep.domain.audio import naming_track, representative
+from strimkeep.domain.media import NeedsReview
 
 
 def test_multichannel_lossy_beats_stereo_lossless():

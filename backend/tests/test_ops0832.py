@@ -5,9 +5,9 @@ output_registry / owned_outputs / 文件身份核验，不依赖任何时间窗�
 """
 import json
 
-from strimkeep.fsops import purge_strm
-from strimkeep.library_roots import apply_rename, prune_legacy
-from strimkeep.store import Store
+from strimkeep.domain.fsops import purge_strm
+from strimkeep.app.library_roots import apply_rename, prune_legacy
+from strimkeep.persistence.store import Store
 
 PASSWORD = 'test-password-1234'
 ARCHIVE = '3547068638915724608'

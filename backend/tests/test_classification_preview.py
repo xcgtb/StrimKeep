@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock
 
 from fastapi.testclient import TestClient
 
-from strimkeep.main import create_app
-from strimkeep.media import classification, work_parts
+from strimkeep.api.main import create_app
+from strimkeep.domain.media import classification, work_parts
 
 
 def test_classification_reasons_explain_region_fallbacks_and_animation_layout():

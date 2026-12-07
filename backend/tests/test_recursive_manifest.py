@@ -2,7 +2,7 @@ import asyncio, json
 import pytest
 from test_organize import setup, new_job
 from test_phase5 import sync_config
-from strimkeep.cloud115 import CloudError
+from strimkeep.adapters.cloud115 import CloudError
 
 # Cloud115 没有实现递归清单（download_tree / recursive_files_verified），
 # sync.py 用 getattr 门控，缺了就一直走逐目录扫描。这两组用例是「将来要做」的规格，
@@ -65,9 +65,9 @@ def test_bad_recursive_snapshot_falls_back_but_rate_limit_propagates(tmp_path):
     asyncio.run(run())
 
 def test_recursive_files_rejects_duplicates_and_changed_snapshot(monkeypatch):
-    from strimkeep.cloud115 import Cloud115
+    from strimkeep.adapters.cloud115 import Cloud115
     from types import SimpleNamespace
-    import strimkeep.cloud115 as module
+    import strimkeep.adapters.cloud115 as module
     def row(fid):
         return {'id': fid, 'parent_id': '100', 'name': fid+'.mkv', 'size': 5, 'is_dir': False, 'sha1': 'A', 'pickcode': 'x'}
     monkeypatch.setattr(module, 'normalize_attr', lambda raw, simple: raw)

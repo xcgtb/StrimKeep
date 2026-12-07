@@ -4,9 +4,9 @@
 - 所有生成 STRM 的入口产出的地址都必须能被 `identity.parse_url` 解析出身份；
 - 身份比较只看身份段，改名不改变归属。
 """
-from strimkeep import identity
+from strimkeep.domain import identity
 from strimkeep.domain.playaddr import play115_url
-from strimkeep.share_service import share_play_url
+from strimkeep.app.share_service import share_play_url
 
 SHA1 = 'AB3D5F' * 7          # 42 位十六进制，和现场一样（大写）
 
