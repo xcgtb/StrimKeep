@@ -21,7 +21,7 @@ from .strm_options import shared_settings, share_effective_settings, effective
 from .organize_options import OrganizeOptions
 from .quality import UpgradePolicy, public_policy, KEYS, LABELS, CHOICES, OPTIONS, SUGGESTED_ORDER
 from .transfer import shares as parse_shares
-from .playaddr import ua_label
+from .domain.playaddr import ua_label
 
 PENDING_NAME = share_service.PENDING_NAME
 

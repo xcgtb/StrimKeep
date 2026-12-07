@@ -3,7 +3,7 @@ import sqlite3
 
 import pytest
 
-from strimkeep.inventory_stale import candidates, clear
+from strimkeep.domain.inventory_stale import candidates, clear
 
 
 def setup(root):

@@ -7,7 +7,7 @@ import httpx,pytest
 from fastapi.testclient import TestClient
 from strimkeep.main import create_app
 from strimkeep.organizer import Organizer
-from strimkeep.network import ServiceHTTP
+from strimkeep.domain.network import ServiceHTTP
 from test_organize import setup,new_job,CONFIG,MemoryCloud
 from test_phase5 import sync_config
 from test_transfer import mock_share

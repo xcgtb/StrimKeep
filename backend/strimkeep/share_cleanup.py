@@ -8,7 +8,7 @@ import os
 import re
 from pathlib import Path
 
-from .fsutil import atomic_write
+from .domain.fsutil import atomic_write
 from .share_urls import share_play_path_matches, share_play_url
 
 PENDING_NAME = '分享STRM待整理'

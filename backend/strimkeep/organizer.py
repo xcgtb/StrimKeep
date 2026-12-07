@@ -21,7 +21,7 @@ from .cloud115 import CloudError, fatal
 from .recognition_scorer import RecognitionScorer
 from .tmdb_client import (TmdbClient, cache_key as _tmdb_cache_key,
                           missing_error as _tmdb_missing_error)
-from .playaddr import identity_of, play115_url, play_url
+from .domain.playaddr import identity_of, play115_url, play_url
 from . import share_service
 from .offline_api import OfflinePostProcess
 from .organize_options import file_title, filter_files, library_root, options, title_options
@@ -41,7 +41,7 @@ from .cache import MediaCache
 from .outputs import Outputs
 from .sync import Sync
 from .tasks import Tasks
-from .message_templates import cloud_sign_notice, cloud_recycle_notice
+from .domain.message_templates import cloud_sign_notice, cloud_recycle_notice
 from .notifications import Notifications
 from .transfer import Transfer
 from .telegram_bot import TelegramBot
@@ -94,7 +94,7 @@ class Organizer:
         self.drain_task = None
         # Serialize publication/reconciliation at file boundaries while separate
         # workers may scan, transfer and resolve metadata concurrently.
-        from .leases import PublicationGate
+        from .domain.leases import PublicationGate
         state_root = getattr(store, 'root', None)
         self.publication_gate = PublicationGate(Path(state_root) / 'data' if state_root else None)
         self.cleanup_gate = asyncio.Lock()
@@ -1042,7 +1042,7 @@ class Organizer:
         accepted, config['scan_filter'] = filter_files(list(files.values()), config)
         config['scan_filter']['directories'] = len(visited)
         config['scan_filter']['files'] = len(files)
-        from .untyped_cleanup import candidates as untyped_candidates
+        from .domain.untyped_cleanup import candidates as untyped_candidates
         config['untyped_companions'] = untyped_candidates(list(files.values()))
         if missing_count:
             config['scan_filter']['missing_batch_entries'] = missing_count
@@ -2912,7 +2912,7 @@ class Organizer:
                 finally:
                     self.sync.invalidate(self.index.account(config))
             self.boundary(job_id)
-            from .untyped_cleanup import recycle_companions
+            from .domain.untyped_cleanup import recycle_companions
             recycled_companions = 0
             if not config.get('cleanup_disabled'):
                 recycled_companions = await tail_stage('无扩展名附属文件清理', recycle_companions(self, job_id, config)) or 0

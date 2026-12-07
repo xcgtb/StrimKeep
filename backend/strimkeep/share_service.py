@@ -25,7 +25,7 @@ from .media import PROBE_UA
 
 from .cloud115 import CloudError, fatal
 from .fsops import purge_strm
-from .fsutil import atomic_write
+from .domain.fsutil import atomic_write
 from .media import component, media_from_filename, naming, parse_name, require_single_episode, require_work_identity, work_parts, normal, NeedsReview
 from .quality import compare, facts, public_policy, group_key
 from .organize_options import options, filter_files, title_options

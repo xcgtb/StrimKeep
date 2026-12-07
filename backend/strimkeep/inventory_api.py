@@ -19,13 +19,13 @@ from . import commands
 from .inventory_fs import check_missing_registrations, resolve_roots, scan as filesystem_rows
 from .inventory_audit import audit_roots
 from .inventory_preview import governance_preview
-from .inventory_revision import governance_revision
+from .domain.inventory_revision import governance_revision
 from .inventory_sources import optional_account, source_fingerprints
-from .library_mapping import NO_STORE
-from .library_mapping import detail as mapping_detail
-from .library_mapping import page as mapping_page
-from .library_mapping import preview as mapping_preview
-from .library_mapping import remember_status
+from .domain.library_mapping import NO_STORE
+from .domain.library_mapping import detail as mapping_detail
+from .domain.library_mapping import page as mapping_page
+from .domain.library_mapping import preview as mapping_preview
+from .domain.library_mapping import remember_status
 from .organize_options import library_root
 from .quality import public_policy
 
@@ -479,8 +479,8 @@ def install_inventory(app, store, admin):
 
     @app.get('/api/v1/inventory/mapping/unidentified-poster/{item_id}', dependencies=[Depends(admin)])
     async def inventory_unidentified_poster(item_id: str):
-        from .library_mapping import unidentified_cards
-        from .inventory_unidentified_poster import read_unidentified_poster
+        from .domain.library_mapping import unidentified_cards
+        from .domain.inventory_unidentified_poster import read_unidentified_poster
         if not re.fullmatch(r'unmatched-[0-9a-f]{20}', item_id):
             raise HTTPException(404, '未找到海报。')
         snapshot = await mapping_snapshot()
@@ -534,7 +534,7 @@ def install_inventory(app, store, admin):
 
     @app.get('/api/v1/inventory/stale-records', dependencies=[Depends(admin)])
     async def stale_records():
-        from .inventory_stale import candidates
+        from .domain.inventory_stale import candidates
         try:
             def read():
                 return [{'file_id': row['file_id'], 'relative_path': row['relative_path']}
@@ -550,7 +550,7 @@ def install_inventory(app, store, admin):
         return await run_clear_stale(body)
 
     async def run_clear_stale(body):
-        from .inventory_stale import clear
+        from .domain.inventory_stale import clear
         try:
             async with app.state.organizer.publication_gate:
                 def run():
@@ -718,7 +718,7 @@ def install_inventory(app, store, admin):
 
     @app.get('/api/v1/inventory/last-scan', dependencies=[Depends(admin)])
     async def inventory_last_scan():
-        from .inventory_plans import _load, PlanError
+        from .domain.inventory_plans import _load, PlanError
         saved = await asyncio.to_thread(store.meta_json, 'inventory-last-scan', {})
         settings = inventory_config_value(store.get('inventory_config', {}))
         if not isinstance(saved, dict) or saved.get('settings') != settings:
@@ -918,7 +918,7 @@ def install_inventory(app, store, admin):
         parsed = urlsplit(url)
         if not connection or parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
             raise HTTPException(409, '请先配置可访问的 Emby 地址。')
-        from .network import emby_request
+        from .domain.network import emby_request
         api_url, key = connection
         try:
             response = await emby_request(app.state.http, 'GET', api_url + '/Items', headers={'X-Emby-Token': key},

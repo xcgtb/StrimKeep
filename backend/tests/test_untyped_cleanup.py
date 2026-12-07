@@ -1,7 +1,7 @@
 import asyncio,json,sqlite3
 from types import SimpleNamespace
 import httpx
-from strimkeep.untyped_cleanup import candidates,kind,recycle_companions
+from strimkeep.domain.untyped_cleanup import candidates,kind,recycle_companions
 
 
 def test_identifies_only_clear_subtitle_or_tmdb_page():

@@ -1,7 +1,7 @@
 import asyncio
 import time
 
-from strimkeep.leases import reap_stale_jobs
+from strimkeep.domain.leases import reap_stale_jobs
 
 
 class FakeJobs:

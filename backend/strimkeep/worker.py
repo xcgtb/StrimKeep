@@ -18,9 +18,9 @@ from fastapi import FastAPI
 from . import __version__, commands
 from .cloud115 import Cloud115
 from .housekeeping import housekeeping_loop
-from .leases import reap_stale_jobs
+from .domain.leases import reap_stale_jobs
 from .library_covers import LibraryCovers
-from .network import ServiceHTTP
+from .domain.network import ServiceHTTP
 from .organizer import Organizer
 from . import share_service
 from .store import Store

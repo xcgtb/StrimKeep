@@ -256,7 +256,7 @@ def _prepare_cloud(engine, target):
             return None, 'skipped', '受管文件或播放身份无法核实，已保留。'
         files, source = json.loads(old['files']), json.loads(old['source'])
         if (old['playback_id'] != pid or not source.get('name') or not source.get('parent_id')):
-            from .output_provenance import source_from_organized
+            from .domain.output_provenance import source_from_organized
             evidence = source_from_organized(store.db, account, fid, relative, old)
             if not evidence or evidence[1] != str(pid):
                 return None, 'skipped', '受管文件或播放身份无法核实，已保留。'

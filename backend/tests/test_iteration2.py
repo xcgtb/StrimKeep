@@ -14,7 +14,7 @@ import pytest
 import strimkeep.organizer as organizer_module
 from strimkeep import fsutil
 from strimkeep.cloud115 import Cloud115
-from strimkeep.fsutil import UnsafePath, atomic_write, write_once
+from strimkeep.domain.fsutil import UnsafePath, atomic_write, write_once
 from strimkeep.organizer import Organizer, Stopped, UncertainState
 from strimkeep.store import Store
 from test_organize import MemoryCloud

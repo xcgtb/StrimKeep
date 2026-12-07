@@ -1,4 +1,4 @@
-from strimkeep.message_templates import channel_notice, channel_subject, offline_completed, transfer_completed, transfer_received
+from strimkeep.domain.message_templates import channel_notice, channel_subject, offline_completed, transfer_completed, transfer_received
 
 
 def test_channel_receipt_reports_resource_destination_and_real_queue_state_without_secrets():

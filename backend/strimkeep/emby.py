@@ -12,10 +12,10 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 import httpx
-from .identity import parse_url
-from .playaddr import parse_play_path
+from .domain.identity import parse_url
+from .domain.playaddr import parse_play_path
 from .store import digest
-from .network import emby_request
+from .domain.network import emby_request
 from .emby_connection import fingerprint, strm_mount_path
 
 

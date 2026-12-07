@@ -9,7 +9,7 @@ from .offline_api import links_in, directory_config, offline_target, organize_fl
 from .intake_policy import offline_kind
 from .transfer import LINK, shares as parse_shares
 from . import share_service
-from .message_templates import transfer_received, cloud_sign_notice, offline_submitted
+from .domain.message_templates import transfer_received, cloud_sign_notice, offline_submitted
 from .telegram_security import safe_telegram_error
 
 # 磁力与电驴可以自动识别；http/ftp 直链与分享链接容易混，必须显式 /offline。

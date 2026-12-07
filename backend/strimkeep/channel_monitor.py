@@ -27,7 +27,7 @@ from .cloud115 import CloudError
 from . import share_service
 from .share_service import enqueue_organize
 from .transfer import shares as parse_shares
-from .message_templates import channel_notice, channel_post_text, offline_submitted
+from .domain.message_templates import channel_notice, channel_post_text, offline_submitted
 from .telegram_security import is_public_poster_url
 
 PREVIEW = 'https://t.me/s/{name}'

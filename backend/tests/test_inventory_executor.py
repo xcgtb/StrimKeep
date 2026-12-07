@@ -6,7 +6,7 @@ from copy import deepcopy
 import pytest
 
 from strimkeep.inventory_executor import execute_simulated
-from strimkeep.inventory_plans import PlanError, create_plan
+from strimkeep.domain.inventory_plans import PlanError, create_plan
 
 
 def setup():

@@ -10,7 +10,7 @@ import httpx
 
 from .cloud115 import CloudError, fatal
 from .media import NeedsReview, SUBTITLES, VIDEOS, media_from_filename, subtitle_suffix
-from .playaddr import candidates
+from .domain.playaddr import candidates
 from .quality import UpgradePolicy, compare, facts, group_key, version_layout
 from .recycle import match_record
 

@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from contextlib import contextmanager
 import httpx,pytest
 from test_organize import setup
-from strimkeep.network import ServiceHTTP,emby_request
+from strimkeep.domain.network import ServiceHTTP,emby_request
 from strimkeep.emby_connection import probe,fingerprint
 
 @contextmanager
@@ -57,7 +57,7 @@ class ServiceHTTPContext:
 
 
 def test_same_machine_lan_binding_failure_recovers_on_loopback_and_keeps_route(tmp_path,monkeypatch):
-    monkeypatch.setattr('strimkeep.network.local_addresses',lambda:{'127.0.0.1','127.0.0.2'})
+    monkeypatch.setattr('strimkeep.domain.network.local_addresses',lambda:{'127.0.0.1','127.0.0.2'})
     with server() as (port,calls):
         async def run():
             store,cloud,old,engine,_=setup(tmp_path)
@@ -87,7 +87,7 @@ def test_remote_server_failure_never_sends_credentials_to_loopback(tmp_path,monk
 
 
 def test_fallback_never_accepts_another_previously_known_server(tmp_path,monkeypatch):
-    monkeypatch.setattr('strimkeep.network.local_addresses',lambda:{'127.0.0.1','127.0.0.2'})
+    monkeypatch.setattr('strimkeep.domain.network.local_addresses',lambda:{'127.0.0.1','127.0.0.2'})
     with server() as (port,calls):
         async def run():
             store,cloud,old,engine,_=setup(tmp_path);configured=f'http://127.0.0.2:{port}'
@@ -102,7 +102,7 @@ def test_fallback_never_accepts_another_previously_known_server(tmp_path,monkeyp
 def test_web_connection_dashboard_and_manual_refresh_use_working_route(tmp_path,monkeypatch):
     from fastapi.testclient import TestClient
     from test_console060 import console_app,login
-    monkeypatch.setattr('strimkeep.network.local_addresses',lambda:{'127.0.0.1','127.0.0.2'})
+    monkeypatch.setattr('strimkeep.domain.network.local_addresses',lambda:{'127.0.0.1','127.0.0.2'})
     with server() as (port,calls):
         app=console_app(tmp_path,monkeypatch)
         with TestClient(app) as client:

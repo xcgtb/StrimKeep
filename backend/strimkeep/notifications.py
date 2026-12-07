@@ -11,7 +11,7 @@ from pathlib import Path
 
 import httpx
 from .cards import media_card
-from .message_templates import compact, transfer_completed, sync_task_context
+from .domain.message_templates import compact, transfer_completed, sync_task_context
 from .telegram_security import is_public_poster_url, safe_telegram_error
 
 

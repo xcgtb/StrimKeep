@@ -1,5 +1,5 @@
 """play115：同款 STRM 身份（身份进 STRM，取链不查库）。"""
-from strimkeep.playaddr import identity_of, play115_candidates, play115_url
+from strimkeep.domain.playaddr import identity_of, play115_candidates, play115_url
 
 BASE = 'http://192.0.2.10:9000'
 SOURCE = {

@@ -3,7 +3,7 @@ import asyncio
 from copy import deepcopy
 from functools import partial
 
-from .inventory_plans import (
+from .domain.inventory_plans import (
     _load, begin_action, claim_plan, confirm_action, finish_plan, pending_action, record_progress,
     snapshot_hash, PlanError,
 )

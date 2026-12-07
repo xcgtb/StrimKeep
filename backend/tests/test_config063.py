@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from test_console060 import console_app,login
 from test_organize import setup,new_job
 from test_phase5 import sync_config
-from strimkeep.library_name import migrate,OLD,NAME
+from strimkeep.domain.library_name import migrate,OLD,NAME
 from strimkeep.emby_connection import probe
 
 

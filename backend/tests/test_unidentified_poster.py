@@ -1,4 +1,4 @@
-from strimkeep.inventory_unidentified_poster import read_unidentified_poster
+from strimkeep.domain.inventory_unidentified_poster import read_unidentified_poster
 
 def test_poster_reads_only_real_known_image(tmp_path):
     work=tmp_path/'share/Show'; season=work/'Season 1'; season.mkdir(parents=True)

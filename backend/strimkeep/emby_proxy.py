@@ -1,4 +1,4 @@
-﻿"""Emby 反代：把 115 直链交给播放器。
+"""Emby 反代：把 115 直链交给播放器。
 
 上游的快不来自 STRM 里写的地址，而来自反代：客户端连反代端口 → 反代保留客户端凭据
 转发 Emby 接口 → 在 PlaybackInfo 的返回体里补上 ``MediaSources[*].DirectStreamUrl``，
@@ -32,7 +32,7 @@ from websockets.asyncio.client import connect as websocket_connect
 from websockets.exceptions import ConnectionClosed, InvalidHandshake
 
 from .cloud115 import CloudError, playback_request
-from .playaddr import ua_label
+from .domain.playaddr import ua_label
 
 DEFAULT_PORT = 9001
 STORAGE_KEY = 'emby_proxy_servers'

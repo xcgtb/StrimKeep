@@ -210,7 +210,7 @@ def test_gap_on_both_sides_yields_two_independent_actions():
                                                          'incomplete_delete_share'}
     assert {row['action_kind'] for row in result['dual']} == {'loc', 'shr'}
     # 两侧同批仍按既有安全规则拒绝（执行器要求分别核实）
-    from strimkeep.inventory_operations import dual_actions
+    from strimkeep.domain.inventory_operations import dual_actions
     selections = [{k: row.get(k) for k in ('kind', 'tmdb_id', 'season', 'winner', 'action_kind')}
                   for row in result['dual']]
     targets = dual_actions(data, result, selections)

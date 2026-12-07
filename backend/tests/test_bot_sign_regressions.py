@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace
 
 from strimkeep.cloud115 import Cloud115, sign_details
-from strimkeep.message_templates import cloud_sign_notice
+from strimkeep.domain.message_templates import cloud_sign_notice
 from strimkeep.telegram_bot import TelegramBot, ordered_bot_commands
 
 

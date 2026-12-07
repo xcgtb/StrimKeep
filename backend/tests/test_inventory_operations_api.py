@@ -129,7 +129,7 @@ def test_web_only_queues_and_worker_waits_for_running_publishers(tmp_path, monke
             assert path.is_file()
 
         async def run():
-            from strimkeep.inventory_plans import _load
+            from strimkeep.domain.inventory_plans import _load
             with db:
                 db.execute("INSERT INTO organize_jobs VALUES('running')")
             task = asyncio.create_task(app.state.inventory_run_delete(plan_id))
@@ -151,7 +151,7 @@ def test_web_only_queues_and_worker_waits_for_running_publishers(tmp_path, monke
 def test_inventory_resume_reconciles_cloud_receipt_once(tmp_path, monkeypatch, phase):
     from strimkeep import inventory_executor
     from strimkeep.inventory_operations_api import PlanRequest
-    from strimkeep.inventory_plans import _load, pending_action, queue_plan, recover_dispatched_plans
+    from strimkeep.domain.inventory_plans import _load, pending_action, queue_plan, recover_dispatched_plans
     from strimkeep.store import Store
     from test_deep_delete import add_managed_output, FakeEngine, GuardedCloud, make_store, MANAGED_CONTENT, MANAGED_REL
 
@@ -320,7 +320,7 @@ def test_governance_selection_executes_real_isolated_share_action(tmp_path, monk
 def test_governance_rejects_inventory_changed_after_scan(tmp_path, monkeypatch):
     from strimkeep.inventory import project, registered_rows
     from strimkeep.inventory_api import inventory_config_value
-    from strimkeep.inventory_revision import governance_revision
+    from strimkeep.domain.inventory_revision import governance_revision
     from strimkeep.inventory_sources import source_fingerprints
     from strimkeep.quality import public_policy
     app, admin, path, db = setup_app(tmp_path, monkeypatch)
@@ -381,7 +381,7 @@ def test_unregistered_share_strm_can_be_cleaned_without_ledger(tmp_path, monkeyp
 def test_governance_revision_detects_replaced_strm(tmp_path, monkeypatch):
     from strimkeep.inventory import project, registered_rows
     from strimkeep.inventory_api import inventory_config_value
-    from strimkeep.inventory_revision import governance_revision
+    from strimkeep.domain.inventory_revision import governance_revision
     from strimkeep.inventory_sources import source_fingerprints
     from strimkeep.quality import public_policy
     app, _, path, db = setup_app(tmp_path, monkeypatch)

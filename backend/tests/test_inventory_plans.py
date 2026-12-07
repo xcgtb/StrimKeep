@@ -5,7 +5,7 @@ from threading import Barrier
 
 import pytest
 
-from strimkeep.inventory_plans import PlanError, claim_plan, create_plan, finish_plan, snapshot_hash
+from strimkeep.domain.inventory_plans import PlanError, claim_plan, create_plan, finish_plan, snapshot_hash
 
 
 @pytest.fixture
@@ -86,7 +86,7 @@ def test_corrupt_plan_and_existing_transaction_fail_closed(database):
 
 def test_finish_keeps_progress_for_history(database):
     """执行完的计划要留下逐条结果，否则历史里只能看到数量。"""
-    from strimkeep.inventory_plans import _load, record_progress
+    from strimkeep.domain.inventory_plans import _load, record_progress
     snap = {'inventory': {'x': 1}, 'actions': [{'side': 'share', 'id': '1', 'path': 'a.strm'}]}
     with connect(database) as db:
         plan = create_plan(db, snap, now=100)

@@ -66,7 +66,7 @@ class HashWorker:
         # credentials, proxy settings and other unrelated secrets.
         env = {'PATH': os.environ.get('PATH', ''), 'PYTHONUNBUFFERED': '1'}
         self.process = await asyncio.create_subprocess_exec(
-            sys.executable, '-m', 'strimkeep.sync_hash_worker',
+            sys.executable, '-m', 'strimkeep.domain.sync_hash_worker',
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL, env=env, limit=16384)
 

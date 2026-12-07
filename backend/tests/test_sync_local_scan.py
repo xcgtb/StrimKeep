@@ -284,7 +284,7 @@ def test_sync_path_keeps_actual_components_even_with_library_alias(tmp_path):
 
 def test_organize_guard_preserves_unrelated_or_unrecognized_local_strm(tmp_path):
     from strimkeep.core import UncertainState
-    from strimkeep.playaddr import play115_url
+    from strimkeep.domain.playaddr import play115_url
     from test_organize import setup
     import asyncio
     import pytest

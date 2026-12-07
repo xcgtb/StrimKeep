@@ -4,7 +4,7 @@
 这个 adapter 服务于统一入口与未来的 Jellyfin 替换，不改变现有确认规则。
 """
 from .emby_connection import saved_base
-from .network import emby_request
+from .domain.network import emby_request
 from .ports import MediaServer
 
 

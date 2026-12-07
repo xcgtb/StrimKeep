@@ -8,7 +8,7 @@ from strimkeep.inventory_snapshot import _fingerprint, _identity
 from strimkeep.inventory_api import inventory_config_value
 from strimkeep.quality import public_policy
 from strimkeep.inventory_executor import execute_simulated
-from strimkeep.inventory_plans import create_plan, _load
+from strimkeep.domain.inventory_plans import create_plan, _load
 import strimkeep.inventory_scope as scope
 
 def test_title_year_guard_checks_other_tmdb(monkeypatch, tmp_path):

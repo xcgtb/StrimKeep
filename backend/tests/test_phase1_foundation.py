@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from strimkeep.cloud115 import CloudError, classify_rejection
 from strimkeep.emby import EmbyDelivery
 from strimkeep.media import media_from_filename, technical_name, parse_name, NeedsReview
-from strimkeep.playaddr import display_slug, play_url, parse_play_path
+from strimkeep.domain.playaddr import display_slug, play_url, parse_play_path
 from strimkeep.share_service import quality_rank
 from strimkeep.share_service import episode_range_of
 

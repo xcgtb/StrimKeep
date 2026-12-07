@@ -80,7 +80,7 @@ def test_rebuild_counts_both_newline_styles_as_current(tmp_path, monkeypatch):
     现场 949 条台账里 879 条是无换行形态（publication/sync 写的），只有
     write_strm() 写的才带换行；重建必须两种都接受，否则会整棵树重写。
     """
-    from strimkeep.playaddr import play115_url
+    from strimkeep.domain.playaddr import play115_url
     url = play115_url(BASE, PICK, FID, SHA1, SIZE, NAME)
     app, client, path = managed_app(tmp_path, monkeypatch, stale=url)
     try:

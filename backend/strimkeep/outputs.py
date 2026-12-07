@@ -8,7 +8,7 @@ import json
 import time
 from pathlib import Path
 
-from .identity import hint, parse_file
+from .domain.identity import hint, parse_file
 from .media import SUBTITLES
 
 

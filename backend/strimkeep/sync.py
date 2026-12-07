@@ -12,10 +12,10 @@ from .cloud115 import CloudError, FATAL_CODES
 from .media import SUBTITLES, VIDEOS, component, bind_subtitles, subtitle_suffix
 from .strm_options import StrmOptions, skip_reason, sync_path_keyword, sync_path_skip_reason, write_new
 from .organize_options import library_root
-from .playaddr import candidates, identity_of, play115_candidates, play115_url, play_url
+from .domain.playaddr import candidates, identity_of, play115_candidates, play115_url, play_url
 from .store import digest
-from .sync_hash_worker import HashWorker, HashWorkerError
-from .message_templates import sync_task_context
+from .domain.sync_hash_worker import HashWorker, HashWorkerError
+from .domain.message_templates import sync_task_context
 from .local_scan import fid_of, scan, identity_of_file
 
 

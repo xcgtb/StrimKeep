@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 from strimkeep.inventory import project
-from strimkeep.library_mapping import card, remember_status
+from strimkeep.domain.library_mapping import card, remember_status
 from test_inventory_mapping import Store, item, row, missing_reply
 from test_inventory_operations_api import setup_app
 
@@ -33,7 +33,7 @@ def test_gap_switch_rejects_direct_dual_request(tmp_path,monkeypatch):
     import strimkeep.inventory_operations_api as api
     from strimkeep.inventory import registered_rows
     from strimkeep.inventory_api import inventory_config_value
-    from strimkeep.inventory_revision import governance_revision
+    from strimkeep.domain.inventory_revision import governance_revision
     from strimkeep.inventory_sources import source_fingerprints
     from strimkeep.quality import public_policy
     app,admin,path,db=setup_app(tmp_path,monkeypatch); store=app.state.organizer.store

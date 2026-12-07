@@ -21,7 +21,7 @@ def test_index_refresh_and_sync_note_keep_non_derivable_provenance(tmp_path):
         'playback_id': 'legacy-id', 'token_cipher': 'encrypted'}
     engine.outputs.remember('1', source, ['200'], plan)
     engine.outputs.reindex('1')
-    from strimkeep.identity import parse_file
+    from strimkeep.domain.identity import parse_file
     engine.outputs.note('1', relative, path, parse_file(path))
     row = engine.outputs.get('1', '1000')
     assert row['playback_id'] == 'legacy-id' and row['token_cipher'] == 'encrypted'

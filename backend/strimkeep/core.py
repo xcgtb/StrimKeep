@@ -11,7 +11,7 @@ upgrade / share_service / outputs）。搬到独立模块后，organizer 只做 
 import json
 from pathlib import Path
 
-from .fsutil import UnsafePath, atomic_write as _write_atomic
+from .domain.fsutil import UnsafePath, atomic_write as _write_atomic
 
 
 # 转存任务的分享码/提取码在 settings 里的键前缀（原在 store.py；搬到叶子模块，

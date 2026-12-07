@@ -10,13 +10,13 @@ from .inventory import project, registered_rows
 from .inventory_config import inventory_config_value
 from .inventory_delete_adapter import delete_many, delete_one, recover_missing_delete
 from .inventory_executor import execute_simulated
-from .inventory_operations import dual_actions, manual_actions, single_actions
-from .inventory_plans import (
+from .domain.inventory_operations import dual_actions, manual_actions, single_actions
+from .domain.inventory_plans import (
     PlanError, _load, create_plan, fail_queued_plan, pending_action, queue_plan,
     next_queued_plan, recover_dispatched_plans, work_groups,
 )
 from .inventory_preview import governance_preview
-from .inventory_revision import governance_revision
+from .domain.inventory_revision import governance_revision
 from .inventory_snapshot import capture_snapshot
 from .inventory_sources import optional_account, source_fingerprints
 from .quality import public_policy

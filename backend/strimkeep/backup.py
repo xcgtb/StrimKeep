@@ -21,7 +21,7 @@ from tempfile import TemporaryDirectory
 from cryptography.fernet import Fernet, InvalidToken
 
 from . import __version__
-from .fsutil import sync_directory
+from .domain.fsutil import sync_directory
 from .schema_migrations import check_schema_version
 
 REQUIRED_TABLES = ('meta', 'settings', 'organize_jobs', 'organize_items')

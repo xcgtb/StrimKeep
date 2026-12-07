@@ -59,7 +59,7 @@ def source_fingerprints(db, rows, account):
                 raise ValueError('网盘文件的来源身份不一致')
             source = output['source']
             if row['playback_id'] != output['playback_id']:
-                from .output_provenance import source_from_organized
+                from .domain.output_provenance import source_from_organized
                 recovered = source_from_organized(db, account, record_id, path, output)
                 if not recovered or recovered[1] != row['playback_id']:
                     raise ValueError('网盘文件的来源身份不一致')

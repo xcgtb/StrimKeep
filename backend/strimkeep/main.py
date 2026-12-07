@@ -26,7 +26,7 @@ from . import __version__
 from . import commands
 from .cloud115 import Cloud115, CloudError, playback_request
 from .login_clients import LOGIN_CLIENTS, CLIENT_LABELS
-from .playaddr import play115_candidates, play_url, ua_label
+from .domain.playaddr import play115_candidates, play_url, ua_label
 from . import deep_delete
 from .probe import probe
 from .store import Store, digest
@@ -176,7 +176,7 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
             store.db.execute("DELETE FROM meta WHERE key='internal_deletes'")
             # 旧版「撤销」是软删除：现在只有保留/删除两种状态，历史 revoked 行直接清掉。
             store.db.execute("DELETE FROM share_strms WHERE revoked=1")
-        from .library_name import migrate
+        from .domain.library_name import migrate
         migrate(store,app.state.strms)
         # 0.8.30：库根一致性自检（配置 / 台账 / 磁盘三方对照，只报警不改文件）。
         from .library_roots import startup_check
@@ -190,7 +190,7 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
             with store.db:
                 store.db.execute("INSERT OR REPLACE INTO meta VALUES('admin_env_password_notice','1')")
         app.state.cloud = cloud_factory(store)
-        from .network import ServiceHTTP
+        from .domain.network import ServiceHTTP
         app.state.http = ServiceHTTP(store)
         app.state.organizer = WebOrganizer(store, app.state.cloud, app.state.http, app.state.strms)
         # Upgrade only verified legacy share URLs while holding the instance
@@ -204,7 +204,7 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
             connection = app.state.organizer.emby.connection()
             if paths and connection:
                 from pathlib import PurePosixPath
-                from .network import emby_request
+                from .domain.network import emby_request
                 from .emby_connection import strm_mount_path
                 mapping = strm_mount_path(store)
                 updates = [{'Path': str(PurePosixPath(mapping) / p), 'UpdateType': 'Modified'} for p in paths]
@@ -1078,7 +1078,7 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
         url, key = connection or ('','')
         if not url or not key:
             raise HTTPException(409, '请先保存 Emby 地址和 API Key。')
-        from .network import emby_request
+        from .domain.network import emby_request
         try:
             response = await emby_request(app.state.http,method,url + path,headers={'X-Emby-Token': key})
             response.raise_for_status()
@@ -1331,7 +1331,7 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
         """
         clause = '' if include_active else ' AND p.revoked=1'
         def local_playback_ids():
-            from .identity import parse_url
+            from .domain.identity import parse_url
             root = app.state.organizer.root
             if not root.is_dir():
                 raise OSError('STRM 目录不可用')

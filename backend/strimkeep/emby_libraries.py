@@ -36,7 +36,7 @@ def remember_failure(store, message):
 
 
 async def _get(http, api_url, key, path, params=None):
-    from .network import emby_request
+    from .domain.network import emby_request
     response = await emby_request(http, 'GET', api_url + path,
                                   headers={'X-Emby-Token': key}, params=params or {}, timeout=60)
     response.raise_for_status()

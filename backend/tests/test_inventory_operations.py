@@ -1,5 +1,5 @@
 import pytest
-from strimkeep.inventory_operations import dual_actions, manual_actions, single_actions
+from strimkeep.domain.inventory_operations import dual_actions, manual_actions, single_actions
 
 
 @pytest.fixture
@@ -135,7 +135,7 @@ def test_recover_source_from_matching_organized_evidence_without_modifying_index
     import asyncio, hashlib, json
     from strimkeep.deep_delete import _prepare_cloud
     from strimkeep.inventory_sources import source_fingerprints
-    from strimkeep.playaddr import play115_url
+    from strimkeep.domain.playaddr import play115_url
     from strimkeep.store import digest
     from test_organize import setup, new_job
     store,cloud,http,engine,_=setup(tmp_path)

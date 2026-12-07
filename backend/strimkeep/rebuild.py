@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from .core import UncertainState
-from .playaddr import identity_of, play115_url, play_url
+from .domain.playaddr import identity_of, play115_url, play_url
 
 KEEP_BACKUPS = 5
 
@@ -129,7 +129,7 @@ class Rebuild:
                 outcome['action'] = 'unchanged'
                 outcome['checksum'] = hashlib.sha256(before).hexdigest()
                 return outcome
-            from .identity import parse_url
+            from .domain.identity import parse_url
             try:
                 identity = parse_url(before.decode('utf-8'))
             except (UnicodeError, ValueError):

@@ -4,7 +4,7 @@ import json
 import os
 import time
 
-from strimkeep.sync_hash_worker import HashWorker
+from strimkeep.domain.sync_hash_worker import HashWorker
 from test_organize import setup, new_job
 from test_phase5 import sync_config
 from test_queue_priority import make

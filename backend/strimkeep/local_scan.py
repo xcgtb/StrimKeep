@@ -3,7 +3,7 @@
 import hashlib
 from pathlib import Path
 
-from .identity import hint, parse_file, parse_url
+from .domain.identity import hint, parse_file, parse_url
 
 
 def scan(root):

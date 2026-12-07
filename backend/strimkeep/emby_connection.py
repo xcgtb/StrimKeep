@@ -1,7 +1,7 @@
 """Read-only Emby discovery with explicit errors and a connection-bound API base."""
 import os
 from urllib.parse import urlsplit,urlunsplit
-from .network import emby_request,is_local_host
+from .domain.network import emby_request,is_local_host
 import httpx
 from .store import digest
 

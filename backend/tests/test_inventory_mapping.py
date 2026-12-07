@@ -1,7 +1,7 @@
 """片库映射（服务端分页/首屏/详情）：对齐1.2.12 口径 的契约。"""
 import pytest
 
-from strimkeep.library_mapping import (card, category_counts, detail, no_store, page,
+from strimkeep.domain.library_mapping import (card, category_counts, detail, no_store, page,
                                        preview, read_status, remember_status)
 
 

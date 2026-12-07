@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from .fsutil import atomic_write
+from .domain.fsutil import atomic_write
 
 LIB_NAME = '分享影视库'
 PLAYABLE = {'.mkv', '.mp4', '.m4v', '.mov', '.avi', '.ts', '.m2ts', '.webm',

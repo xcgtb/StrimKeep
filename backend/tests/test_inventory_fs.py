@@ -97,7 +97,7 @@ def test_preview_has_no_global_gate_and_reports_unregistered(tmp_path):
 
 
 def test_manual_actions_reject_unverifiable_files_only(tmp_path):
-    from strimkeep.inventory_operations import manual_actions
+    from strimkeep.domain.inventory_operations import manual_actions
 
     add(tmp_path, CLOUD)
     add(tmp_path, SHARE)

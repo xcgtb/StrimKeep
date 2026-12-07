@@ -1,7 +1,7 @@
 import asyncio, sqlite3
 import pytest
 from strimkeep.inventory_executor import execute_simulated
-from strimkeep.inventory_plans import create_plan, _load, claim_plan, record_progress, PlanError
+from strimkeep.domain.inventory_plans import create_plan, _load, claim_plan, record_progress, PlanError
 
 def fixture(count):
     db=sqlite3.connect(':memory:'); db.execute('CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)')

@@ -5,7 +5,7 @@
 - 身份比较只看身份段，改名不改变归属。
 """
 from strimkeep import identity
-from strimkeep.playaddr import play115_url
+from strimkeep.domain.playaddr import play115_url
 from strimkeep.share_service import share_play_url
 
 SHA1 = 'AB3D5F' * 7          # 42 位十六进制，和现场一样（大写）

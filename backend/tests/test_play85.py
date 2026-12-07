@@ -3,7 +3,7 @@ import asyncio
 import time
 
 from strimkeep.cloud115 import Cloud115, _probe_user_agent, playback_request
-from strimkeep.playaddr import ua_label
+from strimkeep.domain.playaddr import ua_label
 from strimkeep.store import Store
 
 

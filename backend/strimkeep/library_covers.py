@@ -20,7 +20,7 @@ from .library_cover_image import (
     COVER_LAYOUTS, MAX_IMAGE_BYTES, RENDER_VERSION, CoverColorMode, CoverLayout, cover_poster_limit,
     open_image, render_cover,
 )
-from .network import emby_request
+from .domain.network import emby_request
 
 
 LIBRARY_ID = re.compile(r'[A-Za-z0-9_-]{1,128}')

@@ -154,7 +154,7 @@ def test_watchdog_pulses_when_health_database_write_waits(tmp_path, monkeypatch)
 
 def test_publication_gate_serializes_instances_and_releases_on_cancel(tmp_path):
     import pytest
-    from strimkeep.leases import PublicationGate, fcntl
+    from strimkeep.domain.leases import PublicationGate, fcntl
 
     if fcntl is None:
         pytest.skip('Production uses flock')

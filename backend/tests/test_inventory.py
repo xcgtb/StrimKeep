@@ -251,7 +251,7 @@ def test_official_episodes_reject_incomplete_or_ambiguous_rows():
 
 def test_same_tmdb_different_titles_are_diagnostic_not_blocking(tmp_path):
     from strimkeep.inventory_preview import governance_preview
-    from strimkeep.inventory_operations import manual_actions
+    from strimkeep.domain.inventory_operations import manual_actions
     from strimkeep.quality import public_policy
     a = 'cloud/Alpha (2020) {tmdb-12}/Season 1/S01E01.1080p.strm'
     b = 'share/Beta (2020) {tmdb-12}/Season 1/S01E01.2160p.strm'

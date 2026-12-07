@@ -73,7 +73,7 @@ def build_tvshow_nfo(plan):
 
 def _write(path, data, root):
     """只允许写在 STRM 根目录里：统一走 fsutil 的原子替换。"""
-    from .fsutil import UnsafePath, atomic_write
+    from .domain.fsutil import UnsafePath, atomic_write
     try:
         atomic_write(path, data, root)
     except UnsafePath as exc:

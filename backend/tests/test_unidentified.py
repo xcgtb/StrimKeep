@@ -1,4 +1,4 @@
-from strimkeep.library_mapping import page
+from strimkeep.domain.library_mapping import page
 from test_inventory_mapping import Store
 
 def test_unidentified_grouped_filterable_not_executable():

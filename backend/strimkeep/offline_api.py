@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .cloud115 import CloudError
 from .intake_policy import offline_identity, offline_kind
-from .message_templates import offline_completed, offline_stalled
+from .domain.message_templates import offline_completed, offline_stalled
 
 ALLOWED_PREFIXES = ('magnet:', 'ed2k://', 'http://', 'https://', 'ftp://')
 OFFLINE_MAX_LINKS = 100          # 单次提交链接上限（Web 与 Telegram 共用）

@@ -93,7 +93,7 @@ def write_new(path,data,root):
     统一走 fsutil.write_once：硬链接不可用的挂载（CIFS/NFS 的 EPERM/EXDEV）
     退回 O_EXCL 直写，不再让整批附属文件失败。
     """
-    from .fsutil import UnsafePath, write_once
+    from .domain.fsutil import UnsafePath, write_once
     root=Path(root).resolve();path=Path(path)
     if any(p.is_symlink() for p in path.parents if p!=root and root in p.parents):raise ValueError('附属文件路径不安全')
     try:
