@@ -2,6 +2,10 @@
 
 每个版本的完整说明在 [`docs/releases/`](docs/releases/)。GitHub Release 使用同一份内容。
 
+## 3.7.25
+
+- 库存治理大文件清单按需渲染，探索/库存卡片加 `v-memo` 减少无变化重绘。
+
 ## 3.7.24
 
 - 外部目录没有 `poster_url` 时按 TMDB ID 回退到 StrimKeep 海报接口，和 TMDB 目录一致。

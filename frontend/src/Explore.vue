@@ -789,7 +789,7 @@ onUnmounted(() => {
 <el-skeleton v-if="!items.length&&busy" :rows="6" animated/>
 <el-empty v-else-if="!items.length" :description="activeQuery?'没有找到「'+activeQuery+'」的相关结果':'没有结果'"/>
 <div v-else class="explore-grid" :aria-busy="busy">
-<article v-for="it in items" :key="it.kind+':'+it.id" class="explore-card">
+<article v-for="it in items" :key="it.kind+':'+it.id" v-memo="[it, missingPosters.has(it.id), subscribedWorks.has(it.kind + ':' + it.id)]" class="explore-card">
 <div class="poster-image">
 <img v-if="cardPoster(it) && !missingPosters.has(it.id)" :src="cardPoster(it)" loading="lazy" decoding="async"
   :alt="it.title" @error="missingPosters.add(it.id)"/>
