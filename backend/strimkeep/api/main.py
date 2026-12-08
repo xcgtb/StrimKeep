@@ -48,76 +48,14 @@ from strimkeep.adapters.emby_proxy import EmbyProxyManager
 from strimkeep.api.emby_proxy_api import install_emby_proxy
 from strimkeep.adapters.library_covers import install_library_covers
 from strimkeep.workers.housekeeping import housekeeping_loop, install as install_housekeeping
+from strimkeep.api.schemas import (Input, Login, CloudThrottle, Settings, QRLogin, Source,
+                                   OrganizeConfig, UNRECOGNIZED_ITEM, DismissUnrecognized, ManualMatch)
+from strimkeep.api.middleware import install_middleware
+from strimkeep.api.security import install_auth
+from strimkeep.api.static import install_static
 
 
-class Input(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-
-
-class Login(Input):
-    username: str = Field(min_length=1, max_length=100)
-    password: str = Field(min_length=1, max_length=512)
-
-
-class CloudThrottle(Input):
-    """115 请求节奏：读接口慢一点只是慢，写接口太密会进风控。"""
-    read_ms: int = Field(default=350, ge=0, le=5000)
-    write_ms: int = Field(default=3000, ge=0, le=15000)
-    burst: int = Field(default=15, ge=1, le=200)
-    pause_ms: int = Field(default=30000, ge=0, le=600000)
-
-
-class Settings(Input):
-    cookie: str | None = Field(default=None, max_length=16000)
-    tmdb_key: str | None = Field(default=None, max_length=1000)
-    emby_url: str | None = Field(default=None, max_length=1000)
-    emby_key: str | None = Field(default=None, max_length=1000)
-    playback_base: str | None = Field(default=None, max_length=1000)
-    cloud_throttle: CloudThrottle | None = None
-
-
-class QRLogin(Input):
-    app: str = Field(min_length=1, max_length=40)
-
-
-class Source(Input):
-    file_id: str = Field(pattern=r'^\d{1,24}$')
-
-
-class OrganizeConfig(OrganizeOptions, Input):
-    model_config = ConfigDict(extra="forbid")
-    source_cids: list[str] = Field(default_factory=list, max_length=20)
-    archive_cid: str = Field(default='', max_length=24)
-    pending_cid: str = Field(default='', max_length=24)
-    directory_labels: dict[str, str] = Field(default_factory=dict, max_length=30)
-    retries: int = Field(default=1, ge=0, le=3)
-    retry_interval: int = Field(default=2, ge=0, le=60)
-    strm_delay: float = Field(default=1.5, ge=0, le=60)
-    notify_emby: bool = True
-    ffprobe_enabled: bool = True
-    classify_enabled: bool = True
-    wash_enabled: bool = True
-
-
-UNRECOGNIZED_ITEM = (
-    "state IN ('pending','review','skipped') "
-    "AND step NOT IN ('人工忽略未识别','已人工忽略','已转手动匹配') "
-    "AND (step LIKE '%未识别%' OR message LIKE '%未识别%')"
-)
-
-
-class DismissUnrecognized(Input):
-    """人工确认未识别项：只改任务记录，不碰云端文件。"""
-    item_ids: list[int] = Field(default_factory=list, max_length=200)
-
-
-class ManualMatch(Input):
-    """手动指定 TMDB 作品；整理仍走同一条归档/STRM 链路。"""
-    tmdb_id: int = Field(ge=1, le=2_000_000_000)
-    media_type: str = Field(pattern=r'^(movie|tv)$')
-    season: int | None = Field(default=None, ge=0, le=1000)
-    episode: int | None = Field(default=None, ge=1, le=100000)
-    remember_alias: bool = False
+# 请求模型已移到 schemas.py（Input/Login/Settings/... 见 strimkeep.api.schemas）
 
 
 def base_url(value: str, allow_path=False) -> str:
@@ -263,72 +201,9 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
 
     app.router.lifespan_context = lifespan
 
-    app.add_middleware(RequestBodyLimit)
+    install_middleware(app, store)
 
-    @app.middleware('http')
-    async def headers_and_origin(request: Request, call_next):
-        # 每个请求一个短 id，便于串起一次请求的多条日志。
-        request_id = request.headers.get('x-request-id') or secrets.token_hex(4)
-        started = time.monotonic()
-        if request.method in WRITE_METHODS:
-            origin = request.headers.get('origin')
-            allowed = {x.strip().rstrip('/') for x in os.environ.get('ALLOWED_ORIGINS','').split(',') if x.strip()}
-            if origin and origin.rstrip('/') not in allowed and urlsplit(origin).netloc.lower() != request.headers.get('host', '').lower():
-                return JSONResponse({'error': {'code': 'ORIGIN_REJECTED', 'message': '请求来源不匹配。'}},
-                                    403, headers={'X-Request-Id': request_id})
-        response = await call_next(request)
-        elapsed = time.monotonic() - started
-        response.headers['X-Request-Id'] = request_id
-        # 请求计数：只用路由模板做 label（避免 /play115/<pickcode> 制造无限基数），
-        # 这是「错误率」的分母，配合 /metrics 才能算 SLO。
-        metrics = getattr(app.state, 'metrics', None)
-        if metrics is not None:
-            route = getattr(request.scope.get('route'), 'path', '')
-            metrics.record_request(request.method, route or 'unmatched', response.status_code)
-        response.headers['X-Content-Type-Options'] = 'nosniff'
-        response.headers['Referrer-Policy'] = 'no-referrer'
-        response.headers['X-Frame-Options'] = 'DENY'
-        # 管理界面经 frp 暴露到公网端口，明确禁止搜索引擎收录与传感器访问。
-        response.headers['X-Robots-Tag'] = 'noindex, nofollow'
-        response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
-        # Hashed Vite assets never change content, so they can be cached for a
-        # year; HTML and every API response stay uncached. Without this the whole
-        # bundle was downloaded again on each visit.
-        hashed = request.url.path.startswith('/assets/') and response.status_code in (200, 304)
-        response.headers['Cache-Control'] = ('public, max-age=31536000, immutable'
-                                             if hashed else 'no-store')
-        response.headers['Content-Security-Policy'] = "default-src 'self'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
-        return response
-
-    @app.exception_handler(HTTPException)
-    async def http_error(_, exc):
-        return JSONResponse({'error': {'code': f'HTTP_{exc.status_code}', 'message': exc.detail}},
-                            exc.status_code, headers=exc.headers)
-
-    @app.exception_handler(RequestValidationError)
-    async def invalid(_, exc):
-        # Pydantic validation input can contain passwords or cookies; do not echo it.
-        return JSONResponse({'error': {'code': 'INVALID_INPUT', 'message': '输入格式不正确，请检查字段。'}}, 422)
-
-    @app.exception_handler(CloudError)
-    async def cloud_error(_, exc):
-        return JSONResponse({'error': {'code': exc.code, 'message': str(exc)}}, exc.status)
-
-    @app.exception_handler(Exception)
-    async def unexpected(request, exc):
-        route = request.scope.get('route')
-        endpoint = getattr(route, 'path', None) or '未匹配接口'
-        store.event('error', '内部操作失败；接口：' + endpoint + '；错误类别：' + type(exc).__name__)
-        return JSONResponse({'error': {'code': 'INTERNAL_ERROR', 'message': '内部操作失败，请检查运行状态和数据目录权限。'}}, 500)
-
-    async def admin(request: Request):
-        session = store.session(request.cookies.get('strimkeep_session', ''))
-        if not session:
-            raise HTTPException(401, '请先登录管理界面。')
-        if request.method not in ('GET', 'HEAD'):
-            if not hmac.compare_digest(request.headers.get('x-csrf-token', ''), session['csrf']):
-                raise HTTPException(403, '会话校验失败，请刷新页面后重试。')
-        return session
+    admin = install_auth(app, store)
 
     def managed_path(relative: str) -> Path:
         path = (app.state.strms / relative).resolve()
@@ -407,30 +282,6 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
         if degraded:
             result['degraded'] = degraded
         return result
-
-    @app.post('/api/v1/auth/login')
-    async def login(body: Login, request: Request):
-        peer = request.client.host if request.client else 'unknown'
-        if not await app.state.login_guard.verify(store.authenticate, peer, body.username, body.password):
-            raise HTTPException(401, '账号或密码不正确。')
-        token, csrf = store.new_session()
-        response = JSONResponse({'username': store.meta('username'), 'csrf': csrf})
-        from strimkeep.persistence.store import SESSION_SECONDS
-        response.set_cookie('strimkeep_session', token, httponly=True, samesite='strict',
-                            secure=os.environ.get('SESSION_COOKIE_SECURE', 'false').lower() == 'true', max_age=SESSION_SECONDS)
-        return response
-
-    @app.get('/api/v1/auth/me')
-    async def me(session=Depends(admin)):
-        return {'username': store.meta('username'), 'csrf': session['csrf']}
-
-    @app.post('/api/v1/auth/logout', dependencies=[Depends(admin)])
-    async def logout(request: Request):
-        with store.db:
-            store.db.execute('DELETE FROM sessions WHERE hash=?', (digest(request.cookies.get('strimkeep_session', '')),))
-        response = JSONResponse({'ok': True})
-        response.delete_cookie('strimkeep_session')
-        return response
 
     @app.get('/api/v1/status', dependencies=[Depends(admin)])
     async def status():
@@ -1638,7 +1489,5 @@ def create_app(data_root=None, strm_root=None, cloud_factory=Cloud115):
         return {'items': [dict(r) for r in store.db.execute(
             'SELECT * FROM events WHERE id<? ORDER BY id DESC LIMIT ?', (before, limit))]}
 
-    static = Path(os.environ.get('STRIMKEEP_STATIC_DIR', str(Path(__file__).resolve().parents[2] / 'frontend/dist')))
-    if static.is_dir():
-        app.mount('/', GZipMiddleware(StaticFiles(directory=static, html=True),minimum_size=1024,compresslevel=4), name='frontend')
+    install_static(app)
     return app
